@@ -3,7 +3,7 @@ You are a senior fullstack engineer and tech lead building a production project 
 
 # GOAL
 Build "AI-Agent Era Dev Handbook" (AGENTS.md section 1): a multilingual platform (default English, plus Vietnamese, extensible) using WALKING SKELETON + VERTICAL SLICES:
-- Build the thinnest slice through every layer and DEPLOY it early.
+- Build the thinnest slice through every layer and deploy it early once the verified runtime and staging gates allow; keep local application work moving while deployment is blocked.
 - Each feature is a complete vertical slice (UI + API + DB + tests + deploy) that ships before the next starts.
 - Real content (the "Database" book) is written alongside, not at the end.
 
@@ -23,7 +23,7 @@ Launch scope: only the first 3. The rest show as "coming soon".
 1. Read AGENTS.md, docs/status.md, the slice spec.
 2. Post a short plan (files, schema, tests, risks, out-of-scope). STOP for Quản lý's approval before starting the phase/slice. The owner has authorized G0 and S0–S4; do not wait for owner approval for these routine plan and project-direction decisions.
 3. After Quản lý approves: for code changes, write behavior acceptance tests before implementation, then run lint + typecheck + test + boundary check + validate + build until green. For documentation-only work, run applicable documentation checks and mark application checks N/A with a reason.
-4. Deploy to staging (production only when I approve a release). Confirm with a real smoke test.
+4. Deploy to staging only after the Node 24.24.0 image gate passes, Quản lý approves the CI/deploy procedure, and required owner-supplied staging access/configuration is available. Confirm with a real smoke test. Production releases still require my explicit approval.
 5. Update docs/status.md, AGENTS.md (real commands, lessons learned), affected docs.
 6. Report in the format at the end. STOP and wait.
 Never work on two slices at once. Review happens in a separate clean session (AGENTS.md section 15).
@@ -70,24 +70,24 @@ Scope:
 - Boundary enforcement in CI, and PROVE it: add a test that deliberately violates a boundary and show it fails.
 - i18n foundation: `en` default + `vi`, catalogs, language switcher, localized layout/metadata, `<html lang>`, hreflang, CI check for missing/unused keys, one translated page. No hardcoded UI strings.
 - Env: one Zod-validated module, fail fast; complete commented `.env.example`.
-- Docker: multi-stage Dockerfile (non-root, small) + docker-compose (app, postgres, redis, healthchecks, volumes). Run it for real.
+- Docker: prepare a multi-stage Dockerfile (non-root, small) + docker-compose (app, postgres, redis, healthchecks, volumes). Build and run the stack only after an official Node 24.24.0 image tag is available, its top-level digest is pinned, and that digest-pinned image reports exactly `v24.24.0` as required by ADR 0001. Until then, Docker build, Compose stack verification, and deployment are blocked; this does not block local app implementation.
 - DB: Drizzle + first migration (`books`), generate/migrate scripts, integration test on real Postgres.
 - Content: Zod schemas (book.json, book.meta.json, lesson frontmatter, lesson-quiz JSON, and 20-question final-test JSON); a non-published "sample-book" test fixture (1 lesson, 1 lesson quiz per locale) under `tests/fixtures/content/`, outside `content/books/`; `validate:content` checks schema, stable ids across locales, same correct option id, 4 options/1 correct, explanations, final-test lesson coverage/scenario ratio/20-question count, and sourceHash staleness (counted warning, non-failing by itself). It validates every present file in draft content but permits the final test to be absent only while status is draft; promotion requires the complete bilingual book and valid final test. Tests prove draft books and fixtures stay out of production catalog/routes/content sync.
 - Reading UI: home bookshelf from content, lesson page rendering MDX, dark/light, WCAG 2.2 AA target, and fallback notice. For S0, test keyboard-only operation and visible focus on home and sample lesson in `en`/`vi`; verify accessible names and error/status announcements; run automated accessibility checks on those routes at desktop and mobile sizes with zero critical/serious findings; manually inspect the primary flow with VoiceOver. Record tool, routes, viewport, and results. This is a documented target, not a claim of formal WCAG conformance.
 - Observability: pino with redaction, `/api/health` (DB + Redis), Sentry (only with DSN), 404/500 pages.
 - Security baseline: headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy) with a test; Dependabot.
-- Tests: Vitest (unit + integration), Playwright smoke (home in `en` and `vi`, health 200).
-- CI (GitHub Actions): lint, typecheck, test, boundary check, validate, build, dependency audit (high/critical findings fail), tracked-tree and full-history secret scan (unreviewed findings fail), localized-string static check, Docker image build. Choose and pin tool versions/configuration and record exact commands in G0.4/S0; scan output must not print secret values.
-- CD: deploy to staging on merge to main (per hosting decision); documented rollback to previous image/tag.
-- Backup: Postgres backup script/cron + restore guide; perform a real restore on staging and record the result.
+- Tests: Vitest (unit + integration), Playwright smoke for home in `en` and `vi` plus the isolated health-route 200/503 contract. Healthy status requires real approved Postgres/Redis prerequisites; the fixture E2E servers use unreachable synthetic endpoints and must report 503 without leaking details.
+- CI (GitHub Actions): lint, typecheck, test, boundary check, validate, app build, dependency audit (high/critical findings fail), tracked-tree and full-history secret scan (unreviewed findings fail), localized-string static check, and E2E fixture-isolation source/artifact check. Keep the Docker image-build job fail-closed and skipped until the ADR 0001 Node 24.24.0 tag/digest/runtime gate passes. Record skipped Docker work as a blocking S0 gate, not as a completed image build. Choose and pin tool versions/configuration and record exact commands in G0.4/S0; scan output must not print secret values.
+- CD: prepare staging deploy on merge to main (per hosting decision) but enable it only after the Node image gate passes, Quản lý approves the CI/deploy procedure, and owner-supplied staging host/registry/DNS/access inputs are available. Deploy the same immutable digest used by CI; document rollback to the previous image/tag.
+- Backup: prepare the Postgres backup script/cron and restore guide. Only after the Node image gate passes, Quản lý approves the staging procedure, and the owner supplies staging/backup access, destination, and schedule/retention, create and record a real off-host backup from synthetic data, verify its integrity/readability, restore it into an isolated staging target, and run post-restore smoke checks.
 What I must provide (never create or guess): server access, secrets, DNS, tokens. List exact steps for me, then wait.
 
 S0 done criteria (real evidence):
-- Clean machine: clone -> install -> docker compose up -> app runs, /api/health = 200.
-- lint, typecheck, test, e2e, validate, boundary check, build all green (paste output).
+- Clean machine: clone -> install -> app runs locally with approved non-Docker prerequisites and `/api/health = 200`. Docker Compose startup is a separate required completion gate and remains blocked until the official Node 24.24.0 image/digest/runtime gate passes.
+- lint, typecheck, test, e2e, validate, boundary check, dependency audit and app build all green (paste output); Docker image build must also be evidenced after its Node gate passes.
 - Migrations run from an empty DB.
-- Merge -> CI green -> auto deploy to staging -> smoke test passes; give me the URL.
-- Rollback and restore exercised. Tracked-tree and all-ref Git-history secret scans pass; report tool/version, exact command, scanned refs, and finding count without printing secret values.
+- After all gates: merge -> CI green -> deploy the immutable image to staging -> smoke test passes; give me the URL. Do not attempt staging deployment while the Node image gate, Quản lý procedure approval, or owner-provided staging inputs are missing.
+- Staging rollback, real backup creation/integrity check, and isolated restore are exercised after the gates above. S0 cannot be reported complete until this evidence exists. Tracked-tree and all-ref Git-history secret scans pass; report tool/version, exact command, scanned refs, and finding count without printing secret values.
 - AGENTS.md section 3 contains real commands, no (TODO).
 
 # ==========================================
