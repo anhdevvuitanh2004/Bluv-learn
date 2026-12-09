@@ -1,0 +1,65 @@
+# Assumptions and Decisions
+
+This document separates product decisions already approved by Quản lý, unresolved choices, and information that must come from the owner or be verified externally. Do not treat an open or externally supplied item as a launch-ready fact.
+
+## Decided
+
+| Topic | Decision |
+| --- | --- |
+| Launch locales | English (`en`) and Vietnamese (`vi`); English is default and source of truth. URLs always include `/en/` or `/vi/`; `/` redirects to `/en`; do not redirect based on browser locale. |
+| Launch books | Database (8–12 lessons), Testing (6–8), and Working with AI agents (6–8), all bilingual. Add S3a and S3b book-content sub-slices before S4. Do not add S5+ features before feedback. |
+| Guest learning | Guests may read and mark lessons complete. Store guest progress in same-device `localStorage`. Quizzes and account-only actions require sign-in. |
+| Signup progress import | Import validated lesson-completion IDs once and additively. Server progress is canonical and cannot be downgraded by client state. Ignore client quiz scores and attempts; show an import summary. Signed-in progress syncs across devices. |
+| Learning state | Lesson completion is an explicit learner action. Quiz mastery is separate and requires at least 70%. A certificate requires every lesson complete plus at least 80% on a separate book final test. |
+| Quiz policy | Five submissions per quiz in a rolling 24 hours and a 60-second cooldown. Show remaining attempts and next eligible time. Reveal correctness and explanations only after submission. This is product policy, not an externally sourced limit. |
+| Public certificate data | Expose only learner-selected display name, book, issue date, and status. Never expose email or account identifiers. Certificate states it is a platform completion certificate, not an accredited credential. |
+| OAuth and email | GitHub is the first OAuth provider. Resend is a transactional-email candidate, not yet a final integration commitment. APIs, versions, and owner-supplied credentials are deferred to G0.4/S2 and the appropriate access gate. |
+| Package manager | Choose pnpm, subject to official version and toolchain verification in G0.4. |
+| Hosting direction | Choose VPS + Docker Compose + Caddy. Compare with Vercel + Neon + Upstash; all prices remain `[NEEDS VERIFICATION]`. This selects a direction, not a server, vendor account, or deployment. |
+| Admin model | Invite-only access for two individually accountable admins named by the owner. Do not invent identities or create shared accounts. |
+| Vietnamese review | A native Vietnamese technical reviewer must review content before release. No reviewer identity is known. |
+| Skills and MCP | No third-party MCP servers or skills in the learner product. Orca is the current authoring coordination environment. |
+
+## Open decisions and verification
+
+| Topic | Current state / next action |
+| --- | --- |
+| OAuth and email integration details | GitHub is first OAuth provider; Resend is a candidate. Check official APIs, current versions, and integration suitability in G0.4/S2. Owner-supplied credentials are also deferred to G0.4/S2 and must be provided at the appropriate access gate. Do not choose API or SDK versions from memory. |
+| pnpm version | Verify the current official version and compatibility in G0.4 before recording stack versions. |
+| Hosting comparison | Record pros/cons for VPS + Docker Compose + Caddy and Vercel + Neon + Upstash in deployment planning. Mark every price, plan limit, and changing service claim `[NEEDS VERIFICATION]` and verify against official pricing/service sources before commitment. |
+| Analytics | Provider, event schema, retention period, and consent requirements are not selected. Minimize collection as described in `docs/product.md`; resolve in implementation/privacy planning. |
+| Content and certificate details | Locale fallback and source-hash release handling follow project instructions. Exact certificate format/download implementation and content versioning need their relevant slice specs; this product brief does not select implementation APIs. |
+
+## Externally supplied by the owner
+
+These inputs are required at the staging/access gate; never guess, create, or use them before provision:
+
+- Domain and DNS ownership/configuration.
+- VPS/server access and any account invitations needed to set up staging.
+- Secrets, OAuth credentials, Resend credentials if selected, and other deployment credentials.
+- Names and individual email identities of the two admins to invite.
+- Identity/availability of a native Vietnamese technical reviewer before release.
+
+No production release, secret use, or access grant is authorized by these documentation decisions.
+
+## Hosting options and price verification
+
+| Direction | Pros | Cons / unresolved items |
+| --- | --- | --- |
+| **VPS + Docker Compose + Caddy (chosen direction)** | One self-managed deployment target; Compose matches the project's Docker-based local/staging workflow; Caddy is the selected reverse-proxy direction. | Owner must supply server access, domain/DNS, and secrets. The project must plan backups, restore, updates, monitoring, and recovery. VPS, bandwidth, backup, and operational prices: `[NEEDS VERIFICATION]`. |
+| **Vercel + Neon + Upstash (comparison)** | Managed hosting, Postgres, and Redis services are a plausible alternative stack to compare. | Adds multiple managed service accounts and vendor-specific operational choices. Current capabilities, limits, compatibility, and all prices: `[NEEDS VERIFICATION]`. |
+
+No price or service limit is asserted here. Verify current official provider documentation and pricing at the time of G0.4/deployment planning.
+
+## Questions from `PROMPT.md`
+
+| Prompt question | Answer / status |
+| --- | --- |
+| a) Hosting choice and trade-offs | VPS + Docker Compose + Caddy chosen as direction; compare Vercel + Neon + Upstash. All prices `[NEEDS VERIFICATION]`; server/access details are owner-provided. See hosting table above. |
+| b) First OAuth provider | GitHub decided; APIs, versions, and owner-supplied credentials deferred to G0.4/S2 and the appropriate access gate. |
+| c) Domain and transactional email provider | Domain is externally supplied by owner. Resend is the transactional-email candidate; final integration, current API/version, and owner-supplied credentials deferred to G0.4/S2 and the appropriate access gate. |
+| d) npm or pnpm | pnpm chosen, subject to G0.4 official version check. |
+| e) Initial admin/moderator accounts | Two invite-only, individually accountable owner-named admins. Names/emails are externally supplied; do not invent. No additional moderator accounts are decided. |
+| f) Locale URL strategy | Decided: always-prefixed `/en/...` and `/vi/...`, root redirects to `/en`, no browser-locale redirect. |
+| g) Vietnamese content reviewer | Native Vietnamese technical reviewer required before release; identity is externally supplied and currently unknown. |
+| h) Skills/MCP policy and location | No third-party MCP/skills in the learner product. Orca is the current authoring coordination environment. No learner-product installation/location is selected. |
