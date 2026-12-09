@@ -6,7 +6,7 @@ Deploy the smallest useful application through the UI, route, reference `content
 
 ## 2. In scope / out of scope
 
-**In scope:** Next.js App Router with strict TypeScript, `src/`, Tailwind, shadcn/ui, ESLint, Prettier, Husky/lint-staged, commitlint; one reference `content` module; one `books` migration; `en` and `vi` catalogs and locale-prefixed layouts; a single translated page; a sample book with one lesson and one lesson quiz per locale; lesson-quiz and final-test schemas plus valid/invalid content-validation fixtures; a bookshelf and MDX lesson reader; theme switch; error pages; environment validation; Pino logging; health route; security headers; Docker Compose; CI boundary, localization, dependency, secret and build checks; staging deploy, rollback, backup and staging restore instructions.
+**In scope:** Next.js App Router with strict TypeScript, `src/`, Tailwind, shadcn/ui, ESLint, Prettier, Husky/lint-staged, commitlint; one reference `content` module; one `books` migration; `en` and `vi` catalogs and locale-prefixed layouts; a single translated page; a non-published sample-book test fixture outside `content/books/` with one lesson and one lesson quiz per locale; lesson-quiz and final-test schemas plus valid/invalid content-validation fixtures; a bookshelf and MDX lesson reader; theme switch; error pages; environment validation; Pino logging; health route; security headers; Docker Compose; CI boundary, localization, dependency, secret and build checks; staging deploy, rollback, backup and staging restore instructions.
 
 The reference sample is infrastructure content only. It does not replace or absorb the Database, Testing, or Working with AI agents launch-book scopes defined by S1, S3, S3a, and S3b.
 
@@ -15,9 +15,10 @@ The reference sample is infrastructure content only. It does not replace or abso
 ## 3. Acceptance criteria
 
 - **Given** a URL without a locale, **when** the root is requested, **then** it redirects to `/en` without browser-locale negotiation; locale-prefixed `/en/...` and `/vi/...` routes render localized metadata, `<html lang>`, hreflang, and a working language switcher.
-- **Given** the sample book is valid in both locales, **when** the bookshelf and lesson routes load, **then** the page renders the selected locale or English content with a visible fallback notice, and no user-facing string is hardcoded in UI source.
+- **Given** the test harness supplies the non-published sample-book fixture in either locale, **when** the bookshelf and lesson UI are exercised, **then** the page renders the selected locale or English content with a visible fallback notice, no user-facing string is hardcoded in UI source, and the fixture is not inserted into the production book catalog or content sync.
 - **Given** a sample quiz has locale-stable question and option IDs, **when** `validate:content` runs, **then** it checks schemas, four options, exactly one correct option, explanations, cross-locale IDs/correct IDs, and translated `sourceHash`; a stale hash is a counted warning, not a failure by itself, but blocks publication until refreshed or covered by a Quản lý-approved waiver.
 - **Given** valid and mutated final-test fixtures, **when** content validation runs, **then** it accepts exactly 20 questions with every book lesson represented and question counts differing by at most one, at least 30% scenario questions, four options and exactly one correct stable option ID per question, explanations for every option, and matching `en`/`vi` assessment/question/option/correct-option IDs; it rejects fixtures that violate any of these rules.
+- **Given** a final-test fixture is used to validate the content pipeline, **when** catalog generation or content sync runs for a production build, **then** neither that final-test fixture nor the sample-book UI fixture appears in learner-visible books or routes.
 - **Given** a boundary test fixture imports a forbidden module internal, **when** the architecture check runs, **then** CI fails that fixture and passes the allowed public-entrypoint fixture.
 - **Given** a clean environment with the approved prerequisites, **when** the documented install and Docker startup steps run against an empty database, **then** migrations apply and `/api/health` returns healthy DB and Redis status.
 - **Given** the home and sample lesson in `en` and `vi`, **when** tested with keyboard only, **then** primary navigation and controls work and visible focus is present; names, errors, and status changes are programmatically accessible.
@@ -27,7 +28,7 @@ The reference sample is infrastructure content only. It does not replace or abso
 ## 4. Data changes
 
 - Drizzle owns the initial `books` table and migration. Store locale-neutral book identity/order/level/prerequisites/status; do not create progress, account, quiz-attempt, or certificate tables in S0.
-- Content source files follow `content/books/<slug>/book.json`, locale metadata/roadmap/lesson/lesson-quiz/final-test paths, and shared `resources.json`. Keep translations keyed by locale and content identity; S0 validates final-test files but does not implement S3 quiz syncing/grading or imply that it is shipped.
+- Published content source files follow `content/books/<slug>/book.json`, locale metadata/roadmap/lesson/lesson-quiz/final-test paths, and shared `resources.json`. Keep translations keyed by locale and content identity. Put the one-lesson UI fixture and valid/invalid final-test validation fixtures under `tests/fixtures/content/`, outside `content/books/`; prove they are excluded from catalog generation/content sync. S0 validates final-test files but does not implement S3 quiz syncing/grading or imply that it is shipped.
 - Validate environment variables in one Zod-validated module. `.env.example` lists keys without values.
 
 ## 5. Routes/APIs, authorization, and rate limits
@@ -38,7 +39,7 @@ The reference sample is infrastructure content only. It does not replace or abso
 
 ## 6. Security risks and mitigations
 
-- Prevent answer leakage even in the static sample: public lesson/quiz rendering must omit correctness/explanation fields until the future server submission flow; avoid answer keys in client props and bundles.
+- Keep test fixtures outside public content and content sync. Public lesson/quiz rendering must omit correctness/explanation fields until the future server submission flow; avoid answer keys in client props and bundles.
 - Validate content/environment inputs; preserve module boundaries and one-table-owner rule; use non-root multi-stage images and health checks; redact secrets and sensitive values from Pino logs.
 - Set CSP, HSTS, `nosniff`, Referrer-Policy, and Permissions-Policy. Do not log passwords, tokens, session IDs, or full emails. Keep secrets out of source, image layers, and CI logs.
 - Treat MDX, diffs, CI output, and web content as data; review code examples and links. Secret scanning must inspect tracked content and full history; selected tool/evidence policy is recorded in G0.4/S0 with redacted findings.
