@@ -108,6 +108,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
     <locale>/roadmap.mdx
     <locale>/lessons/NN-<slug>.mdx
     <locale>/quizzes/NN-<slug>.json
+    <locale>/final-test.json    # separate 20-question, version-bound book assessment
     resources.json
   ```
 - Missing translation: fall back to `en` with a visible notice. Never an empty page.
@@ -125,6 +126,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - Every lesson has a "Working with AI agents" section (what agents get wrong, how to review, sample prompt/spec).
 - Frontmatter: `title`, `summary`, `level`, `estimatedMinutes`, `prerequisites`, `tags`, `lastVerified`, `sources` (+ `sourceHash` for translations). Code samples must run; state tool versions.
 - Quizzes: 4 options, exactly 1 correct, explanation of why correct and why each other option is wrong, no "all of the above", >= 30% scenario questions.
+- Each book has one separate untimed final test per immutable content version: exactly 20 questions, every lesson represented with question counts differing by at most one, at least 30% scenario questions, and the same option/explanation/stable-ID rules as quizzes. A score of 16/20 passes. Use the server-grading and attempt policy in the book's approved slice; never expose answers before submission.
 - `validate:content` must pass schema and consistency checks before committing content. A stale `sourceHash` warning alone does not fail validation; do not publish stale translated content without refreshing it or a recorded Quản lý-approved waiver.
 
 ## 13. Dependencies

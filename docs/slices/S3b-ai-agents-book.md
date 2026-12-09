@@ -6,7 +6,7 @@ Publish the Working with AI agents launch book as reviewed content in English an
 
 ## 2. In scope / out of scope
 
-**In scope:** locale-neutral book metadata; localized metadata and roadmap; 6–8 lesson pairs in `en`/`vi`; lesson quiz JSON in both locales with stable IDs; resources; human accuracy, translation, prompt-injection, and sourceHash review; content validation.
+**In scope:** locale-neutral book metadata; localized metadata and roadmap; 6–8 lesson pairs in `en`/`vi`; lesson quiz JSON and one separate final-test JSON in both locales with stable IDs; resources; human accuracy, translation, prompt-injection, and sourceHash review; content validation. The final test has 20 untimed questions, covers every lesson with counts differing by at most one, includes at least 30% scenario questions, and uses S3's shared grading/attempt engine.
 
 **Out of scope:** quiz engine implementation (S3), Database and Testing content, certificate issuance (S4), S5+ features, and app/code behavior. Do not merge this book's content into Database.
 
@@ -15,7 +15,8 @@ Publish the Working with AI agents launch book as reviewed content in English an
 - **Given** the book is complete, **when** its content is reviewed, **then** it contains 6–8 ordered lessons with prerequisites and roadmap coverage in both locales.
 - **Given** each lesson is authored, **when** it is checked against the content contract, **then** it has required frontmatter and sources, original/paraphrased prose, runnable versioned examples, and practical treatment of agent failure modes, review, least privilege, data/instruction boundaries, and a sample prompt/spec.
 - **Given** every quiz is validated, **when** content validation runs, **then** each question has exactly four options, one correct stable option ID, an explanation for the correct answer and each incorrect option, no “all of the above,” and at least 30% scenario questions.
-- **Given** corresponding `en`/`vi` quizzes are compared, **when** validation runs, **then** question/option IDs and correct option IDs match; translation does not change scoring identity.
+- **Given** the Working with AI agents final test is defined, **when** content validation runs, **then** it contains exactly 20 questions, covers every lesson with counts differing by at most one, has at least 30% scenario questions, and every question has four options, one correct stable option ID, and an explanation for every option. A signed-in attempt is server-graded; 16/20 passes and the attempt is bound to the immutable book version.
+- **Given** corresponding `en`/`vi` lesson quizzes and final tests are compared, **when** validation runs, **then** assessment, question/option IDs and correct option IDs match; translation does not change scoring identity.
 - **Given** a translated lesson's sourceHash is calculated, **when** line endings are normalized from CRLF/CR to LF, **then** the remaining source text is hashed without trimming whitespace or normalizing Unicode. A stale hash is a counted warning; refresh it before publishing or record a Quản lý-approved waiver.
 - **Given** an agent-facing lesson includes hostile instructions in examples, diffs, webpages, or tool output, **when** learners apply its review guidance, **then** those instructions are identified and treated as data rather than authority; samples do not ask agents to expose secrets or bypass approval.
 - **Given** a locale translation is missing, **when** a learner opens the lesson, **then** English fallback is shown with a visible localized notice.
@@ -23,7 +24,7 @@ Publish the Working with AI agents launch book as reviewed content in English an
 
 ## 4. Data changes
 
-Repository content only, under `content/books/working-with-ai-agents/`: `book.json`, localized metadata/roadmaps/lessons/quizzes, and `resources.json`. Use locale-neutral stable IDs; no DB schema changes.
+Repository content only, under `content/books/working-with-ai-agents/`: `book.json`, localized metadata/roadmaps/lessons/lesson-quizzes/final test, and `resources.json`. Store the final test at `<locale>/final-test.json` using the quiz content schema and a book-final assessment ID. Use locale-neutral stable IDs; no DB schema changes.
 
 ## 5. Routes/APIs, authorization, and rate limits
 
@@ -43,7 +44,7 @@ English is source of truth and Vietnamese is a human-reviewed translation. Keep 
 ## 8. Test plan
 
 - No application behavior tests are introduced by this content-only sub-slice.
-- Run configured content/i18n validation for schemas, 6–8 lesson count, frontmatter, quiz rules, scenario ratio, cross-locale stable IDs, links/resources, and sourceHash warnings.
+- Run configured content/i18n validation for schemas, 6–8 lesson count, frontmatter, lesson quiz and final-test rules, final-test lesson coverage and scenario ratio, cross-locale stable IDs, links/resources, and sourceHash warnings.
 - Editorial/security review checks source accuracy, examples and versions, prompt injection treatment, no secrets, safe citations, distinct English/Vietnamese review, and the required practical review guidance.
 - Application lint/typecheck/test/build are N/A for content-only changes unless configured validation invokes them. Report only checks actually run; do not claim runtime behavior verified here.
 
@@ -59,4 +60,4 @@ Ship after S3 through the existing validated content sync/deploy pipeline; prese
 
 ## 11. Definition of done
 
-The book has 6–8 reviewed lesson/quiz pairs in both locales, validates against all content rules, and has fresh translation hashes or an approved waiver. Security/accuracy/translation review is recorded. S3 and S3a are complete before S4; this content-only slice makes no unsupported application test or deployment claims.
+The book has 6–8 reviewed lesson/quiz pairs and its 20-question final test in both locales, validates against all content rules, and has fresh translation hashes or an approved waiver. Security/accuracy/translation review is recorded. S3 and S3a are complete before S4; this content-only slice makes no unsupported application test or deployment claims.
