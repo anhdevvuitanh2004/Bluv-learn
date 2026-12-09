@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and temporary files
+*.log
+.tmp/
+tmp/
+
+# Local editor and operating system files
+.DS_Store
+.idea/
+.vscode/

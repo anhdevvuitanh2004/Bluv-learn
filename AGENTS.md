@@ -9,8 +9,8 @@ Language: code, docs, commits, PRs in English. Talk to the owner in Vietnamese.
 
 ## 2. How to work (most important)
 - Work in VERTICAL SLICES (UI + API + DB + tests + deploy). Each slice has a spec in `docs/slices/`. Do only the assigned slice.
-- Before coding a new slice: post a short plan (files, schema, tests, risks, out-of-scope) and WAIT for approval.
-- Write acceptance tests first or alongside code. Iterate until green.
+- Before starting a phase or slice: post a short plan (files, schema, tests, risks, out-of-scope) and wait for Quản lý's approval. The owner authorized G0 and S0–S4; Quản lý approves in-scope plans and routine project decisions.
+- For code changes, write behavior acceptance tests before implementation. Documentation-only work has no application behavior test. Iterate until applicable checks are green.
 - Ambiguity or big trade-off: ask, with 2-3 options and a recommendation. Small matters: decide and log in `docs/assumptions.md`.
 - Ideas that appear mid-slice go to `docs/backlog.md`. Do not build them.
 - Never build later-slice features. Never add features outside the spec.
@@ -26,11 +26,11 @@ Language: code, docs, commits, PRs in English. Talk to the owner in Vietnamese.
 - Build: (TODO)
 - DB generate / migrate: (TODO)
 - Full stack via Docker: (TODO)
-Before reporting done: lint + typecheck + test + boundary check + validate + build must be green.
+For code or content slices, before reporting done: lint + typecheck + test + boundary check + validate + build must be green. For documentation-only work, run applicable documentation checks; explicitly mark unavailable or inapplicable application checks as N/A with the reason. Never report a check as passing unless it ran successfully.
 
 ## 4. Stack
 Next.js (App Router) + TypeScript strict, Tailwind + shadcn/ui, PostgreSQL + Drizzle, Better Auth, Redis, Zod, next-intl (verify current docs), Vitest, Playwright, pino, Sentry, Docker, GitHub Actions. Modular monolith.
-Versions and rationale live in `docs/decisions/`. Do not change the stack without asking.
+Versions and rationale live in `docs/decisions/`. Quản lý approves in-scope dependency and stack decisions; do not wait for owner approval for routine G0/S0–S4 choices.
 Never choose versions or use APIs from memory: check official docs/registry first, record the check date in the ADR.
 
 ## 5. Architecture: Modular Monolith + pragmatic Ports & Adapters
@@ -40,7 +40,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - `src/shared/`: AppError, clock, env, logger, ports. `src/platform/`: email, storage, cache, jobs adapters.
 - `src/i18n/`: routing and helpers; catalogs in `messages/<locale>.json`.
 - Dependency rules (enforced in CI; violations fail the build):
-  1. `app` imports only `modules/*/index.ts` and `shared`.
+  1. `app` imports only `modules/*/index.ts`, `src/shared/index.ts`, and `src/i18n/index.ts`. These are the only public entrypoints for modules, shared services, and i18n. The shared and i18n facades must not expose module internals.
   2. A module never imports another module's internals; only its `index.ts` or events.
   3. `domain` never imports `infrastructure`, the DB, or Next.js.
   4. Each table belongs to ONE module; only that module queries it.
@@ -99,6 +99,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - Locale-prefixed URLs; `en` fallback. `<html lang>`, `hreflang`, localized metadata/sitemap/OG images.
 - Zero hardcoded UI strings; all text from `messages/<locale>.json`. ICU plurals; `Intl` for dates/numbers.
 - CI fails on keys missing in a locale, unused, or duplicated.
+- CI also checks application UI source for user-visible string literals outside locale catalogs; add negative fixtures proving the check rejects a missing catalog key and a literal. Exempt only non-user-facing identifiers or values with a documented rule.
 - Content layout:
   ```
   content/books/<slug>/
@@ -110,7 +111,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
     resources.json
   ```
 - Missing translation: fall back to `en` with a visible notice. Never an empty page.
-- Translated lessons record `sourceHash` of the `en` source; CI warns when stale.
+- A translated lesson's `sourceHash` is SHA-256 of its English source text encoded as UTF-8 after converting CRLF/CR line endings to LF; do not trim whitespace or normalize Unicode. CI emits a counted warning for a stale hash but does not fail content validation for staleness alone. Refresh the translation hash before publishing, or record a Quản lý-approved waiver in `docs/assumptions.md`.
 - Quiz question/option ids are stable across locales; correct option identified by id, not position; CI fails if locales disagree.
 - Progress, attempts, certificates reference locale-neutral ids; certificates also store the issue locale.
 - Keep industry-standard terms in English; never translate code, commands, identifiers.
@@ -124,20 +125,20 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - Every lesson has a "Working with AI agents" section (what agents get wrong, how to review, sample prompt/spec).
 - Frontmatter: `title`, `summary`, `level`, `estimatedMinutes`, `prerequisites`, `tags`, `lastVerified`, `sources` (+ `sourceHash` for translations). Code samples must run; state tool versions.
 - Quizzes: 4 options, exactly 1 correct, explanation of why correct and why each other option is wrong, no "all of the above", >= 30% scenario questions.
-- `validate:content` must be green before committing content.
+- `validate:content` must pass schema and consistency checks before committing content. A stale `sourceHash` warning alone does not fail validation; do not publish stale translated content without refreshing it or a recorded Quản lý-approved waiver.
 
 ## 13. Dependencies
-- New dependency: justify (purpose, size, maintenance, license, alternatives) and wait for approval. Pin via lockfile. Audit in CI.
+- New dependency: justify purpose, size, maintenance, license, and alternatives; Quản lý approves in-scope additions for G0/S0–S4. Pin via lockfile. CI dependency audit fails on high or critical findings; select and pin the audit tool and exact command in G0.4 after checking official documentation.
 
 ## 14. Boundaries
 ### Always
-- Run lint/typecheck/tests before reporting done; paste real output.
+- For code/content changes, run applicable lint/typecheck/tests before reporting done; paste real output. Documentation-only work follows §3.
 - Update `docs/status.md` and affected docs when behavior changes.
 - Report risks and remaining work at the end of every task.
 ### Ask first
-- New dependencies, stack changes, data-losing schema changes, auth changes.
-- CI/CD, infrastructure, anything touching production.
-- Anything outside the current slice spec.
+- Quản lý approval is required for in-scope new dependencies, stack decisions, CI/CD, staging infrastructure, and slice plans within G0/S0–S4.
+- Owner approval is required before production releases, granting or using secrets/access, destructive changes to production data, or work outside the owner's G0/S0–S4 authorization.
+- Ask Quản lý before data-losing schema changes or auth changes; Quản lý decides whether the owner must be involved based on production/data/access impact.
 ### Never
 - Send quiz answers to the client. Commit secrets. Force-push `main`.
 - Run destructive commands (drop DB, delete outside the repo) without approval.
@@ -147,11 +148,11 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 ## 15. Review and parallel work
 - One slice per branch (use a separate git worktree if several agents run in parallel). Never touch files owned by another running slice. Rebase before merging.
 - Review is done by a SEPARATE session with clean context that receives only the diff, the slice spec, and this file. The author session never self-certifies.
-- Review is read-only: findings table (severity blocker/major/minor | file:line | issue | why | suggested fix) plus "areas checked with no findings". Blockers must be fixed before merge. The owner decides.
+- Review is read-only: findings table (severity blocker/major/minor | file:line | issue | why | suggested fix) plus "areas checked with no findings". Blockers must be fixed before merge. Quản lý decides whether the change is ready to merge within the delegated scope.
 - Required review focus: spec match and test quality always; security (routes/auth/quiz/certificates/user content); architecture (modules); database (schema/queries); i18n + accessibility (UI); content accuracy (lessons/quizzes).
 
 ## 16. Lessons learned (add ONE line each time an agent repeats a mistake)
 - (empty)
 
 ## 17. Delegated project direction
-The owner delegates project-direction decisions to Quản lý. Quản lý decides product priorities, scope, and technical trade-offs without waiting for the owner's opinion, and records consequential decisions in ADRs or `docs/assumptions.md`. Bots raise ambiguity and decision options to Quản lý. Keep the explicit G0/slice approval gates and owner approval for production releases and secrets.
+The owner authorizes the G0 and S0–S4 project scope and delegates approval of G0/slice plans and project-direction decisions to Quản lý. Quản lý decides product priorities, scope, and technical trade-offs, records consequential decisions in ADRs or `docs/assumptions.md`, and does not wait for owner approval for routine decisions. Bots raise ambiguity and decision options to Quản lý. Owner approval is still required before production releases, granting or using secrets/access, and destructive changes to production data.

@@ -21,14 +21,14 @@ Launch scope: only the first 3. The rest show as "coming soon".
 
 # WORKFLOW FOR EVERY PHASE/SLICE
 1. Read AGENTS.md, docs/status.md, the slice spec.
-2. Post a short plan (files, schema, tests, risks, out-of-scope). STOP for approval.
-3. After approval: acceptance tests first, then code, then run lint + typecheck + test + boundary check + validate + build until green.
+2. Post a short plan (files, schema, tests, risks, out-of-scope). STOP for Quản lý's approval before starting the phase/slice. The owner has authorized G0 and S0–S4; do not wait for owner approval for these routine plan and project-direction decisions.
+3. After Quản lý approves: for code changes, write behavior acceptance tests before implementation, then run lint + typecheck + test + boundary check + validate + build until green. For documentation-only work, run applicable documentation checks and mark application checks N/A with a reason.
 4. Deploy to staging (production only when I approve a release). Confirm with a real smoke test.
 5. Update docs/status.md, AGENTS.md (real commands, lessons learned), affected docs.
 6. Report in the format at the end. STOP and wait.
 Never work on two slices at once. Review happens in a separate clean session (AGENTS.md section 15).
 
-The owner delegates project-direction decisions to Quản lý. Raise product or technical trade-offs to Quản lý, who decides and records them; preserve explicit phase/slice and production approval gates.
+The owner authorizes G0 and S0–S4 and delegates approval of G0/slice plans and project-direction decisions to Quản lý. Raise product or technical trade-offs to Quản lý, who decides and records them without waiting for owner approval for routine decisions. Owner approval remains required before production releases, granting or using secrets/access, and destructive changes to production data.
 
 # ==========================================
 # PHASE 0: ENVIRONMENT CHECK + DOCUMENTATION (no application code)
@@ -40,29 +40,29 @@ G0.0 ENVIRONMENT CHECK. Report plainly, without guessing:
   - Does it support skills or MCP servers, and where do they live? (If unknown, say unknown.)
   Record results in docs/environment.md. If something critical is missing (no shell, no Docker), STOP and tell me what to fix.
 G0.1 Repo: `git init` on `main` if needed. Create `.gitignore`, `.editorconfig`, `LICENSE` (MIT for code; content license CC BY-SA noted in README), short `README.md`, empty `.env.example`, empty `docs/backlog.md`.
-G0.2 Review AGENTS.md: list vague, contradictory, unverifiable or missing rules. PROPOSE edits as a list; do not rewrite wholesale. Wait for approval.
+G0.2 Review AGENTS.md: list vague, contradictory, unverifiable or missing rules. Propose targeted edits, then wait for Quản lý's approval. Quản lý has reviewed and approved the current G0.2 changes in the working tree.
 G0.3 Write design docs (concise, Mermaid diagrams):
   - docs/product.md: users, features in launch order, acceptance criteria, v1 vs later.
   - docs/architecture.md and docs/architecture-style.md (+ ADR 0002 Modular Monolith + Ports & Adapters): boundaries, dependency rules, module map with table ownership, rejected alternatives (global layered, full Clean Architecture, microservices), boundary-check tooling (verify current docs), architecture tests, metric thresholds for extracting a service/worker.
   - docs/design-patterns.md: per pattern in AGENTS.md section 7: problem solved HERE, short TypeScript example, file location, when NOT to use. Rejected: DI container, CQRS, event sourcing, microservices.
-  - docs/i18n.md + ADR 0003: routing, library (verify next-intl docs), catalogs, content layout, fallback, sourceHash staleness, stable quiz/option ids, localized emails/certificates/OG, hreflang/sitemap, per-locale search, how to add a locale, glossary for vi.
+  - docs/i18n.md + ADR 0003: always-prefixed locale URLs (`/en/...`, `/vi/...`), unprefixed-root redirect to `/en`, no browser-locale redirect, canonical/hreflang policy, library (verify next-intl docs), catalogs, content layout, fallback, SHA-256 sourceHash policy and stale-warning release gate, stable quiz/option ids, localized emails/certificates/OG, sitemap, per-locale search, how to add a locale, glossary for vi.
   - docs/data-model.md: ERD + schema; full detail for S0-S4 tables, sketches for later ones; indexes, uniques, soft delete, translations.
-  - docs/threat-model.md: quiz cheating, leaderboard cheating, XSS, IDOR, brute force, spam, account takeover, data leaks, prompt injection via content/diffs; mitigation + where applied.
+  - docs/threat-model.md: quiz cheating, leaderboard cheating, XSS, IDOR, brute force, spam, account takeover, data leaks, prompt injection via content/diffs; mitigation + where applied. Record the approved secret-scanning tool and evidence policy.
   - docs/scoring-and-certificates.md: points, daily cap, issue/revoke rules.
   - docs/deployment.md: hosting options, staging/production diagram, backup/restore, rollback.
   - docs/slices/S0..S4: specs using the template below.
   - docs/assumptions.md, docs/status.md.
 G0.4 Check every technology version against official sources (registry, docs) before recording it in docs/decisions/0001-stack.md (technology, version, date checked, rationale, rejected alternatives). No memory. No internet: say so and ask me.
-G0.5 Commit `docs: bootstrap project documentation`. REPORT and STOP. Wait for `approve G0`.
+G0.5 Commit `docs: bootstrap project documentation`. REPORT and STOP. Wait for Quản lý to approve G0 before starting S0. Owner approval is still required for production releases, secrets/access, and destructive production data changes.
 
-Mandatory open questions in docs/assumptions.md:
+Record these decisions or open questions in docs/assumptions.md:
   a) Hosting: (1) VPS + Docker Compose + Caddy (recommended), (2) Vercel + Neon + Upstash, (3) other. Pros/cons; mark prices `[NEEDS VERIFICATION]`.
   b) First OAuth provider. c) Domain and transactional email provider. d) npm or pnpm.
-  e) Initial admin/moderator accounts. f) Locale URL strategy (always-prefix vs default-unprefixed) with recommendation.
+  e) Initial admin/moderator accounts. f) Locale URL strategy is decided: always-prefix (`/en/...`, `/vi/...`), root redirects to `/en`, no browser-locale redirect.
   g) Who reviews Vietnamese content. h) Whether skills/MCP are allowed and where they live.
 
 # ==========================================
-# SLICE S0: WALKING SKELETON (deployed)
+# SLICE S0: WALKING SKELETON (planned)
 # ==========================================
 Scope:
 - Next.js (App Router, TS strict, `src/`), Tailwind, shadcn/ui, ESLint, Prettier, Husky + lint-staged, commitlint.
@@ -72,12 +72,12 @@ Scope:
 - Env: one Zod-validated module, fail fast; complete commented `.env.example`.
 - Docker: multi-stage Dockerfile (non-root, small) + docker-compose (app, postgres, redis, healthchecks, volumes). Run it for real.
 - DB: Drizzle + first migration (`books`), generate/migrate scripts, integration test on real Postgres.
-- Content: Zod schemas (book.json, book.meta.json, lesson frontmatter, quiz JSON); "sample-book" (1 lesson, 1 quiz) in `en` and `vi`; `validate:content` checks schema, stable ids across locales, same correct option id, 4 options/1 correct, explanations, sourceHash staleness (warning); with tests.
-- Reading UI: home bookshelf from content, lesson page rendering MDX, dark/light, basic accessibility, fallback notice.
+- Content: Zod schemas (book.json, book.meta.json, lesson frontmatter, quiz JSON); "sample-book" (1 lesson, 1 quiz) in `en` and `vi`; `validate:content` checks schema, stable ids across locales, same correct option id, 4 options/1 correct, explanations, and sourceHash staleness (counted warning, non-failing by itself); with tests.
+- Reading UI: home bookshelf from content, lesson page rendering MDX, dark/light, WCAG 2.2 AA target, and fallback notice. For S0, test keyboard-only operation and visible focus on home and sample lesson in `en`/`vi`; verify accessible names and error/status announcements; run automated accessibility checks on those routes at desktop and mobile sizes with zero critical/serious findings; manually inspect the primary flow with VoiceOver. Record tool, routes, viewport, and results. This is a documented target, not a claim of formal WCAG conformance.
 - Observability: pino with redaction, `/api/health` (DB + Redis), Sentry (only with DSN), 404/500 pages.
 - Security baseline: headers (CSP, HSTS, nosniff, Referrer-Policy, Permissions-Policy) with a test; Dependabot.
 - Tests: Vitest (unit + integration), Playwright smoke (home in `en` and `vi`, health 200).
-- CI (GitHub Actions): lint, typecheck, test, boundary check, validate, build, audit, Docker image build.
+- CI (GitHub Actions): lint, typecheck, test, boundary check, validate, build, dependency audit (high/critical findings fail), tracked-tree and full-history secret scan (unreviewed findings fail), localized-string static check, Docker image build. Choose and pin tool versions/configuration and record exact commands in G0.4/S0; scan output must not print secret values.
 - CD: deploy to staging on merge to main (per hosting decision); documented rollback to previous image/tag.
 - Backup: Postgres backup script/cron + restore guide; perform a real restore on staging and record the result.
 What I must provide (never create or guess): server access, secrets, DNS, tokens. List exact steps for me, then wait.
@@ -87,13 +87,13 @@ S0 done criteria (real evidence):
 - lint, typecheck, test, e2e, validate, boundary check, build all green (paste output).
 - Migrations run from an empty DB.
 - Merge -> CI green -> auto deploy to staging -> smoke test passes; give me the URL.
-- Rollback and restore exercised. No secrets in repo or git history.
+- Rollback and restore exercised. Tracked-tree and all-ref Git-history secret scans pass; report tool/version, exact command, scanned refs, and finding count without printing secret values.
 - AGENTS.md section 3 contains real commands, no (TODO).
 
 # ==========================================
 # NEXT SLICES (only when I assign each one)
 # ==========================================
-S1 Reading + guest progress: "Database" book roadmap and first lesson at reference quality in `en`/`vi`; side TOC, reading time, code copy, prev/next, mark complete; localStorage progress (try/catch, JSON export/import); per-locale search. Accept: reload keeps progress; switching language keeps lesson and progress; Lighthouse >= 90; keyboard navigation.
+S1 Reading + guest progress: "Database" book roadmap and first lesson at reference quality in `en`/`vi`; side TOC, reading time, code copy, prev/next, mark complete; localStorage progress (try/catch, JSON export/import); per-locale search. Accept: reload keeps progress; switching language keeps lesson and progress; Lighthouse Performance score >= 90 on the named routes and viewport in the slice plan, with the same documented run settings; keyboard navigation and accessibility criteria from the slice spec pass.
 S2 Accounts + server progress: email/password, OAuth, email verification, reset, profile with locale, account deletion, data export; idempotent localStorage import; rate limits; authz/IDOR tests; localized emails. Accept: user A cannot read/write user B's progress (tested); e2e signup -> learn -> sign out -> sign in keeps progress in two locales.
 S3 Server-graded quizzes: sync content to DB (locale-neutral ids, translations, content_hash, version); fetch questions without answers, submit, grade server-side, history, explanations after submit, shuffling, attempt limits + cooldown. Complete "Database" (8-12 lessons + quizzes) and give me the `[NEEDS VERIFICATION]` list; Testing and AI-agents books are separate slices. Accept: test proves payload has no answers; grading edge-case tests; validate blocks inconsistent quizzes; same attempt graded identically in `en` and `vi`.
 S4 Certificates + verification: per docs/scoring-and-certificates.md; unguessable code; /verify/[code]; PDF/image in learner's locale; share; admin revocation with audit log; localized Privacy/Terms/About. Accept: cannot issue early; re-issue idempotent; fake code 404; old certificates stay on the learned content version. AFTER S4: recommend public launch and STOP for feedback.
