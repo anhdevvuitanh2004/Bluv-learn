@@ -12,7 +12,7 @@ Primary users are:
 
 ## Launch order
 
-1. **Locale-aware bookshelf and reading foundation (S0–S1):** provide English and Vietnamese routes, localized book metadata and lessons, visible English fallback notices, and guest lesson completion saved in same-device `localStorage`.
+1. **Locale-aware bookshelf and reading foundation (S0–S1):** provide English and Vietnamese routes, localized book metadata and lessons, visible English fallback notices, and guest lesson completion saved in same-device `localStorage`. Database content authored in S1 remains draft and outside production catalog/routes/content sync until S3 validates and reviews the full book and final test. Any production release that exposes it still requires owner approval.
 2. **Accounts and progress sync (S2):** let learners sign in and import validated completed-lesson IDs once. Merge additively; existing server completions cannot be removed by an import. Ignore client-supplied quiz scores and attempts, show an import summary, and sync canonical progress across devices.
 3. **Database book and assessments (S3):** publish the bilingual Database book with 8–12 lessons, server-graded lesson quizzes, and its separate final test.
 4. **Testing book content and assessment (S3a):** publish the bilingual Testing book with 6–8 lessons, lesson quizzes, and its separate final test using the S3 assessment engine.

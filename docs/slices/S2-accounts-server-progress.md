@@ -15,6 +15,7 @@ Add learner accounts and make PostgreSQL server progress the canonical, cross-de
 - **Given** a visitor signs up with valid credentials, **when** verification completes, **then** the account is usable, its saved locale is respected, and verification/reset messages use that locale.
 - **Given** a user signs out and later signs in on another device, **when** they open progress in `en` or `vi`, **then** server completion is present and remains associated with locale-neutral lesson IDs.
 - **Given** a guest has local completed lesson IDs and signs up/signs in, **when** import is submitted, **then** the server validates IDs against allowed content, merges valid completions additively once, never overwrites a server completion, and returns a localized summary of accepted, already complete, and rejected/unknown IDs.
+- **Given** an imported ID belongs only to a test fixture or an unpublished draft book, **when** progress import is validated in a production build, **then** it is rejected as unavailable and cannot create server progress until that book is published through its approved slice.
 - **Given** an import is repeated, **when** it is submitted again, **then** it has no duplicate effect and does not modify quiz scores or attempts; client-provided scores/attempts are rejected or ignored by the explicit schema, never imported.
 - **Given** user A knows user B's resource identifiers, **when** A reads, updates, exports, or deletes progress/account resources, **then** access is denied and B's data is unchanged.
 - **Given** unauthenticated or cross-site requests invoke write operations, **when** the server receives them, **then** it rejects them consistently; signup, signin, verification, reset, and other sensitive routes enforce configured rate limits.
@@ -50,7 +51,7 @@ All routes remain prefixed. Profile locale controls localized emails and account
 
 - Unit: progress import validation, additive merge, idempotency semantics, deleted-account rules, and authorization policy.
 - Integration with real PostgreSQL: migrations, transaction rollback, unique constraints, account/progress ownership, concurrent/repeated imports, and deletion/export scoping.
-- E2E in `en` and `vi`: signup, verification, add completion, sign out/in, cross-device-equivalent server progress, import summary, reset flow, profile locale/email localization, export, and deletion confirmation.
+- E2E in `en` and `vi`: use test-only content fixtures to exercise signup, verification, add completion, sign out/in, cross-device-equivalent server progress, import summary, reset flow, profile locale/email localization, export, and deletion confirmation. Fixtures and the test harness are absent from production; Database learner routes remain unavailable until the S3 publication gate.
 - Security tests: user A cannot read/write user B's progress; unauthenticated writes, CSRF, auth rate limits, generic errors, cookie attributes, and log redaction.
 - Run applicable lint, typecheck, tests, boundary check, content/i18n validation, and build. Record actual commands/output after G0.4 chooses them.
 

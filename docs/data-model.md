@@ -48,6 +48,8 @@ erDiagram
 
 The launch content is bilingual and covers Database (8–12 lessons), Testing (6–8), and Working with AI agents (6–8). S3 publishes Database content, lesson quizzes, the assessment engine, and Database's separate final test; S3a publishes Testing's lesson quizzes and final test; S3b publishes Working with AI agents' lesson quizzes and final test. Each final test is untimed with exactly 20 questions, covers every lesson with counts differing by at most one, has at least 30% scenario questions, and passes at 16/20. S3a and S3b reuse the content-version and quiz infrastructure from S3 and precede S4 certificate rollout. Lesson-quiz question counts remain content-specific.
 
+Book status is a publication gate. A draft book is excluded from learner-facing catalogs, routes, and content sync. S1 creates the Database book as draft; S3 may mark the release candidate published only after the full bilingual book, final test, content validation, and review pass, then include it in staging. Production visibility still requires an owner-approved release.
+
 ## S0–S4 state and integrity rules
 
 - All tables have primary keys and explicit foreign keys. Add indexes for user, parent, status, and time filters used by the documented queries; avoid indexing speculative filters.
