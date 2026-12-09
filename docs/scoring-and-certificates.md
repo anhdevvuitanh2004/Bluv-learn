@@ -4,7 +4,7 @@
 
 Lesson completion is an explicit learner action recorded on the server for signed-in users. Reading a lesson or achieving a quiz score does not by itself mark that lesson complete. Server progress is canonical across devices. Guest local progress may be imported additively on signup: accept explicit completed lesson IDs idempotently, never accept client attempts, answers, scores, mastery, or certificate claims, and never clear existing server progress.
 
-Quizzes are available to signed-in users only and are graded on the server. Correct answers and grading metadata are excluded from pre-submission responses. Persist the score against the immutable content version and stable locale-neutral quiz IDs. A lesson is mastered at **70% or higher**; compare integer numerator/denominator values to avoid rounding a displayed percentage into eligibility. Empty or invalid attempts are not mastered. The attempt-limit and cooldown values are not defined here and are **[NEEDS VERIFICATION]** in the quiz slice before implementation; do not invent them.
+Quizzes are available to signed-in users only and are graded on the server. Correct answers and grading metadata are excluded from pre-submission responses. Persist the score against the immutable content version and stable locale-neutral quiz IDs. A lesson is mastered at **70% or higher**; compare integer numerator/denominator values to avoid rounding a displayed percentage into eligibility. Empty or invalid attempts are not mastered. Each quiz allows five submissions in a rolling 24-hour window with a 60-second cooldown between submissions. Enforce the window atomically on the server and show remaining attempts and the next eligible time. These are approved product rules, not externally sourced limits.
 
 ## Certificate eligibility and issuance
 
@@ -19,7 +19,7 @@ The certificate and verification page must clearly state that this is a **platfo
 
 ## Public verification and privacy
 
-The verification code must be unguessable. The public page returns only the minimum needed to validate authenticity: certificate validity/status, book title, completion/issue date, issue locale, and a display name only if the product explicitly establishes consent and the privacy design. Default to omitting name, email, internal user IDs, scores, lesson history, and audit details. Unknown codes return a not-found response without exposing whether a user exists. Apply rate limiting to verification lookups.
+The verification code must be unguessable. The issue flow records a learner-selected certificate display name and asks separately for explicit consent to show that name on the public verification page; consent defaults to off. Without consent, omit the name. The public page returns only certificate validity/status, book title, issue date, and the consented display name; never expose email, internal user IDs, scores, lesson history, or audit details. Unknown codes return a not-found response without exposing whether a user exists. Apply rate limiting to verification lookups.
 
 ## Revocation and audit
 
@@ -29,7 +29,7 @@ Only an authorized administrator can revoke an issued certificate through the ce
 
 Use a stable key scoped to learner, book, and content version for issuance. Retain the referenced content version while a certificate or learner record depends on it. Certificate locale is the locale used at issue time and remains stable if the learner later changes preferences. Any correction or revocation is auditable.
 
-Points and daily point caps are not part of the approved S0–S4 scoring rules. If a later approved scope adds them, define anti-replay semantics, timezone/day-boundary behavior, and cap before implementation. Exact point values and daily cap are **[NEEDS VERIFICATION]**; no values are currently specified or implied.
+Points and daily point caps are not part of S0–S4: quiz results only determine lesson mastery and final-test eligibility, and there is no points ledger or daily points allowance. This is an explicit scope decision, not an unresolved launch value. If an approved post-feedback slice adds points or leaderboard scoring, define award events, anti-replay semantics, timezone/day boundary, and daily cap in that slice before implementation.
 
 ## Validation cases
 

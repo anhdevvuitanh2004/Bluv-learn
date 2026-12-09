@@ -14,7 +14,7 @@ Issue a localized platform completion certificate only after every lesson in the
 
 - **Given** a learner has not completed every lesson in the book or has not passed the separate final test at 80%, **when** issuance is requested, **then** no certificate is issued and the response gives a localized eligibility explanation without leaking private progress.
 - **Given** every lesson is explicitly complete and the separate final-test score is at least 80%, **when** issuance is requested more than once, **then** one certificate is returned idempotently, tied to the learned content version and issue locale.
-- **Given** the learner views or shares a valid public verification page, **when** it renders, **then** it shows only the selected display name, book, issue date, and current status. A valid certificate exposes certificate authenticity, not learner account or quiz history.
+- **Given** a learner issues a certificate, **when** they choose whether their selected display name may appear publicly, **then** the choice is explicit and defaults to hidden. A public verification page shows only the consented display name (if any), book, issue date, and current status; it never exposes account or quiz history.
 - **Given** a verification code is unknown, malformed, or nonexistent, **when** its public route is requested, **then** the response is 404 with no distinction that enables record enumeration.
 - **Given** an authorized administrator revokes a certificate, **when** the action succeeds, **then** the revocation is visible on the public page and an audit record stores actor, time, reason, and certificate; unauthorized actors cannot revoke or alter the audit record.
 - **Given** a valid certificate is downloaded or shared, **when** the learner selects `en` or `vi`, **then** the localized document and public page use that locale while preserving the original issue locale and locale-neutral book/version identity.
@@ -23,7 +23,7 @@ Issue a localized platform completion certificate only after every lesson in the
 
 ## 4. Data changes
 
-- Certificates module owns issuance records: learner/user reference, locale-neutral book and immutable content version, final-test attempt reference/score, selected display name snapshot, issue locale/date, unguessable code digest or securely managed code representation, status, and revocation metadata.
+- Certificates module owns issuance records: learner/user reference, locale-neutral book and immutable content version, final-test attempt reference/score, selected display name snapshot, nullable timestamp recording explicit public-display consent, issue locale/date, unguessable code digest or securely managed code representation, status, and revocation metadata. Consent defaults to absent; public output omits the name unless consent is recorded.
 - Store revocation audit events append-only with actor, timestamp, reason, and target certificate. Use foreign keys, unique code constraint, indexes for verification lookup/user list, and transactions for eligibility check plus idempotent issuance.
 - Public pages query a dedicated minimal read model/DTO; they do not query identity/progress tables directly or expose raw certificate rows.
 - Avoid storing a reusable raw verification secret if a one-way lookup design can satisfy verification; use vetted cryptographic primitives only. Determine retention and deletion behavior for certificate records before implementation.
@@ -63,7 +63,7 @@ Deploy after S2, S3, S3a, and S3b are complete and reviewed, using additive migr
 
 ## 10. Open questions
 
-- Confirm the approved display-name selection/consent flow and what occurs to certificates when an account is deleted, including legal retention requirements.
+- Specify the learner-facing display-name selection and explicit consent controls in the UI plan; consent defaults to off. Decide what occurs to certificates when an account is deleted, including legal retention requirements.
 - Select document format/rendering approach and retention policy without adding an unapproved dependency; record stack decisions after current official documentation review.
 - Confirm policy-page content and Vietnamese legal/translation reviewer; `[NEEDS VERIFICATION]` any jurisdiction-specific legal statement.
 - Confirm route-specific limits and operational alerts for public verification before implementation.

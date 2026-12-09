@@ -31,7 +31,7 @@ Enforce these rules in CI with a boundary checker and architecture tests. The ch
 
 | Module | Responsibility | Tables owned |
 | --- | --- | --- |
-| `content` | Repository content, locale metadata, synced immutable content versions | `books`, `book_translations`, `content_versions`, `lesson_versions`, `lesson_translations`, `quiz_question_versions`, `quiz_question_translations`, `quiz_option_versions` (S0–S3) |
+| `content` | Repository content, locale metadata, synced immutable content versions | `books`, `book_translations` (S0); `content_versions`, `lesson_versions`, `lesson_translations`, `quiz_question_versions`, `quiz_question_translations`, `quiz_option_versions` (introduced in S3 and reused by S3a/S3b) |
 | `identity` | Accounts, sessions, verification and password-reset state; auth-provider tables | Better Auth-required identity tables (exact schema follows verified G0.4/S0 design) |
 | `learning` | Server-canonical lesson completion and progress, including guest-completion import | `lesson_progress`, `progress_imports` |
 | `quiz` | Server-issued attempts, answers, grading results and cooldown state | `quiz_attempts`, `quiz_attempt_answers` |

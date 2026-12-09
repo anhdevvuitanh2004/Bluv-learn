@@ -32,7 +32,7 @@ Add learner accounts and make PostgreSQL server progress the canonical, cross-de
 - Locale-prefixed signup, signin, verify-email, reset-password, profile, export, and deletion routes use Better Auth-supported flows and localized UI/email.
 - Learner progress read/write routes derive `user_id` only from the session. Import accepts only a Zod-validated list of locale-neutral completion IDs and an idempotency/import marker; it does not accept user ID or quiz data.
 - Every write requires authentication where applicable, `can(user, action, resource)` authorization, CSRF protection, and a route-specific rate limit. Set and document exact limits/window/provider parameters before implementation; none are guessed in this design.
-- Select and configure the first OAuth provider using current official documentation and recorded project decisions. Do not add an unapproved provider or dependency.
+- Configure GitHub as the selected first OAuth provider using current official documentation and the G0.4-verified integration. Do not add an unapproved provider or dependency.
 
 ## 6. Security risks and mitigations
 
@@ -60,7 +60,7 @@ Deploy via approved staging pipeline after reviewed additive migrations and veri
 
 ## 10. Open questions
 
-- First OAuth provider, domain/transactional email provider, exact auth rate limits, verification/reset expiry and deletion retention policy must be confirmed in project decisions using current official docs where needed.
+- GitHub is the selected first OAuth provider. Verify its current integration setup and Better Auth APIs; Resend remains the transactional-email candidate pending G0.4/S2 verification. Confirm owner-supplied domain/provider credentials at the access gate, plus exact auth rate limits, verification/reset expiry and deletion retention policy before implementation.
 - Confirm account deletion's dependent-data retention and any legally required export format before implementing destructive hard deletion.
 - Confirm Vietnamese email reviewer.
 

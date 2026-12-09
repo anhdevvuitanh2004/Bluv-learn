@@ -10,10 +10,12 @@ Use the smallest pattern that addresses an observed problem. Examples below are 
 // src/modules/learning/application/complete-lesson.ts
 export async function completeLesson(input: Input, deps: Deps) {
   return deps.db.transaction((tx) =>
-    deps.progress.complete({ ...input, userId: input.sessionUserId }, tx),
+    deps.progress.complete({ ...input, userId: deps.actor.userId }, tx),
   );
 }
 ```
+
+`deps.actor` comes from the authenticated server session; never accept the actor/user ID from client input.
 
 **Do not use when:** a pure domain rule needs no dependency, or when the only purpose is to create a service locator. Do not add a DI container.
 
@@ -59,7 +61,7 @@ throw new AppError("LESSON_NOT_AVAILABLE", { lessonId });
 **Problem solved here:** write and private-read decisions need consistent rules, including user-scoped progress and admin-only revocation.
 
 ```ts
-// src/modules/identity/domain/can.ts
+// src/modules/identity/domain/can.ts (re-exported by src/modules/identity/index.ts)
 export function can(user: User, action: Action, resource: Resource): boolean {
   return policy[user.kind][action](resource);
 }

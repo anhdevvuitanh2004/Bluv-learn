@@ -39,7 +39,7 @@ The three launch books include bilingual roadmaps and lessons, and fit the conte
 
 1. A learner completes every lesson in a book and separately scores at least 80% on that book's final test.
 2. The platform issues a certificate that states it is a platform completion certificate, not an accredited credential.
-3. A public verification page exposes only the learner-selected display name, book, issue date, and status. It never exposes email or account identifiers. The learner can download the certificate in their chosen locale; an invited admin can revoke it with an audit record.
+3. The learner chooses a certificate display name and separately opts in to showing it publicly; the public verification page defaults to hiding the name and exposes only a consented display name, book, issue date, and status. It never exposes email or account identifiers. The learner can download the certificate in their chosen locale; an invited admin can revoke it with an audit record.
 
 ## Measurable launch acceptance
 
@@ -47,7 +47,7 @@ The three launch books include bilingual roadmaps and lessons, and fit the conte
 - **Launch content:** Database has 8–12 lessons; Testing and Working with AI agents each have 6–8. Each book has English and Vietnamese roadmaps and lesson content. Content validation checks schemas and cross-locale stable IDs and quiz consistency. Every lesson includes a “Working with AI agents” section.
 - **Guest progress and import:** a guest can read and mark a lesson complete; completion survives reload on the same device. Signup imports only validated completion IDs once, additively; cannot downgrade server state; ignores client quiz scores/attempts; and displays an import summary. Signed-in progress is available across devices.
 - **Quiz behavior:** only signed-in learners can take quizzes. The server grades submissions, reveals correctness and explanations only after submission, applies the five-submission rolling 24-hour limit and 60-second cooldown, and presents remaining attempts and next eligible time when constrained. At least 70% marks mastery independently from lesson completion.
-- **Certificate behavior and privacy:** issue only after all book lessons are complete and a separate final test score is at least 80%. Public verification shows only display name, book, issue date, and status; no email or account identifier. Certificate text identifies it as non-accredited platform completion.
+- **Certificate behavior and privacy:** issue only after all book lessons are complete and a separate final test score is at least 80%. Public verification defaults to no display name; if the learner explicitly opts in, it shows only that selected name, book, issue date, and status. No email or account identifier is public. Certificate text identifies it as non-accredited platform completion.
 - **Administration:** only two owner-named, individually accountable admins are invited; do not create shared or guessed identities. Certificate revocation is attributable and auditable.
 - **Vietnamese quality:** a native Vietnamese technical reviewer approves Vietnamese learner content before release. No reviewer identity is known yet, so this is a release gate.
 - **Scope:** no leaderboard, forum, feedback system, streaks, badges, or other S5+ feature ships before feedback and an approved follow-up scope.
