@@ -1,0 +1,66 @@
+# Data model
+
+This is the logical schema plan for S0–S4. Exact auth-provider tables and generated column syntax depend on G0.4/S0 verification. Schema changes ship as committed migrations; do not alter an applied migration. Each table is queried only by its owning module.
+
+## Relationships
+
+```mermaid
+erDiagram
+  BOOK ||--o{ BOOK_TRANSLATION : has
+  BOOK ||--o{ CONTENT_VERSION : publishes
+  CONTENT_VERSION ||--o{ LESSON_VERSION : contains
+  LESSON_VERSION ||--o{ LESSON_TRANSLATION : translated
+  LESSON_VERSION ||--o{ QUIZ_QUESTION_VERSION : may_test
+  QUIZ_QUESTION_VERSION ||--o{ QUIZ_QUESTION_TRANSLATION : translated
+  QUIZ_QUESTION_VERSION ||--|{ QUIZ_OPTION_VERSION : offers
+  USER ||--o{ LESSON_PROGRESS : completes
+  LESSON_VERSION ||--o{ LESSON_PROGRESS : identifies
+  USER ||--o{ QUIZ_ATTEMPT : takes
+  CONTENT_VERSION ||--o{ QUIZ_ATTEMPT : versions
+  QUIZ_ATTEMPT ||--o{ QUIZ_ATTEMPT_ANSWER : records
+  USER ||--o{ CERTIFICATE : earns
+  CONTENT_VERSION ||--o{ CERTIFICATE : validates
+  CERTIFICATE ||--o{ CERTIFICATE_AUDIT_EVENT : audits
+```
+
+`USER` represents the identity module's stable user ID. Other modules may store it as a foreign key but never query identity tables directly.
+
+## S0–S4 tables and ownership
+
+| Table (logical) | Owner | Key fields and constraints |
+| --- | --- | --- |
+| `books` | content (S0) | `id` stable locale-neutral PK; unique `slug`; order, level, status; prerequisites refer to book IDs and are validated against cycles. |
+| `book_translations` | content (S0) | `(book_id, locale)` PK; localized metadata and roadmap reference; FK to `books`; supported locale constraint. |
+| `users` and auth tables | identity (S0/S2) | Stable user ID; unique normalized login identifier where applicable; `deleted_at`; exact provider schema is delegated to the verified auth integration. |
+| `content_versions` | content (S3a) | PK; `book_id`, monotonically assigned version, content hash, source revision/sync time; unique `(book_id, version)` and `(book_id, content_hash)`. Immutable after publish. |
+| `lesson_versions` | content (S3a) | PK; `content_version_id`, stable `lesson_id`, ordering, source hash; unique `(content_version_id, lesson_id)` and `(content_version_id, order)`. |
+| `lesson_translations` | content (S3a/S3b) | PK; `lesson_version_id`, locale, title, summary, rendered source, `source_hash`; unique `(lesson_version_id, locale)`. Locale-specific content is keyed by stable content ID/version and locale. |
+| `quiz_question_versions` | content (S3a/S3b) | PK; `content_version_id`, stable locale-neutral `question_id`, lesson/book association, order, scenario flag; unique `(content_version_id, question_id)` and order within the parent. Correctness is held server-side only. |
+| `quiz_question_translations` | content (S3a/S3b) | PK; `question_version_id`, locale, prompt, explanation; unique `(question_version_id, locale)`. |
+| `quiz_option_versions` | content (S3a/S3b) | PK; `question_version_id`, stable `option_id`, locale, text, correctness, explanation; unique `(question_version_id, locale, option_id)` and exactly one correct option per question+locale enforced by content validation/transactional sync. Never queried by client routes directly. |
+| `lesson_progress` | learning (S1/S2) | PK; `user_id`, stable `lesson_id`, `content_version_id`, explicit `completed_at`, `mastered_at` nullable, `updated_at`; unique `(user_id, lesson_id, content_version_id)`; index `(user_id, content_version_id, completed_at)`. No completion inferred merely from reading. |
+| `progress_imports` | learning (S2) | PK; `user_id`, import idempotency key, accepted lesson IDs/version; unique `(user_id, idempotency_key)`; retain minimal import provenance. Guest completion import is additive. |
+| `quiz_attempts` | quiz (S3a) | PK; `user_id`, `content_version_id`, stable quiz scope, status, started/submitted/expiry timestamps, score numerator/denominator, idempotency key; unique `(user_id, idempotency_key)`; index `(user_id, content_version_id, submitted_at)`. Attempt limits/cooldown are server enforced. |
+| `quiz_attempt_answers` | quiz (S3a) | PK; `attempt_id`, stable `question_id`, selected `option_id`, server correctness and awarded score; unique `(attempt_id, question_id)`; do not trust client-supplied score/correctness. |
+| `certificates` | certificates (S4) | PK; `user_id`, `book_id`, `content_version_id`, issue locale, verification-code digest (raw code shown only at issue), issued/revoked timestamps, status; unique verification-code digest and unique idempotency key; index `(user_id, book_id, issued_at)`. Avoid public user PII. |
+| `certificate_audit_events` | certificates (S4) | PK; certificate ID, actor user ID, event type, reason, timestamp; append-only; index `(certificate_id, occurred_at)`. Public verification never returns this log. |
+
+The launch content is bilingual and covers Database (8–12 lessons), Testing (6–8), and Working with AI agents (6–8). S3a publishes Database content and quizzes; S3b publishes Testing and Working with AI agents content and quizzes. Both content slices precede S4 certificate rollout. The exact quiz question count is not established here.
+
+## S0–S4 state and integrity rules
+
+- All tables have primary keys and explicit foreign keys. Add indexes for user, parent, status, and time filters used by the documented queries; avoid indexing speculative filters.
+- Progress, attempts, and certificates retain locale-neutral IDs and the immutable content version. A certificate's issue locale is stored separately.
+- Signed-in server progress is canonical across devices. A guest import can add explicit lesson completions idempotently; it cannot clear progress or import client quiz attempts, scores, mastery, or certificates. Once imported, clients read/write through authenticated server APIs.
+- Quizzes require a signed-in user. Quiz answers are immutable attempt evidence. Grade and store correctness on the server in a transaction; pre-submission payloads contain neither correct option IDs nor grading metadata.
+- Multi-row operations (content version publication, quiz grading, guest import, certificate issue/revoke) are transactional. Jobs that can retry have a unique idempotency key.
+- User-linked data uses `deleted_at` for soft deletion. Hard deletion follows the account-deletion path: remove or anonymize owned personal data under a documented retention policy, preserve only records with a valid retention basis, and maintain referential integrity. Retention duration is [NEEDS VERIFICATION] and must be decided before S2 implementation. Never hard-delete production data ad hoc.
+- Do not drop or rename columns without approval. Use additive migration, backfill, deploy, then a separately approved cleanup migration if needed.
+
+## S3a/S3b content sync and version retention
+
+Repository content is the authoring source; validated sync computes a deterministic content hash and inserts a new immutable version only when content changes. It must check locale-neutral IDs, quiz option identity/correctness across locales, and the source hash rule in [Internationalization](i18n.md). Publication is blocked on stale translated hashes unless refreshed or covered by a Quản lý-approved waiver recorded in `docs/assumptions.md`. Old versions remain available while progress, attempts, or certificates refer to them; retention/pruning requires an explicit reference check and policy. Syncing does not rewrite a user's historical score or certificate.
+
+## Later sketches only
+
+Leaderboard, forum, feedback, badges, and notification tables are not part of S0–S4 and are not specified here. Design ownership, privacy, moderation, retention, and constraints in their own approved slices before adding any schema.
