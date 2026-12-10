@@ -1,0 +1,101 @@
+name: bluv-learn
+
+# Run Compose through `pnpm compose -- ...`; the wrapper validates all five image refs before invoking Docker.
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:?Set POSTGRES_IMAGE to the approved digest-pinned PostgreSQL image}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB to an empty synthetic database}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER to a synthetic local role}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD to a local-only secret}
+    volumes:
+      # The official PostgreSQL 18 image stores data under /var/lib/postgresql/18/docker.
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - private
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: ${REDIS_IMAGE:?Set REDIS_IMAGE to the approved digest-pinned Redis image}
+    networks:
+      - private
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    image: ${MIGRATION_IMAGE:?Set MIGRATION_IMAGE to the approved digest-pinned migration image}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the synthetic Compose PostgreSQL service URL}
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - private
+    restart: 'no'
+
+  app:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the approved digest-pinned application image}
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the synthetic Compose PostgreSQL service URL}
+      REDIS_URL: ${REDIS_URL:?Set REDIS_URL to the synthetic Compose Redis service URL}
+      NODE_ENV: production
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    networks:
+      - private
+      - edge
+    healthcheck:
+      test:
+        [
+          CMD,
+          node,
+          -e,
+          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.status === 200 ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+  caddy:
+    image: ${CADDY_IMAGE:?Set CADDY_IMAGE to the approved digest-pinned Caddy image}
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS to the HTTPS hostname}
+      LOCAL_SITE_ADDRESS: ${LOCAL_SITE_ADDRESS:?Set LOCAL_SITE_ADDRESS to the HTTP-only local hostname}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - edge
+    restart: unless-stopped
+
+networks:
+  private:
+    internal: true
+  edge:
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

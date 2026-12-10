@@ -1,15 +1,22 @@
 # Dependencies
 node_modules/
 
-# Next.js
+# Next.js and build output
 .next/
 out/
 build/
+dist/
 
-# Environment files
+# Test and generated artifacts
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Environment files: keep only the root example in Git
 .env
 .env.*
-!.env.example
+!/.env.example
 
 # Logs and temporary files
 *.log

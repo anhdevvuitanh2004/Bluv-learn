@@ -44,7 +44,23 @@ flowchart LR
   APPROVAL --> PROD[Promote the same image digest to production]
 ```
 
-CI should run the repository's configured lint, typecheck, tests, architecture/content checks, build, dependency and secret scans, then build and publish an immutable image. Exact workflow, registry, runner, deploy mechanism, and credentials remain to be configured and reviewed. A merge to `main` is intended to deploy to staging after those prerequisites exist. Production promotion is a separate explicit action with owner approval; do not rebuild a different image for production. Record the source commit and image digest for each deployment.
+The repository contains a GitHub Actions CI workflow for application checks and the Node image gate. The repository variable `NODE_24_24_IMAGE_REF` is configured with the ADR-approved digest, but the workflow has not run remotely. The CI workflow does not publish images or deploy; registry publication has not been performed and the deploy workflow remains unconfigured. A future merge-to-staging path depends on those procedures, registry selection, runner/deploy identity, and credentials being approved and configured. Production promotion remains a separate explicit action requiring owner approval; do not rebuild a different image for production. Record the source commit and image digest for each deployment.
+
+### S0 container configuration
+
+The repository now contains a multi-stage `Dockerfile`, `docker-compose.yml`, and `Caddyfile`. Route every Compose command through `pnpm compose -- ...`; the wrapper validates all five service image references as `image:tag@sha256:<64 lowercase hex characters>` before it invokes Docker. It reads the same single `--env-file` passed through to Compose, or validates the process environment when no env file is supplied. Missing, tag-only, malformed, or multiple env-file inputs fail before Docker starts, and supplied image references are not printed. Use the wrapper for configuration, lifecycle, logs, and teardown commands:
+
+```sh
+pnpm compose -- --project-name bluv-local --env-file .env.compose.local --file docker-compose.yml config --quiet
+pnpm compose -- --project-name bluv-local --env-file .env.compose.local --file docker-compose.yml up --detach postgres redis app
+pnpm compose -- --project-name bluv-local --env-file .env.compose.local --file docker-compose.yml stop
+```
+
+`.env.example` contains comments and blank values only. The Dockerfile rejects a Node runtime unless `node --version` is exactly `v24.24.0`. The official Node image runtime gate passed on 2026-12-10: the active `node:24.24.0-bookworm-slim` tag resolves to OCI index `sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8`, with linux/arm64 child `sha256:e373d4d34685f44f7e8882ac378dc02e897f0592653dfd0ae70f7a3a6eaf5ef6`; a digest-pinned linux/arm64 run printed `v24.24.0`. The CI workflow requires `NODE_24_24_IMAGE_REF` and fails if it is absent or differs from the approved index digest; the repository variable is configured with that digest. The workflow has not run remotely. Do not substitute the stale 24-bookworm-slim or 24.23.0 tags.
+
+The PostgreSQL 18.7 service volume targets `/var/lib/postgresql`, the official image's mount point for PostgreSQL 18; its version-specific `PGDATA` is `/var/lib/postgresql/18/docker`. PostgreSQL and Redis have no published host ports and remain on an internal Compose network. Only Caddy publishes HTTP/HTTPS; the Caddyfile adds HSTS on the HTTPS site and omits it on the local HTTP site. See the [official PostgreSQL image documentation](https://github.com/docker-library/docs/blob/master/postgres/README.md) for the PostgreSQL 18 volume-path change.
+
+The Node runtime gate is verified. Local runner and migration image builds passed, as did synthetic Compose configuration, PostgreSQL 18.7 migration under the non-root `node` user, Redis/PostgreSQL/app health, and `/api/health`; evidence is recorded in `docs/evidence/s0-compose.md`. The local Caddy check confirms HTTP-only/no-HSTS and HTTPS/HSTS; it is not a staging HTTPS smoke. The local Compose containers are stopped and synthetic volumes are retained. The CI workflow contains an image job that waits for application checks and PostgreSQL integration, then fails unless the configured repository variable exactly matches the ADR digest; remote CI has not run. Registry publication and a deploy workflow remain unconfigured or unverified. S0 acceptance remains open for remote CI, registry image publication/deploy, staging HTTPS smoke, rollback, off-host backup/restore, and production access/release. Staging Compose requires digest-pinned `APP_IMAGE` and `MIGRATION_IMAGE`; deployment still requires a manager-approved procedure and owner-supplied host, DNS, registry, identity, and secret inputs.
 
 ### Deployment procedure
 
@@ -79,6 +95,6 @@ CI should run the repository's configured lint, typecheck, tests, architecture/c
 
 ## External prerequisites and evidence
 
-Before staging can be deployed: the project manager approves the CI/deploy procedure; the owner supplies host access, DNS, registry choice/access, CI identity/secrets, and a staging access policy; the team configures the host, firewall, Compose files, Caddy, environment secrets, and CI workflow; a backup destination and restore environment are available. Before production: the owner separately approves production access, DNS/routing, secret handling, backup/recovery policy, monitoring/alerts, and each release.
+Before staging can be deployed: the project manager approves the CI/deploy procedure; the owner supplies host access, DNS, registry choice/access, CI identity/secrets, and a staging access policy; the team configures the host, firewall, Compose files, Caddy, environment secrets, registry publication, and deploy workflow; a backup destination and restore environment are available. The CI workflow exists, but remote execution remains unverified. Before production: the owner separately approves production access, DNS/routing, secret handling, backup/recovery policy, monitoring/alerts, and each release.
 
 **Evidence status:** this document describes planned procedures only. Staging deployment, smoke checks, backup, restore, and rollback have not been performed. Record future evidence with actual command output, commit/image digest, timestamps, and outcomes; do not treat the diagrams or procedures as proof of operation.

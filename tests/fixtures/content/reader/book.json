@@ -1,0 +1,9 @@
+{
+  "id": "s0-fixture-book",
+  "slug": "e2e-sample-book",
+  "order": 1,
+  "level": "beginner",
+  "prerequisites": [],
+  "status": "draft",
+  "lessons": ["01-introduction"]
+}

@@ -1,0 +1,8 @@
+{
+  "home": {
+    "heading": "Shelf",
+    "empty": "Empty",
+    "empty": "Duplicate",
+    "unused": "Not referenced"
+  }
+}

@@ -19,13 +19,15 @@ For a write request, the route validates all client input with the module's Zod 
 
 ## Dependency rules
 
-1. `src/app/**` imports only `src/modules/*/index.ts`, `src/shared/index.ts`, and `src/i18n/index.ts`. The shared and i18n facades must not re-export business-module internals.
+1. `src/app/**` imports public `src/modules/*/index.ts`, `src/shared/index.ts`, `src/i18n/index.ts`, and presentation-only `src/components/**`. Components may use public facades only; they cannot import repositories, schemas, or other module internals. The shared and i18n facades must not re-export business-module internals.
 2. A module may call another module only through that module's `index.ts` or through a documented event contract. It must not import another module's `domain/`, `application/`, or `infrastructure/` files.
-3. `domain/` is deterministic and pure: no database, infrastructure, environment, filesystem, Next.js, or network imports.
+3. `domain/` is deterministic and pure: it performs no database, environment, filesystem, or network I/O. Project imports must be relative and resolve inside the same module's `domain/` directory; external packages require an explicit pure-dependency allowlist entry, which is currently empty.
 4. A table has one owning module. Only that module's infrastructure queries or changes it. Foreign keys may refer to another module's identifiers, but do not grant table access.
 5. Adapters for external services live under `src/platform/`; a business module depends on a narrow port only where it crosses that external boundary.
 
-Enforce these rules in CI with a boundary checker and architecture tests. The checker test suite must include negative fixtures: a route importing `modules/content/infrastructure/...` and a module importing another module's `domain/...` must each be rejected; a `domain` importing Drizzle or Next.js must also fail. A fixture for the permitted module-facade import must pass. Keep fixtures outside production source so they cannot accidentally ship. The checker must report the importing file, target, and violated rule and return a failing exit status.
+Enforce these rules in CI with a boundary checker and architecture tests. The checker test suite must include negative fixtures: a route importing `modules/content/infrastructure/...` and a module importing another module's `domain/...` must each be rejected; a domain importing a module facade, app route, shared/platform/i18n code, filesystem, network, database, or Next.js APIs, reading environment variables, or calling filesystem/network runtime APIs must also fail. A same-domain relative import fixture must pass. Keep fixtures outside production source so they cannot accidentally ship. The checker must report the importing file, target, and violated rule and return a failing exit status.
+
+Module public APIs expose command/query DTOs, not React nodes, rendered markup, or framework components. For S0, content queries return repository-owned MDX source and metadata; `src/components/lesson-body.tsx` is the server presentation edge that validates the restricted syntax and renders it. `src/shared/health-service.ts` is the explicit composition root joining the shared health contract with platform Postgres/Redis probes and logging; app routes call it only through the shared facade.
 
 ## Module map and table ownership
 

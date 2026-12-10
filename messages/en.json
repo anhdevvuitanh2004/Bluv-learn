@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "AI-Agent Era Dev Handbook",
+    "description": "A practical handbook for fullstack developers working with AI agents."
+  },
+  "navigation": {
+    "home": "Bookshelf",
+    "language": "Switch language",
+    "skipToContent": "Skip to main content",
+    "themeLight": "Use light theme",
+    "themeDark": "Use dark theme",
+    "switchToVietnamese": "Tiếng Việt",
+    "switchToEnglish": "English"
+  },
+  "home": {
+    "heading": "Developer handbook",
+    "empty": "No books are available yet.",
+    "description": "Books and lessons will appear here when they are ready.",
+    "fallback": "This book is currently available in English."
+  },
+  "lesson": {
+    "back": "Back to bookshelf",
+    "fallback": "This lesson is currently available in English."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "Please try again later.",
+    "retry": "Try again",
+    "notFound": "This page could not be found."
+  }
+}

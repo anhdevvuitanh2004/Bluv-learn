@@ -18,14 +18,18 @@ Language: code, docs, commits, PRs in English. Talk to the owner in Vietnamese.
 - If you cannot verify something (no internet, no Docker, command fails), say so plainly. Never fabricate results, versions, URLs, or command output.
 
 ## 3. Commands (list only commands that have actually run successfully)
-- Install: (TODO)
-- Dev: (TODO)
-- Lint: (TODO) | Typecheck: (TODO) | Test: (TODO) | E2E: (TODO)
-- Validate content + i18n: (TODO)
-- Architecture boundary check: (TODO)
-- Build: (TODO)
-- DB generate / migrate: (TODO)
-- Full stack via Docker: (TODO)
+- Runtime: Node.js 24.24.0; pnpm 12.28.0.
+- Install: `pnpm install --frozen-lockfile`
+- Peer graph: `pnpm peers check` (`No peer dependency issues found`).
+- Dev: verified `pnpm dev --hostname 127.0.0.1 --port 3200` on Node.js 24.24.0/pnpm 12.28.0; Next.js 16.5.1 served `/en` with HTTP 200 in a local synthetic smoke.
+- Lint: `pnpm lint` | Format: `pnpm format:check` | Typecheck: `pnpm typecheck` | Unit: `pnpm test` (latest: 13 Vitest files, 109/109 tests, plus 8/8 Compose wrapper tests) | E2E: `pnpm test:e2e` (latest: 22 passed in 57.2 seconds; 10 axe scans).
+- Validate content + i18n: `pnpm validate:content`; `pnpm validate:i18n`; `pnpm check:ui-literals`.
+- Environment example: `pnpm check:env-example`; `pnpm test:env-example`.
+- Architecture boundary check: `pnpm check:architecture` (latest: 60 modules, 93 dependencies, 37 source files); `pnpm test:architecture`; `pnpm test:i18n-checker`; `pnpm test:e2e-isolation`.
+- Build / artifact isolation: `pnpm build`; `pnpm check:e2e-isolation` (38 source files, 1 production input, 1,623 build artifacts, zero forbidden matches); `pnpm check:dockerfile` (migration and final runtime stages use non-root `node`).
+- DB generate / integration: `pnpm db:generate`; `pnpm test:integration` (latest: 6/6 against isolated PostgreSQL 17.4; earlier 4/4 run is historical). Separately, synthetic Compose applied migrations and verified health on PostgreSQL 18.7; this is not the integration-test result. Remote CI remains pending.
+- Dependency audit: `pnpm audit --audit-level high` (exit 0; reports one Moderate advisory). Unfiltered `pnpm audit` exits 1 on that advisory and is not a passing command.
+- Local Docker / Compose: successful runner and migration builds and synthetic Compose evidence are in `docs/evidence/s0-compose.md`. The recorded direct `docker compose` config/up/stop commands for project `bluv-s0-compose-20261210-01` predate the fail-closed wrapper and remain historical successful commands; the current documented entrypoint is `pnpm compose -- ...`. PostgreSQL 18.7 and Redis became healthy, migration exited 0 as `node`, and the app health route returned 200; a separate local Caddy HTTP/no-HSTS and HTTPS/HSTS check passed, with synthetic volumes retained. Remote CI, staging HTTPS, backup/restore, and rollback remain unverified. Do not use stale `24-bookworm-slim` or `24.23.0-bookworm-slim` tags.
 For code or content slices, before reporting done: lint + typecheck + test + boundary check + validate + build must be green. For documentation-only work, run applicable documentation checks; explicitly mark unavailable or inapplicable application checks as N/A with the reason. Never report a check as passing unless it ran successfully.
 
 ## 4. Stack
@@ -40,9 +44,9 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - `src/shared/`: AppError, clock, env, logger, ports. `src/platform/`: email, storage, cache, jobs adapters.
 - `src/i18n/`: routing and helpers; catalogs in `messages/<locale>.json`.
 - Dependency rules (enforced in CI; violations fail the build):
-  1. `app` imports only `modules/*/index.ts`, `src/shared/index.ts`, and `src/i18n/index.ts`. These are the only public entrypoints for modules, shared services, and i18n. The shared and i18n facades must not expose module internals.
+  1. For app-owned project imports, `app` may import module `index.ts` files, `src/shared/index.ts`, `src/i18n/index.ts`, and presentation-only components from `src/components/`; approved framework and third-party imports such as React, Next.js, MDX, and next-intl are also allowed. Components may use approved framework/third-party UI imports and public module/shared/i18n APIs, but never repositories or table schemas. The listed project facades are the only public entrypoints for modules, shared services, and i18n; the shared and i18n facades must not expose module internals.
   2. A module never imports another module's internals; only its `index.ts` or events.
-  3. `domain` never imports `infrastructure`, the DB, or Next.js.
+  3. `domain` stays pure: it performs no filesystem, environment, network, or database I/O and never imports infrastructure or Next.js.
   4. Each table belongs to ONE module; only that module queries it.
 - Screens needing several modules' data use a dedicated read model. Never break boundaries.
 - New module = copy the reference module (`content`).
@@ -127,7 +131,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - Frontmatter: `title`, `summary`, `level`, `estimatedMinutes`, `prerequisites`, `tags`, `lastVerified`, `sources` (+ `sourceHash` for translations). Code samples must run; state tool versions.
 - Quizzes: 4 options, exactly 1 correct, explanation of why correct and why each other option is wrong, no "all of the above", >= 30% scenario questions.
 - Each published book has one separate untimed final test per immutable content version: exactly 20 questions, every lesson represented with question counts differing by at most one, at least 30% scenario questions, and the same option/explanation/stable-ID rules as quizzes. A score of 16/20 passes. Use the server-grading and attempt policy in the book's approved slice; never expose answers before submission.
-- Draft content may omit its final test while being authored. `validate:content` must pass schema and consistency checks for every file present in a draft, keep drafts out of learner-facing catalogs/routes/content sync, and reject promotion to `published` unless the complete book and its final test pass all publication checks. A stale `sourceHash` warning alone does not fail validation; do not publish stale translated content without refreshing it or a recorded Quản lý-approved waiver.
+- Ordinary draft validation checks every present file but permits incomplete book content; drafts remain excluded from learner-facing catalogs/routes/content sync. For the S0 content-validator gate, published validation and promotion to `published` require valid metadata, every manifest-listed lesson and lesson quiz, and valid final tests in both `en` and `vi`. The only roadmap exception is that `content/books/<slug>/en/roadmap.mdx` must be a regular, readable, nonblank file while `vi/roadmap.mdx` is optional. S3/V1 launch acceptance still requires both locale roadmaps per `docs/product.md`. A stale `sourceHash` warning alone does not fail draft validation; do not publish stale translated content without refreshing it or a recorded Quản lý-approved waiver.
 
 ## 13. Dependencies
 - New dependency: justify purpose, size, maintenance, license, and alternatives; Quản lý approves in-scope additions for G0/S0–S4. Pin via lockfile. CI dependency audit fails on high or critical findings; select and pin the audit tool and exact command in G0.4 after checking official documentation.

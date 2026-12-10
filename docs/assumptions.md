@@ -2,6 +2,16 @@
 
 This document separates product decisions already approved by Quản lý, unresolved choices, and information that must come from the owner or be verified externally. Do not treat an open or externally supplied item as a launch-ready fact.
 
+## Approved sourceHash publication waivers
+
+`validate:content --promote` reads only exact book, lesson, locale, and stale-hash waivers recorded in this block. Each waiver must name the Quản lý approval, a reference, and a rationale. An empty list means stale translated hashes block promotion until refreshed.
+
+<!-- source-hash-waivers:start -->
+```json
+[]
+```
+<!-- source-hash-waivers:end -->
+
 ## Decided
 
 | Topic | Decision |

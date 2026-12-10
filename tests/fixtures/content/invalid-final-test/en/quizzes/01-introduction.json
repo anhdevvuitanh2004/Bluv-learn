@@ -1,0 +1,68 @@
+{
+  "id": "quiz-01-introduction",
+  "lessonId": "01-introduction",
+  "questions": [
+    {
+      "id": "q-01-introduction-knowledge",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. q-01-introduction-knowledge",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_LESSON_QUIZ_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "q-01-introduction-scenario",
+      "lessonId": "01-introduction",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. q-01-introduction-scenario",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_LESSON_QUIZ_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_LESSON_QUIZ_EXPLANATION_SENTINEL"
+      }
+    }
+  ]
+}

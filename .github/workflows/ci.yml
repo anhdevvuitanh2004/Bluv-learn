@@ -1,0 +1,160 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 12.28.0
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Verify peer graph
+        run: pnpm peers check
+      - name: Lint and format
+        run: |
+          pnpm lint
+          pnpm format:check
+      - name: Typecheck and unit tests
+        run: |
+          pnpm typecheck
+          pnpm test
+      - name: Content, localization, architecture, and isolation fixtures
+        run: |
+          pnpm check:env-example
+          pnpm test:env-example
+          pnpm validate:content
+          pnpm validate:i18n
+          pnpm check:ui-literals
+          pnpm test:i18n-checker
+          pnpm test:architecture
+          pnpm check:architecture
+          pnpm test:e2e-isolation
+      - name: Dependency audit
+        run: pnpm audit --audit-level high
+      - name: Install Gitleaks 8.30.1
+        shell: bash
+        run: |
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt
+          grep 'gitleaks_8.30.1_linux_x64.tar.gz$' gitleaks_8.30.1_checksums.txt | sha256sum --check
+          tar -xzf gitleaks_8.30.1_linux_x64.tar.gz gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: Scan working tree and full history
+        run: |
+          gitleaks dir --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --redact=100 --exit-code 1 .
+          gitleaks git --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --log-opts="--all --full-history" --redact=100 --exit-code 1 .
+      - name: Build production app
+        run: pnpm build
+      - name: Check E2E fixture isolation in build artifacts
+        run: pnpm check:e2e-isolation
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Run browser and axe checks
+        run: pnpm test:e2e
+      - name: Verify required Playwright and axe artifacts
+        run: pnpm check:e2e-artifacts
+      - name: Upload Playwright and axe report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: s0-playwright-axe-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: error
+          include-hidden-files: false
+
+  integration:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+        env:
+          POSTGRES_DB: bluv_learn_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d bluv_learn_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:8.12.2@sha256:ff2d5c1a874e9405c678240a9ba675906e78947d50cd564d34bcf6ba4c6125da
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/bluv_learn_test
+      REDIS_URL: redis://127.0.0.1:6379/0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 12.28.0
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply and verify content migration
+        run: pnpm test:integration
+
+  docker-image:
+    needs: [checks, integration]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Verify the approved Node image gate
+        env:
+          NODE_IMAGE: ${{ vars.NODE_24_24_IMAGE_REF }}
+          APPROVED_NODE_IMAGE: node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+        run: |
+          set -eu
+          if [ -z "$NODE_IMAGE" ]; then
+            echo "NODE_24_24_IMAGE_REF is required" >&2
+            exit 1
+          fi
+          if [ "$NODE_IMAGE" != "$APPROVED_NODE_IMAGE" ]; then
+            echo "NODE_24_24_IMAGE_REF does not match the approved ADR 0001 digest" >&2
+            exit 1
+          fi
+          actual="$(docker run --rm --platform linux/arm64 "$NODE_IMAGE" node --version)"
+          if [ "$actual" != "v24.24.0" ]; then
+            echo "The digest-pinned Node image did not report v24.24.0" >&2
+            exit 1
+          fi
+      - name: Build digest-pinned image
+        env:
+          NODE_IMAGE: ${{ vars.NODE_24_24_IMAGE_REF }}
+        run: docker build --build-arg NODE_IMAGE="$NODE_IMAGE" --tag bluv-learn:ci .

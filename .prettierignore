@@ -1,0 +1,23 @@
+# Existing G0 editorial and instruction documents predate repository formatting.
+/AGENTS.md
+/PROMPT.md
+/docs/architecture.md
+/docs/assumptions.md
+/docs/data-model.md
+/docs/deployment.md
+/docs/design-patterns.md
+/docs/i18n.md
+/docs/product.md
+/docs/threat-model.md
+
+# Generated metadata and lockfile are managed by their generators.
+/drizzle/meta/
+/next-env.d.ts
+/pnpm-lock.yaml
+
+# Preserve fixture source bytes used by exact sourceHash validation.
+**/*.mdx
+
+# Preserve Lighthouse-generated reports as emitted by the official CLI.
+/docs/evidence/lighthouse/*.report.html
+/docs/evidence/lighthouse/*.report.json

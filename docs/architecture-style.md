@@ -11,7 +11,11 @@ src/modules/<module>/
   infrastructure/          # repositories and external-port adapters
 ```
 
-`src/app/[locale]/` handles transport concerns: parse and validate request input, establish identity and authorization, call a facade, and map its result to a response. It contains no business rules or direct repository calls. `src/shared/` holds cross-cutting primitives (`AppError`, clock, validated environment, logger, narrow ports); `src/platform/` implements external adapters. `src/i18n/` owns locale routing and message helpers. These facades expose no module internals.
+`src/app/[locale]/` handles transport concerns: parse and validate request input, establish identity and authorization, call a facade, and map its result to a response. It contains no business rules or direct repository calls. Presentation-only components live in `src/components/`; they may consume public module/shared/i18n facades but cannot import module internals, repositories, or schemas. `src/shared/` holds cross-cutting primitives (`AppError`, clock, validated environment, logger, narrow ports); `src/platform/` implements external adapters. `src/i18n/` owns locale routing and message helpers. These facades expose no module internals.
+
+Module `index.ts` files return command/query DTOs, including repository-owned content source and metadata. They do not import React, evaluate MDX, or return React nodes/HTML. The server `LessonBody` presentation component validates the restricted MDX syntax and renders the source it receives from the public content query; repository path containment and published-book checks remain in the content infrastructure, and user/DB-sourced MDX is not accepted.
+
+`src/shared/health-service.ts` is the deliberate cross-cutting composition root for platform health probes: it joins the Postgres and Redis adapters with the shared health policy and logger. Routes call this operation through `src/shared/index.ts`; no route constructs platform clients.
 
 ## Route and use-case flow
 
@@ -38,7 +42,7 @@ For multi-record writes, the use case begins and owns the transaction. Repositor
 
 ## Imports and ownership
 
-- `app` may import module `index.ts` facades only, plus `src/shared/index.ts` and `src/i18n/index.ts`.
+- App-owned project imports may target module `index.ts` facades, `src/shared/index.ts`, `src/i18n/index.ts`, and presentation-only components under `src/components/`. Approved framework and third-party imports such as React, Next.js, MDX, and next-intl are allowed as well. Components may use approved framework/third-party UI imports and public project facades, but never module internals, repositories, or table schemas.
 - Modules may import another module's public `index.ts` or consume its documented events; never its internals.
 - Domain functions have no side effects and import no infrastructure, DB, framework, or platform code.
 - Each table has one owner and one querying module. Foreign keys do not transfer query authority.

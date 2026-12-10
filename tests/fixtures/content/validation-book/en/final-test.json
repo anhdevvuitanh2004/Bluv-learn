@@ -1,0 +1,626 @@
+{
+  "id": "final-assessment-v1",
+  "version": "v1",
+  "questions": [
+    {
+      "id": "final-q-01",
+      "lessonId": "01-introduction",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. final-q-01",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-02",
+      "lessonId": "02-safe-queries",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. final-q-02",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-03",
+      "lessonId": "01-introduction",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. final-q-03",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-04",
+      "lessonId": "02-safe-queries",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. final-q-04",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-05",
+      "lessonId": "01-introduction",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. final-q-05",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-06",
+      "lessonId": "02-safe-queries",
+      "type": "scenario",
+      "prompt": "The safe choice is documented and testable. final-q-06",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-07",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-07",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-08",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-08",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-09",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-09",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-10",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-10",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-11",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-11",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-12",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-12",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-13",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-13",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-14",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-14",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-15",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-15",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-16",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-16",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-17",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-17",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-18",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-18",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-19",
+      "lessonId": "01-introduction",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-19",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "final-q-20",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "The safe choice is documented and testable. final-q-20",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "The safe choice is documented and testable. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "The safe choice is documented and testable. S0_FINAL_TEST_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "The safe choice is documented and testable. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "The safe choice is documented and testable. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-b": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-c": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL",
+        "option-d": "This explanation is validation-only. S0_FINAL_TEST_EXPLANATION_SENTINEL"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "validation-fixture",
+  "slug": "validation-fixture",
+  "order": 1,
+  "level": "beginner",
+  "prerequisites": [],
+  "status": "draft",
+  "lessons": ["01-introduction", "02-safe-queries"]
+}

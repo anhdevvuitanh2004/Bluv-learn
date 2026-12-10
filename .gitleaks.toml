@@ -1,0 +1,18 @@
+title = "Bluv-learn secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated Next.js build output is not source"
+paths = ['''(^|/)\.next/''']
+
+[[rules]]
+id = "generic-api-key"
+
+  [[rules.allowlists]]
+  description = "Allow only the complete reviewed prose line in the S3 specification; any line edit invalidates this exception."
+  condition = "AND"
+  regexTarget = "line"
+  paths = ['''(^|/)docs/slices/S3-server-graded-quizzes\.md$''']
+  regexes = ["(^|\\n)- Quiz module owns submissions/attempts and answer snapshots or version references needed for reproducible grading\\. Each attempt records assessment kind, assessment ID, book ID, and immutable content version; final-test expiry is absent because final tests are untimed\\. Enforce foreign keys, uniqueness/idempotency where needed, and indexes for user/book/lesson/time queries\\.($|\\r?\\n)"]

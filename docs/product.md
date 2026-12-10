@@ -2,7 +2,7 @@
 
 ## Product and users
 
-AI-Agent Era Dev Handbook is a bilingual learning platform for fullstack developers who want to build and review software effectively as AI agents become part of development work. The first release focuses on three practical books and a clear path from reading to demonstrated learning. Content remains in the repository as reviewed, versioned lessons and quizzes; learner progress belongs to the learner's account after sign-in.
+AI-Agent Era Dev Handbook is a bilingual learning platform for fullstack developers who want to build and review software effectively as AI agents become part of development work. The V1 catalog contains exactly three available launch books and twelve clearly labeled coming-soon topics, with a clear path from reading to demonstrated learning. S0 production shelves intentionally remain empty: they show no sample or coming-soon content. Content remains in the repository as reviewed, versioned lessons and quizzes; learner progress belongs to the learner's account after sign-in.
 
 Primary users are:
 
@@ -25,7 +25,7 @@ Each launch book has one separate final test per immutable book version. A final
 
 ### Read as a guest, then create an account
 
-1. A learner opens a locale-prefixed bookshelf or lesson in `/en/...` or `/vi/...`; `/` redirects to `/en` and browser locale does not select a route.
+1. A learner opens a locale-prefixed bookshelf or lesson in `/en/...` or `/vi/...`; `/` redirects to `/en` and browser locale does not select a route. Switching locale from a lesson preserves that same book and lesson path.
 2. They read a lesson and mark it complete. The completion is stored on that device in `localStorage`.
 3. When they sign up, the server validates the imported lesson IDs and merges them once, additively. Client quiz scores and attempts are ignored. The learner sees a summary of the import; their server progress is the canonical state and syncs across devices.
 
@@ -43,8 +43,8 @@ Each launch book has one separate final test per immutable book version. A final
 
 ## Measurable launch acceptance
 
-- **Locales and navigation:** all learner-facing routes carry `/en/` or `/vi/`; the unprefixed root redirects to `/en`; no browser-locale redirect occurs. English is the default and source of truth. Missing Vietnamese content falls back to English with a visible notice.
-- **Launch content:** Database has 8–12 lessons; Testing and Working with AI agents each have 6–8. Each book has English and Vietnamese roadmaps, lessons, lesson quizzes, and one separate 20-question final test per content version. The final test covers every lesson, has at least 30% scenario questions, and is authored in S3/S3a/S3b respectively. Content validation checks schemas and cross-locale stable IDs and quiz consistency. Every lesson includes a “Working with AI agents” section.
+- **Locales and navigation:** all learner-facing routes carry `/en/` or `/vi/`; the unprefixed root redirects to `/en`; no browser-locale redirect occurs. English is the default and source of truth. Switching locale from a lesson preserves its lesson path. Missing Vietnamese lesson content falls back to English with a visible localized notice; the article's `lang` remains `en` while the outer document language follows the requested route locale.
+- **Launch content:** the V1 catalog contains exactly three available launch books—Database (8–12 lessons), Testing (6–8), and Working with AI agents (6–8)—plus exactly twelve coming-soon topics without lessons or quizzes. S0 production shelves remain intentionally empty and expose no sample or coming-soon items. Each launch book has English and Vietnamese roadmaps, lessons, lesson quizzes, and one separate 20-question final test per content version. The final test covers every lesson, has at least 30% scenario questions, and is authored in S3/S3a/S3b respectively. Content validation checks schemas and cross-locale stable IDs and quiz consistency. Every lesson includes a “Working with AI agents” section.
 - **Guest progress and import:** a guest can read and mark a lesson complete; completion survives reload on the same device. Signup imports only validated completion IDs once, additively; cannot downgrade server state; ignores client quiz scores/attempts; and displays an import summary. Signed-in progress is available across devices.
 - **Quiz behavior:** only signed-in learners can take quizzes. The server grades submissions, reveals correctness and explanations only after submission, applies the five-submission rolling 24-hour limit and 60-second cooldown, and presents remaining attempts and next eligible time when constrained. At least 70% marks mastery independently from lesson completion.
 - **Certificate behavior and privacy:** issue only after all lessons and the final-test pass belong to the same immutable book version; final-test score must be at least 16/20. The first qualifying attempt for that version is referenced by the certificate. The learner chooses the issue locale at issuance; the issued artifact and downloads remain in that locale, while verification-page interface labels follow the route locale. Public verification defaults to no display name; if the learner explicitly opts in, it shows only that name, book, issue date, and status. No email or account identifier is public. Certificate text identifies it as non-accredited platform completion.

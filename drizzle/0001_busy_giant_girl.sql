@@ -1,0 +1,1 @@
+CREATE INDEX "books_status_sort_order_idx" ON "books" USING btree ("status","sort_order");

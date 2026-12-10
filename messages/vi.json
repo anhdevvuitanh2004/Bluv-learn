@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "title": "Sổ tay phát triển trong kỷ nguyên AI agent",
+    "description": "Sổ tay thực hành dành cho lập trình viên fullstack làm việc cùng AI agent."
+  },
+  "navigation": {
+    "home": "Tủ sách",
+    "language": "Đổi ngôn ngữ",
+    "skipToContent": "Bỏ qua đến nội dung chính",
+    "themeLight": "Dùng giao diện sáng",
+    "themeDark": "Dùng giao diện tối",
+    "switchToVietnamese": "Tiếng Việt",
+    "switchToEnglish": "English"
+  },
+  "home": {
+    "heading": "Sổ tay lập trình viên",
+    "empty": "Chưa có sách nào để hiển thị.",
+    "description": "Sách và bài học sẽ xuất hiện ở đây khi sẵn sàng.",
+    "fallback": "Sách này hiện chỉ có bằng tiếng Anh."
+  },
+  "lesson": {
+    "back": "Quay lại tủ sách",
+    "fallback": "Bài học này hiện chỉ có bằng tiếng Anh."
+  },
+  "errors": {
+    "title": "Đã xảy ra lỗi",
+    "description": "Vui lòng thử lại sau.",
+    "retry": "Thử lại",
+    "notFound": "Không tìm thấy trang này."
+  }
+}

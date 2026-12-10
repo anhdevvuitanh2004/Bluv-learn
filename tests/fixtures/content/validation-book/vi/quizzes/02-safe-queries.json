@@ -1,0 +1,68 @@
+{
+  "id": "quiz-02-safe-queries",
+  "lessonId": "02-safe-queries",
+  "questions": [
+    {
+      "id": "q-02-safe-queries-knowledge",
+      "lessonId": "02-safe-queries",
+      "type": "knowledge",
+      "prompt": "Lựa chọn an toàn cần được ghi lại và kiểm thử. q-02-safe-queries-knowledge",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. S0_LESSON_QUIZ_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-b": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-c": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-d": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL"
+      }
+    },
+    {
+      "id": "q-02-safe-queries-scenario",
+      "lessonId": "02-safe-queries",
+      "type": "scenario",
+      "prompt": "Lựa chọn an toàn cần được ghi lại và kiểm thử. q-02-safe-queries-scenario",
+      "options": [
+        {
+          "id": "option-a",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. 1"
+        },
+        {
+          "id": "option-b",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. S0_LESSON_QUIZ_CORRECT_SENTINEL"
+        },
+        {
+          "id": "option-c",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. 3"
+        },
+        {
+          "id": "option-d",
+          "text": "Lựa chọn an toàn cần được ghi lại và kiểm thử. 4"
+        }
+      ],
+      "correctOptionId": "option-b",
+      "explanations": {
+        "option-a": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-b": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-c": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL",
+        "option-d": "Giải thích này chỉ dùng để kiểm tra. S0_LESSON_QUIZ_EXPLANATION_SENTINEL"
+      }
+    }
+  ]
+}
