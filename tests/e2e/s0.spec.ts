@@ -290,7 +290,7 @@ test('bookshelf links resolve to the MDX lesson and Vietnamese fallback stays vi
     'content',
     'A private UI-only fixture for the S0 isolated lesson reader.',
   );
-  await expect(page.getByRole('status')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
+  await expect(page.locator('.fallback-notice')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
   await expect(page.locator('article')).toHaveAttribute('lang', 'en');
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toContain(`/en${lessonPath}`);
@@ -373,7 +373,7 @@ test('client locale navigation keeps the requested html language and synchronize
   await expect(page).toHaveURL(new RegExp(`/vi${lessonPath.replaceAll('/', '\\/')}$`));
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('article')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('status')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
+  await expect(page.locator('.fallback-notice')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Dùng giao diện sáng' })).toBeVisible();
 });
