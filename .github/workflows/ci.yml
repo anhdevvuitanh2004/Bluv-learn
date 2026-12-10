@@ -149,7 +149,7 @@ jobs:
             echo "NODE_24_24_IMAGE_REF does not match the approved ADR 0001 digest" >&2
             exit 1
           fi
-          actual="$(docker run --rm --platform linux/arm64 "$NODE_IMAGE" node --version)"
+          actual="$(docker run --rm --platform linux/amd64 "$NODE_IMAGE" node --version)"
           if [ "$actual" != "v24.24.0" ]; then
             echo "The digest-pinned Node image did not report v24.24.0" >&2
             exit 1
