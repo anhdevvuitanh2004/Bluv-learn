@@ -7,7 +7,7 @@ Date: 2026-12-10 (Asia/Ho_Chi_Minh)
 - Command: `pnpm test:e2e`
 - Runtime: Node.js 24.24.0; Playwright 1.65.2; Chrome for Testing 159.0.8154.6 (Playwright Chromium build v1255); `@axe-core/playwright` 4.14.1.
 - Host: macOS 26.4, arm64.
-- Latest result: exit code 0; 22 tests passed in 57.2 seconds, with ten axe reports for WCAG 2.0, 2.1, and 2.2 A/AA tags. The axe tests fail on `critical` or `serious` violations.
+- Latest result: exit code 0; 22 tests passed in 56.4 seconds, with ten axe reports for WCAG 2.0, 2.1, and 2.2 A/AA tags. The axe tests fail on `critical` or `serious` violations.
 - Report: `playwright-report/index.html`, with ten attached axe JSON results named `axe-<route>-<viewport-width>.json`. `test-results/.last-run.json` recorded `{"status":"passed","failedTests":[]}`.
 
 | Route and state                                                      | Viewports         | Axe result                        |
@@ -34,6 +34,6 @@ The E2E suite also checks the shelf-to-lesson keyboard path, localized route met
 - Keyboard-only review: complete. The earlier partial supervised review exercised bookshelf → lesson → locale switch and found three issues: Vietnamese fallback left the outer `html lang` set to English, dark fallback text had insufficient contrast, and `/favicon.ico` returned HTTP 500. The route language, dark palette, and static favicon were corrected, and the latest E2E run passed their regression assertions. The fresh 2026-12-10 Orca Browser keyboard review recorded above covered the isolated fixture shelf/lesson flows at 320×844, 390×844, and 1440×900, including skip link, locale navigation, and theme control. This closes the keyboard-only review item; it does not complete overall S0 accessibility acceptance.
 - VoiceOver review: not performed; spoken behavior remains unverified. The current Orca computer attempt returned `screen_locked`, and the owner has been asked to unlock the Mac.
 - Lighthouse Accessibility-only review: complete. Eight JSON/HTML report pairs cover all four required routes at 1440×900 and 390×844 using ephemeral official Lighthouse CLI 13.8.0 with Chrome 159.0.8154.58. All scored 100, with 23 passing binary audits on bookshelf routes or 24 on lesson routes, zero failed binary audits, 10 manual audits, and 43 or 44 not-applicable audits. Reports plus exact route/viewport settings and per-run summaries are in [`lighthouse/`](lighthouse/index.md). No project dependency or lockfile was changed.
-- CI artifact retention: the approved `actions/upload-artifact@v7.0.2` action is pinned to full SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` and configured for `playwright-report/` with 14-day retention. Remote GitHub Actions execution and artifact retention have not been observed.
+- CI artifact retention: the approved `actions/upload-artifact@v7.0.2` action is pinned to full SHA `cf430e030ddbb5b0abf93d22962f4752f3646cd9` and configured for `playwright-report/` with 14-day retention. Run [48468733493](https://github.com/anhdevvuitanh2004/Bluv-learn/actions/runs/48468733493) uploaded `s0-playwright-axe-report` (441,926 bytes), and GitHub reports expiry at `2026-12-24T04:03:47Z`.
 
 This is partial evidence targeting WCAG 2.2 AA, not a conformance claim. VoiceOver remains unverified, so S0 accessibility acceptance is not complete.
