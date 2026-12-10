@@ -30,6 +30,7 @@ async function openFixtureLesson(page: Page, locale: 'en' | 'vi') {
   if (locale === 'vi') await expect(page.getByText('Sách này hiện chỉ có bằng tiếng Anh.')).toBeVisible();
   await bookLink.click();
   await expect(page).toHaveURL(`${fixtureBaseURL}/${locale}${lessonPath}`);
+  await expect(page).toHaveTitle('Read a short handbook lesson');
 }
 
 async function tabTo(page: Page, target: Locator, maxTabs = 8) {
