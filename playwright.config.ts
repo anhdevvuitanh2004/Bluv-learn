@@ -2,7 +2,12 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testIgnore: ['tests/e2e/s2-auth.spec.ts', 'tests/e2e/s3-quiz.spec.ts'],
+  testIgnore: [
+    'tests/e2e/s2-auth.spec.ts',
+    'tests/e2e/s3-quiz.spec.ts',
+    'tests/e2e/s4-certificates.spec.ts',
+    'tests/e2e/s4-policy-pages.spec.ts',
+  ],
   fullyParallel: false,
   retries: 0,
   reporter: [

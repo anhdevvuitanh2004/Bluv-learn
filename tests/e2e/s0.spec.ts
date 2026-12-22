@@ -585,6 +585,7 @@ for (const route of axeRoutes) {
         await expect(fallbackNotice).toHaveCSS('color', 'rgb(255, 233, 181)');
         await expect(fallbackNotice).toHaveCSS('background-color', 'rgb(52, 42, 25)');
         await expect(fallbackNotice).toHaveCSS('border-left-color', 'rgb(255, 199, 94)');
+        await expect(page.locator('.theme-toggle')).toHaveCSS('background-color', 'rgb(25, 39, 36)');
       }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
