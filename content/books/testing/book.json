@@ -1,0 +1,17 @@
+{
+  "id": "testing",
+  "slug": "testing",
+  "order": 2,
+  "level": "beginner",
+  "prerequisites": ["database"],
+  "status": "draft",
+  "lessons": [
+    "01-the-value-of-feedback",
+    "02-requirements-to-cases-and-boundaries",
+    "03-unit-tests",
+    "04-integration-tests",
+    "05-fixtures-test-doubles-and-determinism",
+    "06-e2e-journeys-localization-and-accessibility",
+    "07-weak-or-flaky-tests-and-ci-diagnosis"
+  ]
+}

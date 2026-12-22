@@ -1,0 +1,192 @@
+{
+  "id": "database-03-filtering-sorting-and-joins",
+  "lessonId": "03-filtering-sorting-and-joins",
+  "questions": [
+    {
+      "id": "db03-q01",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "In PostgreSQL, what can you rely on when a query has no ORDER BY?",
+      "options": [
+        {
+          "id": "db03-q01-a",
+          "text": "No particular row order is guaranteed."
+        },
+        {
+          "id": "db03-q01-b",
+          "text": "Rows follow primary-key order automatically."
+        },
+        {
+          "id": "db03-q01-c",
+          "text": "The storage order remains stable until a write occurs."
+        },
+        {
+          "id": "db03-q01-d",
+          "text": "The planner always sorts by the first column."
+        }
+      ],
+      "correctOptionId": "db03-q01-a",
+      "explanations": {
+        "db03-q01-a": "Only A is correct: PostgreSQL does not guarantee a sequence without ORDER BY.",
+        "db03-q01-b": "A primary key enforces identity, not result order.",
+        "db03-q01-c": "Physical storage is not a query-order contract.",
+        "db03-q01-d": "The planner may choose a plan without a sort."
+      }
+    },
+    {
+      "id": "db03-q02",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "scenario",
+      "prompt": "U1 completed L1 and U2 completed L3. Which query returns only U1’s completed lesson rows?",
+      "options": [
+        {
+          "id": "db03-q02-a",
+          "text": "Join on lesson_id, then filter only state = complete."
+        },
+        {
+          "id": "db03-q02-b",
+          "text": "Join on lesson_id and filter state = complete, but omit user scope."
+        },
+        {
+          "id": "db03-q02-c",
+          "text": "Join on lesson_id, then filter p.user_id = U1 and p.state = complete."
+        },
+        {
+          "id": "db03-q02-d",
+          "text": "Start from lesson_catalog and filter title contains U1."
+        }
+      ],
+      "correctOptionId": "db03-q02-c",
+      "explanations": {
+        "db03-q02-a": "That condition can include completed rows owned by U2.",
+        "db03-q02-b": "A lesson match and state do not identify whose progress it is.",
+        "db03-q02-c": "Both the owner scope and requested state are explicit.",
+        "db03-q02-d": "The user ID is not a lesson title, and catalog rows do not encode progress."
+      }
+    },
+    {
+      "id": "db03-q03",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "scenario",
+      "prompt": "A path must show every catalog lesson, including L3 with no U1 progress. Where should the U1 predicate go in a LEFT JOIN?",
+      "options": [
+        {
+          "id": "db03-q03-a",
+          "text": "In WHERE after the join, because WHERE preserves null rows."
+        },
+        {
+          "id": "db03-q03-b",
+          "text": "Remove user scope so any learner can provide a match."
+        },
+        {
+          "id": "db03-q03-c",
+          "text": "In ON with the lesson key, so other users do not match and unmatched lessons remain."
+        },
+        {
+          "id": "db03-q03-d",
+          "text": "Use INNER JOIN and append missing lessons in the client."
+        }
+      ],
+      "correctOptionId": "db03-q03-c",
+      "explanations": {
+        "db03-q03-a": "The comparison on a null-extended row is not true, so WHERE removes it.",
+        "db03-q03-b": "That can attach another learner’s progress and is unsafe.",
+        "db03-q03-c": "ON restricts right-side matches while preserving unmatched left rows.",
+        "db03-q03-d": "An inner join has already removed the missing rows from this query result."
+      }
+    },
+    {
+      "id": "db03-q04",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Why can a join return two rows for one lesson?",
+      "options": [
+        {
+          "id": "db03-q04-a",
+          "text": "Two right-side rows matched that lesson under the join condition."
+        },
+        {
+          "id": "db03-q04-b",
+          "text": "PostgreSQL duplicates every row after a join by design."
+        },
+        {
+          "id": "db03-q04-c",
+          "text": "The lesson primary key changes during evaluation."
+        },
+        {
+          "id": "db03-q04-d",
+          "text": "ORDER BY creates extra rows when values tie."
+        }
+      ],
+      "correctOptionId": "db03-q04-a",
+      "explanations": {
+        "db03-q04-a": "A join emits a result for each matching pair.",
+        "db03-q04-b": "A join does not add a duplicate without matching input pairs.",
+        "db03-q04-c": "Query evaluation does not change the stored primary key.",
+        "db03-q04-d": "Sorting changes order, not row count."
+      }
+    },
+    {
+      "id": "db03-q05",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Several lessons share display_position. What completes a repeatable sort?",
+      "options": [
+        {
+          "id": "db03-q05-a",
+          "text": "A filter on title."
+        },
+        {
+          "id": "db03-q05-b",
+          "text": "A larger LIMIT value."
+        },
+        {
+          "id": "db03-q05-c",
+          "text": "No extra expression; tied rows already have a fixed order."
+        },
+        {
+          "id": "db03-q05-d",
+          "text": "A stable unique tie-breaker such as lesson_id."
+        }
+      ],
+      "correctOptionId": "db03-q05-d",
+      "explanations": {
+        "db03-q05-a": "A filter may remove rows but does not break sort ties.",
+        "db03-q05-b": "LIMIT controls the number of rows, not their tie order.",
+        "db03-q05-c": "PostgreSQL documents no guaranteed order for tied values without further sort expressions.",
+        "db03-q05-d": "The later unique value orders rows tied on display_position."
+      }
+    },
+    {
+      "id": "db03-q06",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Which join best fits a request to keep every lesson even when no progress row exists?",
+      "options": [
+        {
+          "id": "db03-q06-a",
+          "text": "CROSS JOIN, because it invents a missing progress row."
+        },
+        {
+          "id": "db03-q06-b",
+          "text": "LEFT JOIN with the lesson catalog on the left."
+        },
+        {
+          "id": "db03-q06-c",
+          "text": "INNER JOIN, because it keeps unmatched rows."
+        },
+        {
+          "id": "db03-q06-d",
+          "text": "NATURAL JOIN, because future columns should decide the relation."
+        }
+      ],
+      "correctOptionId": "db03-q06-b",
+      "explanations": {
+        "db03-q06-a": "A cross join forms row combinations; it does not represent a missing match as null.",
+        "db03-q06-b": "A left join retains each left row and null-extends the unmatched right side.",
+        "db03-q06-c": "An inner join retains only rows with a match.",
+        "db03-q06-d": "Implicitly using every same-named column makes the relationship fragile."
+      }
+    }
+  ]
+}

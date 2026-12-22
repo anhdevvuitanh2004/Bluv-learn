@@ -1,0 +1,5 @@
+{
+  "buildStarted": "2026-12-19T19:25:53.446Z",
+  "buildFinished": "2026-12-19T19:26:09.771Z",
+  "mode": "NODE_ENV=production, next build then next start"
+}

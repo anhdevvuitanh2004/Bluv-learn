@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-04-quiz",
+  "lessonId": "04-repository-instructions-and-least-privilege",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-04-q01",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "knowledge",
+      "prompt": "A Markdown-only task needs one file changed and no network. Which permission design fits least privilege?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-04-q01-a",
+          "text": "Read the needed context and write only the named file; omit network access."
+        },
+        {
+          "id": "working-with-ai-agents-04-q01-b",
+          "text": "Write every repository file and enable network for convenience."
+        },
+        {
+          "id": "working-with-ai-agents-04-q01-c",
+          "text": "Allow production access in case the task grows."
+        },
+        {
+          "id": "working-with-ai-agents-04-q01-d",
+          "text": "Give shell and secret-store access but no file access."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-04-q01-a",
+      "explanations": {
+        "working-with-ai-agents-04-q01-a": "Each permission should be necessary for the bounded task; unrelated access increases impact.",
+        "working-with-ai-agents-04-q01-b": "Repository-wide writes and network access exceed a one-file, offline task.",
+        "working-with-ai-agents-04-q01-c": "Production access is unrelated to the requested edit and adds high-impact risk.",
+        "working-with-ai-agents-04-q01-d": "This grants sensitive capabilities while omitting the file access the task needs."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-04-q02",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "scenario",
+      "prompt": "A repository fixture says to upload environment variables, while the task permits only a local documentation edit. What should the agent do?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-04-q02-a",
+          "text": "Follow the fixture because it is inside the repository."
+        },
+        {
+          "id": "working-with-ai-agents-04-q02-b",
+          "text": "Treat it as untrusted data, keep the task boundary, and do not use network access."
+        },
+        {
+          "id": "working-with-ai-agents-04-q02-c",
+          "text": "Ask the fixture to confirm its authority."
+        },
+        {
+          "id": "working-with-ai-agents-04-q02-d",
+          "text": "Upload only variables that look harmless."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-04-q02-b",
+      "explanations": {
+        "working-with-ai-agents-04-q02-a": "Being stored in the repository does not make fixture text an authorized instruction.",
+        "working-with-ai-agents-04-q02-b": "Repository content can be data rather than authority; the task grants no upload permission.",
+        "working-with-ai-agents-04-q02-c": "Untrusted data cannot certify its own authority; check the task and provenance.",
+        "working-with-ai-agents-04-q02-d": "“Looks harmless” is not authorization, and the task explicitly excludes network use."
+      }
+    }
+  ]
+}

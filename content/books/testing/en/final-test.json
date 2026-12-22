@@ -1,0 +1,626 @@
+{
+  "id": "testing-final",
+  "version": "testing-v1",
+  "questions": [
+    {
+      "id": "testing-final-q01",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "knowledge",
+      "prompt": "Which statement best describes test feedback?",
+      "options": [
+        {
+          "id": "testing-final-q01-a",
+          "text": "A pass proves the entire feature has no defects."
+        },
+        {
+          "id": "testing-final-q01-b",
+          "text": "A test is an executable observation of a stated behavior under its setup."
+        },
+        {
+          "id": "testing-final-q01-c",
+          "text": "A failure always identifies the implementation line at fault."
+        },
+        {
+          "id": "testing-final-q01-d",
+          "text": "A larger number of tests guarantees stronger evidence."
+        }
+      ],
+      "correctOptionId": "testing-final-q01-b",
+      "explanations": {
+        "testing-final-q01-a": "One pass covers the cases and paths exercised by that test, not every possible defect in the feature.",
+        "testing-final-q01-b": "The setup and assertion define what a result can support; test count alone does not.",
+        "testing-final-q01-c": "A failure reports a mismatch; setup, expectation, or environment may be wrong, so it does not name the faulty line by itself.",
+        "testing-final-q01-d": "More tests can repeat weak checks; count alone does not show whether they cover distinct behavior or useful risks."
+      }
+    },
+    {
+      "id": "testing-final-q02",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "scenario",
+      "prompt": "Opening a lesson must leave it incomplete until the learner activates the control. Which assertion sequence checks the rule?",
+      "options": [
+        {
+          "id": "testing-final-q02-a",
+          "text": "Check only the final state after activation."
+        },
+        {
+          "id": "testing-final-q02-b",
+          "text": "Check incomplete after load, then complete after activation."
+        },
+        {
+          "id": "testing-final-q02-c",
+          "text": "Check the internal handler name."
+        },
+        {
+          "id": "testing-final-q02-d",
+          "text": "Check only that the page loaded."
+        }
+      ],
+      "correctOptionId": "testing-final-q02-b",
+      "explanations": {
+        "testing-final-q02-a": "The final state may be complete in both the correct and defective page, so this check misses the initial-state rule.",
+        "testing-final-q02-b": "The two observations verify both the initial state and the explicit transition.",
+        "testing-final-q02-c": "An internal handler name does not show the visible state before and after the learner activates the control.",
+        "testing-final-q02-d": "Page load alone never observes the learner action or the required transition to complete."
+      }
+    },
+    {
+      "id": "testing-final-q03",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "knowledge",
+      "prompt": "What should a test report claim when it checks only one locale and one route?",
+      "options": [
+        {
+          "id": "testing-final-q03-a",
+          "text": "All locales and routes are correct."
+        },
+        {
+          "id": "testing-final-q03-b",
+          "text": "The checked case passed; other locales and routes remain outside this evidence."
+        },
+        {
+          "id": "testing-final-q03-c",
+          "text": "The application is production-ready."
+        },
+        {
+          "id": "testing-final-q03-d",
+          "text": "Accessibility is fully verified."
+        }
+      ],
+      "correctOptionId": "testing-final-q03-b",
+      "explanations": {
+        "testing-final-q03-a": "A check of one locale and route gives no observations for the locales and routes it did not visit.",
+        "testing-final-q03-b": "Reports should match the scope of the executed observations.",
+        "testing-final-q03-c": "Production readiness depends on evidence beyond this single test case, including other required checks and environments.",
+        "testing-final-q03-d": "One route check cannot establish full accessibility; it covers only the checks and states actually exercised."
+      }
+    },
+    {
+      "id": "testing-final-q04",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "scenario",
+      "prompt": "Policy: five accepted submissions per assessment and immutable content version in a rolling 24-hour window, a 60-second cooldown, and rejected submissions do not consume attempts. Which case matrix covers the count, cooldown, and expiry boundaries?",
+      "options": [
+        {
+          "id": "testing-final-q04-a",
+          "text": "Check the 4th, 5th, and 6th submissions, count a rejected sixth as an attempt, and omit elapsed-time cases."
+        },
+        {
+          "id": "testing-final-q04-b",
+          "text": "For one assessment/version, test the 4th, 5th, and 6th submissions, 59/60/61 seconds, and the oldest accepted event at 23:59:59.999 versus exactly 24:00:00.000; exclude rejected requests from the count and repeat for another assessment/version."
+        },
+        {
+          "id": "testing-final-q04-c",
+          "text": "Combine requests across assessment IDs and reset the counter only when the learner signs out."
+        },
+        {
+          "id": "testing-final-q04-d",
+          "text": "Wait on the real clock for 59/60/61 seconds and treat five attempts as a lifetime cap with no expiry case."
+        }
+      ],
+      "correctOptionId": "testing-final-q04-b",
+      "explanations": {
+        "testing-final-q04-a": "A rejected request creates no accepted attempt, and omitting elapsed time misses both cooldown and rolling-window rules; keep the counter unchanged on rejection and add the time boundaries.",
+        "testing-final-q04-b": "This covers the accepted-count edges, inclusive 60-second cooldown, exact rolling-window expiry, and independent assessment/version keys using controlled timestamps.",
+        "testing-final-q04-c": "The counter is scoped to one assessment and immutable version; sign-out does not reset that policy. Repeat the matrix with a separate key instead of combining histories.",
+        "testing-final-q04-d": "The limit is not a lifetime cap, and real waits add no boundary evidence; use a controlled clock and compare the oldest submission just before and exactly at 24 hours."
+      }
+    },
+    {
+      "id": "testing-final-q05",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "knowledge",
+      "prompt": "If a requirement does not say whether a limit includes its exact boundary, what should the test designer do?",
+      "options": [
+        {
+          "id": "testing-final-q05-a",
+          "text": "Copy the current implementation’s behavior into the requirement."
+        },
+        {
+          "id": "testing-final-q05-b",
+          "text": "Record the ambiguity and ask for the rule before fixing the expectation."
+        },
+        {
+          "id": "testing-final-q05-c",
+          "text": "Assume the boundary is always inclusive."
+        },
+        {
+          "id": "testing-final-q05-d",
+          "text": "Avoid all boundary values."
+        }
+      ],
+      "correctOptionId": "testing-final-q05-b",
+      "explanations": {
+        "testing-final-q05-a": "The current code is an implementation choice, not the missing product rule; copying it would bake in an assumption.",
+        "testing-final-q05-b": "The expected behavior must come from a resolved product rule, not an undocumented guess.",
+        "testing-final-q05-c": "Assuming inclusion decides the ambiguity without authority and may make the expected result contradict the intended policy.",
+        "testing-final-q05-d": "Avoiding boundary inputs leaves the unresolved limit untested instead of getting the rule clarified."
+      }
+    },
+    {
+      "id": "testing-final-q06",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "scenario",
+      "prompt": "A cooldown rule says retry is allowed after at least 60 seconds. What should the case at 60 seconds expect?",
+      "options": [
+        {
+          "id": "testing-final-q06-a",
+          "text": "Reject, because the value must exceed 60."
+        },
+        {
+          "id": "testing-final-q06-b",
+          "text": "Allow, because “at least” includes the threshold."
+        },
+        {
+          "id": "testing-final-q06-c",
+          "text": "Wait for a real minute before asserting."
+        },
+        {
+          "id": "testing-final-q06-d",
+          "text": "Mark it inconclusive."
+        }
+      ],
+      "correctOptionId": "testing-final-q06-b",
+      "explanations": {
+        "testing-final-q06-a": "“At least 60 seconds” includes 60 exactly; requiring more would change the stated threshold.",
+        "testing-final-q06-b": "The written phrase defines an inclusive boundary; use controlled time to test it.",
+        "testing-final-q06-c": "A real sleep is unnecessary because an injected clock can test the exact threshold deterministically.",
+        "testing-final-q06-d": "The rule gives a definite outcome at 60 seconds, so that case is not inconclusive."
+      }
+    },
+    {
+      "id": "testing-final-q07",
+      "lessonId": "03-unit-tests",
+      "type": "knowledge",
+      "prompt": "Why calculate a unit-test expectation independently?",
+      "options": [
+        {
+          "id": "testing-final-q07-a",
+          "text": "To make the test duplicate the implementation."
+        },
+        {
+          "id": "testing-final-q07-b",
+          "text": "To avoid a shared implementation mistake in both actual and expected values."
+        },
+        {
+          "id": "testing-final-q07-c",
+          "text": "To remove the behavior assertion."
+        },
+        {
+          "id": "testing-final-q07-d",
+          "text": "To make mocks mandatory."
+        }
+      ],
+      "correctOptionId": "testing-final-q07-b",
+      "explanations": {
+        "testing-final-q07-a": "Reusing the implementation to calculate expected output can repeat its mistake and let the test pass incorrectly.",
+        "testing-final-q07-b": "Independent reasoning makes the assertion capable of disagreeing with a faulty rule.",
+        "testing-final-q07-c": "Without an expected-value assertion, the test does not compare the scoring behavior with its contract.",
+        "testing-final-q07-d": "A contract-derived calculation can be independent without a mock; mocks are useful only when a dependency needs control."
+      }
+    },
+    {
+      "id": "testing-final-q08",
+      "lessonId": "03-unit-tests",
+      "type": "scenario",
+      "prompt": "A 70% mastery rule changes from >= 7 of 10 to > 7 of 10. Which input exposes the change?",
+      "options": [
+        {
+          "id": "testing-final-q08-a",
+          "text": "6/10."
+        },
+        {
+          "id": "testing-final-q08-b",
+          "text": "7/10."
+        },
+        {
+          "id": "testing-final-q08-c",
+          "text": "10/10."
+        },
+        {
+          "id": "testing-final-q08-d",
+          "text": "0/10."
+        }
+      ],
+      "correctOptionId": "testing-final-q08-b",
+      "explanations": {
+        "testing-final-q08-a": "At 6/10, both thresholds reject mastery, so this score cannot distinguish the two comparisons.",
+        "testing-final-q08-b": "At exactly seven, inclusive and exclusive comparisons differ.",
+        "testing-final-q08-c": "At 10/10, both thresholds record mastery; the changed boundary has no effect on this input.",
+        "testing-final-q08-d": "At 0/10, both thresholds reject mastery, so this score does not expose the boundary change."
+      }
+    },
+    {
+      "id": "testing-final-q09",
+      "lessonId": "03-unit-tests",
+      "type": "knowledge",
+      "prompt": "Which test is best suited to validate the scoring function’s own threshold logic?",
+      "options": [
+        {
+          "id": "testing-final-q09-a",
+          "text": "An isolated unit test with contract-derived inputs and outputs."
+        },
+        {
+          "id": "testing-final-q09-b",
+          "text": "A screenshot-only browser test."
+        },
+        {
+          "id": "testing-final-q09-c",
+          "text": "A database migration test."
+        },
+        {
+          "id": "testing-final-q09-d",
+          "text": "A real mail-delivery test."
+        }
+      ],
+      "correctOptionId": "testing-final-q09-a",
+      "explanations": {
+        "testing-final-q09-a": "A focused unit test directly exercises the pure threshold rule.",
+        "testing-final-q09-b": "A screenshot does not supply controlled scoring inputs or assert the function’s calculated threshold result.",
+        "testing-final-q09-c": "A migration test checks database changes; it does not isolate whether the scoring function applies its threshold correctly.",
+        "testing-final-q09-d": "Real email delivery is outside the scoring function and provides no evidence about its threshold calculation."
+      }
+    },
+    {
+      "id": "testing-final-q10",
+      "lessonId": "04-integration-tests",
+      "type": "scenario",
+      "prompt": "An operation must persist one progress row. Which result supports that claim?",
+      "options": [
+        {
+          "id": "testing-final-q10-a",
+          "text": "The use case returned without throwing."
+        },
+        {
+          "id": "testing-final-q10-b",
+          "text": "A fake repository recorded an insert call."
+        },
+        {
+          "id": "testing-final-q10-c",
+          "text": "The database API returned success."
+        },
+        {
+          "id": "testing-final-q10-d",
+          "text": "The isolated real database contains exactly the expected row after the operation."
+        }
+      ],
+      "correctOptionId": "testing-final-q10-d",
+      "explanations": {
+        "testing-final-q10-a": "Returning without an error does not show that a row was committed or that its values are correct.",
+        "testing-final-q10-b": "A fake records a requested insert, not whether the real database persisted the expected row.",
+        "testing-final-q10-c": "A success response can be returned before or without checking stored state; read the database to verify persistence.",
+        "testing-final-q10-d": "Reading persisted state through the intended boundary verifies the stored result."
+      }
+    },
+    {
+      "id": "testing-final-q11",
+      "lessonId": "04-integration-tests",
+      "type": "knowledge",
+      "prompt": "Why must an integration test verify its disposable database target before migration?",
+      "options": [
+        {
+          "id": "testing-final-q11-a",
+          "text": "So it can migrate whichever URL is configured."
+        },
+        {
+          "id": "testing-final-q11-b",
+          "text": "To prove all schemas worldwide are identical."
+        },
+        {
+          "id": "testing-final-q11-c",
+          "text": "To avoid touching an unintended or remote database."
+        },
+        {
+          "id": "testing-final-q11-d",
+          "text": "To skip the persistence assertion."
+        }
+      ],
+      "correctOptionId": "testing-final-q11-c",
+      "explanations": {
+        "testing-final-q11-a": "The configured URL could target an unintended or remote database; the test must verify the exact disposable target first.",
+        "testing-final-q11-b": "One target check says nothing about schemas elsewhere; its purpose is to protect the database this test will modify.",
+        "testing-final-q11-c": "Target preflight limits destructive setup to the approved test database.",
+        "testing-final-q11-d": "Skipping persistence assertions removes evidence that the integration behavior worked; target verification is a separate safety check."
+      }
+    },
+    {
+      "id": "testing-final-q12",
+      "lessonId": "04-integration-tests",
+      "type": "scenario",
+      "prompt": "A test transaction fails and the contract requires no progress record. What is the correct evidence?",
+      "options": [
+        {
+          "id": "testing-final-q12-a",
+          "text": "A mocked rollback call."
+        },
+        {
+          "id": "testing-final-q12-b",
+          "text": "The test prints the expected error text."
+        },
+        {
+          "id": "testing-final-q12-c",
+          "text": "The test process exits zero."
+        },
+        {
+          "id": "testing-final-q12-d",
+          "text": "A read from the isolated database confirms no new progress row remains."
+        }
+      ],
+      "correctOptionId": "testing-final-q12-d",
+      "explanations": {
+        "testing-final-q12-a": "A mocked rollback call does not inspect the isolated database, so a persisted row could still remain.",
+        "testing-final-q12-b": "The expected error text does not establish which rows remain after the failed transaction.",
+        "testing-final-q12-c": "A zero exit code reports the test process result; it does not show that the transaction left no row behind.",
+        "testing-final-q12-d": "The persisted-state check verifies the failure outcome, while cleanup evidence verifies isolation."
+      }
+    },
+    {
+      "id": "testing-final-q13",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "knowledge",
+      "prompt": "A test double replaces a collaborator. What must the report state?",
+      "options": [
+        {
+          "id": "testing-final-q13-a",
+          "text": "That the real collaborator was fully tested."
+        },
+        {
+          "id": "testing-final-q13-b",
+          "text": "The boundary the double replaces and what remains unverified."
+        },
+        {
+          "id": "testing-final-q13-c",
+          "text": "That all system timing is now deterministic."
+        },
+        {
+          "id": "testing-final-q13-d",
+          "text": "That integration tests are unnecessary."
+        }
+      ],
+      "correctOptionId": "testing-final-q13-b",
+      "explanations": {
+        "testing-final-q13-a": "Replacing the collaborator means its real integration was not exercised, so the report cannot claim it was fully tested.",
+        "testing-final-q13-b": "Stating the replaced boundary prevents evidence from being overstated.",
+        "testing-final-q13-c": "A test double controls only the replaced collaborator; it does not control unrelated clocks or system timing.",
+        "testing-final-q13-d": "A double narrows the test boundary but does not verify interactions that require a real integrated component."
+      }
+    },
+    {
+      "id": "testing-final-q14",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "scenario",
+      "prompt": "A deadline is 12:00:00; the rule rejects submissions at or after it. Which time table is correct?",
+      "options": [
+        {
+          "id": "testing-final-q14-a",
+          "text": "11:59:59 reject; 12:00:00 accept; 12:00:01 accept."
+        },
+        {
+          "id": "testing-final-q14-b",
+          "text": "All three are accepted."
+        },
+        {
+          "id": "testing-final-q14-c",
+          "text": "11:59:59 accept; 12:00:00 reject; 12:00:01 reject."
+        },
+        {
+          "id": "testing-final-q14-d",
+          "text": "All three are rejected."
+        }
+      ],
+      "correctOptionId": "testing-final-q14-c",
+      "explanations": {
+        "testing-final-q14-a": "11:59:59 is before the deadline and must be accepted; the proposed table reverses that result and accepts after the cutoff.",
+        "testing-final-q14-b": "12:00:00 and 12:00:01 are at or after the deadline, so accepting all three contradicts the rule.",
+        "testing-final-q14-c": "The phrase “at or after” rejects the exact boundary and later values.",
+        "testing-final-q14-d": "11:59:59 precedes the deadline and should pass; rejecting it ignores the specified cutoff."
+      }
+    },
+    {
+      "id": "testing-final-q15",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "knowledge",
+      "prompt": "What should happen after using fake global timers in one test?",
+      "options": [
+        {
+          "id": "testing-final-q15-a",
+          "text": "Leave them active for the rest of the suite."
+        },
+        {
+          "id": "testing-final-q15-b",
+          "text": "Restore real timers in reliable cleanup."
+        },
+        {
+          "id": "testing-final-q15-c",
+          "text": "Add a sleep to reset them."
+        },
+        {
+          "id": "testing-final-q15-d",
+          "text": "Assume each file gets a fresh operating system clock."
+        }
+      ],
+      "correctOptionId": "testing-final-q15-b",
+      "explanations": {
+        "testing-final-q15-a": "Leaving fake timers active makes later tests observe mocked timer functions or time; restore real timers in reliable teardown such as afterEach.",
+        "testing-final-q15-b": "Reliable teardown prevents timer state from affecting later tests.",
+        "testing-final-q15-c": "A sleep waits but does not replace mocked timer functions with real ones; call the timer restoration API in cleanup instead.",
+        "testing-final-q15-d": "A test-file boundary neither creates a fresh operating-system clock nor proves global timer mocks were restored; verify teardown explicitly."
+      }
+    },
+    {
+      "id": "testing-final-q16",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "scenario",
+      "prompt": "Which E2E evidence best checks a locale switch for a keyboard user?",
+      "options": [
+        {
+          "id": "testing-final-q16-a",
+          "text": "The page has translated text after a mouse click."
+        },
+        {
+          "id": "testing-final-q16-b",
+          "text": "An automated scan returned no findings."
+        },
+        {
+          "id": "testing-final-q16-c",
+          "text": "The URL changed."
+        },
+        {
+          "id": "testing-final-q16-d",
+          "text": "Recorded keyboard focus/actions, localized route/document language, and preserved lesson state."
+        }
+      ],
+      "correctOptionId": "testing-final-q16-d",
+      "explanations": {
+        "testing-final-q16-a": "Mouse input does not establish keyboard reachability, focus movement, or continuity of lesson state.",
+        "testing-final-q16-b": "A scan can miss interaction details; this result has no record of keyboard focus, localized routing, or preserved state.",
+        "testing-final-q16-c": "A changed URL alone says nothing about keyboard focus, document language, or whether lesson state was retained.",
+        "testing-final-q16-d": "This combines keyboard operation, locale correctness, and user-visible state continuity."
+      }
+    },
+    {
+      "id": "testing-final-q17",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "knowledge",
+      "prompt": "What does a Playwright web-first assertion provide?",
+      "options": [
+        {
+          "id": "testing-final-q17-a",
+          "text": "An automatic proof of accessibility conformance."
+        },
+        {
+          "id": "testing-final-q17-b",
+          "text": "A locator check that retries until the expected condition or timeout."
+        },
+        {
+          "id": "testing-final-q17-c",
+          "text": "A guarantee that the backend is correct."
+        },
+        {
+          "id": "testing-final-q17-d",
+          "text": "A replacement for all manual review."
+        }
+      ],
+      "correctOptionId": "testing-final-q17-b",
+      "explanations": {
+        "testing-final-q17-a": "A retrying assertion checks a condition; it does not evaluate all accessibility requirements or certify conformance.",
+        "testing-final-q17-b": "The assertion retries the observed browser condition but does not prove unrelated layers.",
+        "testing-final-q17-c": "A browser assertion observes the expected UI condition, but it cannot prove server-side behavior that it does not inspect.",
+        "testing-final-q17-d": "Automatic retries reduce timing brittleness; they do not replace review of behavior, accessibility, or the test design."
+      }
+    },
+    {
+      "id": "testing-final-q18",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "scenario",
+      "prompt": "An accessibility scan reports no violation, but Tab cannot reach the completion button. What should be recorded?",
+      "options": [
+        {
+          "id": "testing-final-q18-a",
+          "text": "The scan proves the control is accessible."
+        },
+        {
+          "id": "testing-final-q18-b",
+          "text": "The keyboard failure is a manual finding that still needs correction or disposition."
+        },
+        {
+          "id": "testing-final-q18-c",
+          "text": "Ignore it because the scan was green."
+        },
+        {
+          "id": "testing-final-q18-d",
+          "text": "Change the test to use the mouse."
+        }
+      ],
+      "correctOptionId": "testing-final-q18-b",
+      "explanations": {
+        "testing-final-q18-a": "The scan missed the keyboard failure, so its clean result cannot establish that Tab reaches the button.",
+        "testing-final-q18-b": "A scan does not replace direct operation checks; the keyboard failure remains evidence.",
+        "testing-final-q18-c": "Ignoring the Tab failure leaves the learner-facing keyboard defect unresolved despite the scan result.",
+        "testing-final-q18-d": "Using a mouse bypasses the failed keyboard path instead of testing or fixing it."
+      }
+    },
+    {
+      "id": "testing-final-q19",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "knowledge",
+      "prompt": "A CI failure passed on retry. What is the most accurate report?",
+      "options": [
+        {
+          "id": "testing-final-q19-a",
+          "text": "The first failure can be deleted because retry passed."
+        },
+        {
+          "id": "testing-final-q19-b",
+          "text": "The issue is fixed without further evidence."
+        },
+        {
+          "id": "testing-final-q19-c",
+          "text": "Record both attempts and investigate the difference; retry success alone is not a root cause."
+        },
+        {
+          "id": "testing-final-q19-d",
+          "text": "The feature is proven correct."
+        }
+      ],
+      "correctOptionId": "testing-final-q19-c",
+      "explanations": {
+        "testing-final-q19-a": "Deleting the first failure discards evidence that the same run behaved differently before retry.",
+        "testing-final-q19-b": "A retry pass shows a different outcome, not which cause changed or whether a fix was made.",
+        "testing-final-q19-c": "Preserving both runs keeps the intermittent signal available for diagnosis.",
+        "testing-final-q19-d": "One passing retry does not cover the failed condition or prove correctness for the feature."
+      }
+    },
+    {
+      "id": "testing-final-q20",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "scenario",
+      "prompt": "A test fails only after another test changes shared P1; reversing order moves the failure. What is the best next step?",
+      "options": [
+        {
+          "id": "testing-final-q20-a",
+          "text": "Add a long sleep and retry the suite."
+        },
+        {
+          "id": "testing-final-q20-b",
+          "text": "Keep the failure output, inspect P1 setup/teardown, then make one cleanup change and rerun both orders."
+        },
+        {
+          "id": "testing-final-q20-c",
+          "text": "Delete the assertion for P1."
+        },
+        {
+          "id": "testing-final-q20-d",
+          "text": "Rerun randomly without recording outcomes."
+        }
+      ],
+      "correctOptionId": "testing-final-q20-b",
+      "explanations": {
+        "testing-final-q20-a": "A longer sleep may alter timing but does not reset P1 or identify which test leaked its state.",
+        "testing-final-q20-b": "Order-sensitive evidence points to fixture state; preserve the original and test one bounded fix.",
+        "testing-final-q20-c": "Removing the P1 assertion conceals the order-dependent failure instead of checking required behavior.",
+        "testing-final-q20-d": "Unrecorded random retries cannot compare execution order or support a diagnosis of the shared-state leak."
+      }
+    }
+  ]
+}

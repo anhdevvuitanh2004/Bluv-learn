@@ -1,0 +1,135 @@
+{
+  "id": "database-09-migrations-and-compatibility",
+  "lessonId": "09-migrations-and-compatibility",
+  "questions": [
+    {
+      "id": "db09-q01",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "Mục đích chính của rollout expand, migrate, contract là gì?",
+      "options": [
+        { "id": "db09-q01-a", "text": "Chạy một thay đổi schema phá hủy trước khi triển khai mã ứng dụng." },
+        {
+          "id": "db09-q01-b",
+          "text": "Giữ schema và từng phiên bản ứng dụng trung gian tương thích khi chuyển mã và dữ liệu."
+        },
+        { "id": "db09-q01-c", "text": "Bảo đảm zero downtime cho mọi database và mô hình triển khai." },
+        { "id": "db09-q01-d", "text": "Dùng down migration để tự động khôi phục mọi giá trị dữ liệu cũ." }
+      ],
+      "correctOptionId": "db09-q01-b",
+      "explanations": {
+        "db09-q01-a": "Bắt đầu bằng thay đổi phá hủy có thể làm hỏng mã cũ vẫn đang chạy hoặc cần dùng để rollback.",
+        "db09-q01-b": "Các giai đoạn giúp làm rõ tính tương thích khi schema, mã và dữ liệu đi qua những trạng thái trung gian đã biết.",
+        "db09-q01-c": "Đây là mô hình lập kế hoạch, không phải bảo đảm phổ quát về tính sẵn sàng; khóa và cách triển khai vẫn quan trọng.",
+        "db09-q01-d": "Hoàn tác schema hoặc mã không nhất thiết đảo ngược backfill hay khôi phục dữ liệu đã xóa."
+      }
+    },
+    {
+      "id": "db09-q02",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "Các hàng khóa học đã cho có tiêu đề trùng nhau. Ai nên định nghĩa quy tắc slug ổn định khi có va chạm?",
+      "options": [
+        { "id": "db09-q02-a", "text": "Migration tự nghĩ ra quy tắc dựa trên hàng nào được duyệt trước." },
+        { "id": "db09-q02-b", "text": "Database âm thầm thêm hậu tố ngẫu nhiên." },
+        { "id": "db09-q02-c", "text": "Chủ sản phẩm xác định hành vi; migration áp dụng quy tắc xác định đó." },
+        { "id": "db09-q02-d", "text": "Phiên bản ứng dụng cũ chọn một quy tắc khác nhau ở mỗi lần thử lại." }
+      ],
+      "correctOptionId": "db09-q02-c",
+      "explanations": {
+        "db09-q02-a": "Suy đoán phụ thuộc thứ tự có thể tạo giá trị không ổn định và ngầm đưa ra quyết định sản phẩm chưa được duyệt.",
+        "db09-q02-b": "Giá trị ngẫu nhiên không thể hiện hành vi sản phẩm dự kiến và không tạo ánh xạ có thể tái lập.",
+        "db09-q02-c": "Ý nghĩa slug và xử lý va chạm là quyết định sản phẩm; migration áp dụng nhất quán quy tắc đã được cung cấp.",
+        "db09-q02-d": "Quy tắc thay đổi khiến retry và validation không đáng tin cậy, đồng thời không xác định identity ổn định."
+      }
+    },
+    {
+      "id": "db09-q03",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "Ở trạng thái B1, cột slug cho phép NULL. Phiên bản N vẫn chạy và có thể tạo hàng không có slug; N+1 chấp nhận NULL. Kết luận nào an toàn?",
+      "options": [
+        { "id": "db09-q03-a", "text": "Contract ngay vì các hàng hiện tại đã được backfill một lần." },
+        {
+          "id": "db09-q03-b",
+          "text": "Tiếp tục cho phép NULL; chỉ contract sau khi writer cũ dừng và kiểm tra lại các giá trị còn thiếu."
+        },
+        { "id": "db09-q03-c", "text": "N+1 phải từ chối mọi lần đọc khi có bất kỳ slug nào là NULL." },
+        { "id": "db09-q03-d", "text": "Giả định phiên bản cũ sẽ suy ra slug từ tiêu đề." }
+      ],
+      "correctOptionId": "db09-q03-b",
+      "explanations": {
+        "db09-q03-a": "Writer cũ vẫn hoạt động có thể tạo thêm hàng NULL sau lần backfill duy nhất đó.",
+        "db09-q03-b": "Trạng thái tương thích phải tính đến các lần ghi cũ; hãy dừng writer đó, backfill phần còn thiếu và kiểm tra trước khi áp invariant.",
+        "db09-q03-c": "N+1 được thiết kế để chấp nhận slug còn thiếu trong trạng thái trung gian.",
+        "db09-q03-d": "Phiên bản N không biết trường mới, nên kế hoạch không thể giả định nó sẽ điền giá trị."
+      }
+    },
+    {
+      "id": "db09-q04",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "Sau khi chuyển từ B1 sang B2, nhóm rollback mã ứng dụng về N. Điều đó ảnh hưởng thế nào đến slug đã backfill?",
+      "options": [
+        { "id": "db09-q04-a", "text": "Tự động xóa cột slug và khôi phục từng hàng về giá trị cũ." },
+        {
+          "id": "db09-q04-b",
+          "text": "Schema và dữ liệu đã backfill vẫn còn; rollback mã và khôi phục dữ liệu là hai quyết định riêng."
+        },
+        { "id": "db09-q04-c", "text": "Chứng minh trạng thái C cũng tương thích với N." },
+        { "id": "db09-q04-d", "text": "Chỉ đảo ngược các hàng có tiêu đề trùng nhau." }
+      ],
+      "correctOptionId": "db09-q04-b",
+      "explanations": {
+        "db09-q04-a": "Đổi mã ứng dụng không tự chạy rollback schema hoặc tái tạo trạng thái dữ liệu trước đó.",
+        "db09-q04-b": "Ở B, có thể dự tính rollback mã về N trong khi schema mở rộng và dữ liệu backfill vẫn còn; muốn phục hồi dữ liệu cần kế hoạch riêng.",
+        "db09-q04-c": "C bắt buộc có slug nên có thể làm các lần ghi của N thất bại nếu chúng bỏ qua trường này.",
+        "db09-q04-d": "Rollback mã không chọn lọc đảo ngược dữ liệu dựa trên việc tiêu đề có bị trùng hay không."
+      }
+    },
+    {
+      "id": "db09-q05",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "Reviewer nói mọi thao tác PostgreSQL ALTER TABLE đều lấy cùng một khóa, nên không cần review từng lệnh. Nhóm nên làm gì?",
+      "options": [
+        { "id": "db09-q05-a", "text": "Chấp nhận vì migration tool che đi hành vi khóa." },
+        {
+          "id": "db09-q05-b",
+          "text": "Kiểm tra đúng phiên bản PostgreSQL và subform vì mức khóa và công việc có thể khác nhau."
+        },
+        { "id": "db09-q05-c", "text": "Giả định mọi ALTER TABLE đều không khóa nếu cột cho phép NULL." },
+        { "id": "db09-q05-d", "text": "Thay review đó bằng một lần build ứng dụng thành công." }
+      ],
+      "correctOptionId": "db09-q05-b",
+      "explanations": {
+        "db09-q05-a": "Migration runner không loại bỏ hành vi khóa và quét dữ liệu riêng của từng thao tác PostgreSQL.",
+        "db09-q05-b": "Tài liệu PostgreSQL nêu hành vi theo từng subform; mặc định là ACCESS EXCLUSIVE trừ khi một form chỉ rõ khác.",
+        "db09-q05-c": "Chỉ riêng việc cột cho phép NULL không xác định mức khóa hay khối lượng công việc của mọi dạng ALTER TABLE.",
+        "db09-q05-d": "Build không kiểm tra hành vi khóa database hoặc tác động lên dữ liệu đại diện."
+      }
+    },
+    {
+      "id": "db09-q06",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "Khi nào có thể hợp lý để bắt buộc slug mới phải có giá trị?",
+      "options": [
+        {
+          "id": "db09-q06-a",
+          "text": "Sau khi mọi writer đang chạy và được duyệt để rollback đều cung cấp slug, writer cũ đã dừng và dữ liệu đã được kiểm tra."
+        },
+        { "id": "db09-q06-b", "text": "Ngay khi thêm cột cho phép NULL." },
+        { "id": "db09-q06-c", "text": "Trước khi xác định tiêu đề trùng được ánh xạ thành giá trị duy nhất thế nào." },
+        { "id": "db09-q06-d", "text": "Bất cứ khi nào phiên bản ứng dụng mới nhất đang hoạt động tốt." }
+      ],
+      "correctOptionId": "db09-q06-a",
+      "explanations": {
+        "db09-q06-a": "Chỉ contract khi các đường ghi và dữ liệu đang lưu đều thỏa invariant, kể cả phiên bản được giữ lại để rollback.",
+        "db09-q06-b": "Cột cho phép NULL là trạng thái trung gian; writer cũ vẫn có thể bỏ qua trường này.",
+        "db09-q06-c": "Không có ánh xạ xác định thì không có quy tắc sản phẩm để backfill và kiểm tra uniqueness.",
+        "db09-q06-d": "Một phiên bản khỏe không chứng minh các writer chồng lấn hoặc phiên bản rollback tương thích."
+      }
+    }
+  ]
+}

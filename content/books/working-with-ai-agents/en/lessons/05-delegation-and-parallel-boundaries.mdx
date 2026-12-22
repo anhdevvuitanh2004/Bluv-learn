@@ -1,0 +1,132 @@
+---
+title: "Delegation and parallel boundaries"
+summary: "Split work into non-overlapping artifacts with explicit owners, dependencies, and integration evidence."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["02-context-and-task-specifications", "03-plans-and-acceptance-criteria", "04-repository-instructions-and-least-privilege"]
+tags: ["ai-agents", "delegation", "coordination"]
+lastVerified: "2026-12-20"
+sources: ["https://model-spec.openai.com/", "https://git-scm.com/docs/git-diff", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can partition a feature into independent deliverables, assign one owner to each artifact, expose shared contracts and dependencies, and define an integration check. This is lesson 5 of 8; it uses task contracts and least-privilege boundaries before parallel work begins.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Delegation works when each assignment has a bounded output, an owner, prerequisite information, and a review point. Parallelism helps only when tasks can proceed independently. If two tasks edit the same schema or assume different API shapes, work is not independent; establish the shared interface first or assign a single owner.
+
+Think of work as a graph: tasks are nodes, dependencies are edges, and artifacts have one accountable owner. A dependency cycle means the work cannot reach a stable start without a decision. An integration step is also an owned deliverable: someone must combine outputs, run cross-boundary checks, inspect the assembled change, and report conflicts.
+
+“One topic per agent” is not enough. Two topic assignments may both change the same contract file. Name artifact paths or stable interfaces, state whether a task may propose but not edit a shared contract, and define how completion is handed to the integrator. Individual subtask success is not integrated feature success.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A profile feature has a shared schema, API behavior, UI form, and help-page update. Candidate assignments are: A updates the API and schema; B updates the form against an assumed response shape; C updates help text. B depends on the API contract, but A and B both claim the schema file.
+
+Revise the split: first assign the schema/API contract to A and require its request/response shape as an artifact. B waits for that contract and owns only the UI files. C can proceed independently on the help page using the approved user-visible behavior. A separate integrator owns fixture compatibility, typecheck, focused API/UI tests, the full diff, and conflict resolution. The order removes overlapping ownership and makes the dependency explicit.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Synthetic feature brief
+
+This paper exercise uses a fictional app. A signed-in learner can save or remove a bookmark for the current lesson. The button reflects the result returned by the existing authorized bookmark endpoint. Requests use the locale-neutral lesson ID, so the same lesson remains bookmarked when the learner changes between English and Vietnamese. The endpoint, authentication, persistence, and database are already in place and are outside this feature's file scope. Do not add a saved-items page or a new dependency. No runnable repository is supplied. This is a planning-and-review exercise only: do not run the listed commands. Mark every command as planned and its result as “not run”; do not invent or present sample output as evidence.
+
+Acceptance: saving shows the current lesson as saved after success; removing it shows the current lesson as not saved after success; both requests use the current lesson's stable `lessonId`, while the existing session determines the user.
+
+### File and interface inventory
+
+| Artifact | Purpose |
+| --- | --- |
+| `src/modules/bookmarks/contracts.ts` | The two shared interfaces used at the API/UI boundary. |
+| `src/modules/bookmarks/api.ts` | Calls the existing authorized endpoint using the shared request and response types. |
+| `src/components/bookmark-button.tsx` | Renders the toggle and reports its returned saved state. |
+| `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx` | Supplies the stable lesson ID and initial saved state to the button. |
+| `tests/bookmarks-flow.test.ts` | Checks the combined page, button, and API behavior. |
+
+The shared contract is:
+
+```ts
+export interface BookmarkCommand {
+  lessonId: string;
+  saved: boolean;
+}
+
+export interface BookmarkResult {
+  lessonId: string;
+  saved: boolean;
+}
+
+export type SetBookmark = (command: BookmarkCommand) => Promise<BookmarkResult>;
+```
+
+### Candidate task cards
+
+#### Candidate task A — endpoint adapter
+
+Own `src/modules/bookmarks/api.ts` and propose edits to `src/modules/bookmarks/contracts.ts`. Wait for task B to name the button's state and error fields before finalizing `BookmarkResult`.
+
+#### Candidate task B — button UI
+
+Own `src/components/bookmark-button.tsx` and also claim `src/modules/bookmarks/contracts.ts` so the UI can define a shape it likes. Wait for task A to publish its API response shape before implementing the button.
+
+#### Candidate task C — page wiring and flow test
+
+Own `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx` and `tests/bookmarks-flow.test.ts`. Wait for both the API adapter and button to settle before writing the page wiring or integration assertions. Report the integrated diff and checks.
+
+Tasks A and B both claim `src/modules/bookmarks/contracts.ts`. A waits for B, while B waits for A, so the initial graph has a real dependency cycle: **A ↔ B**. Task C depends on both A and B.
+
+### Expected ownership and dependency table
+
+Break the cycle by making A the sole owner of the request/response contract and API adapter. The brief already gives the needed state (`lessonId` and `saved`), so A can publish both interfaces before B builds against them. Assign the remaining paths once and make dependencies point forward:
+
+| Artifact | Owner | Depends on |
+| --- | --- | --- |
+| `src/modules/bookmarks/contracts.ts` | A | Feature brief; defines `BookmarkCommand` and `BookmarkResult`. |
+| `src/modules/bookmarks/api.ts` | A | The shared interfaces and existing authorized endpoint. |
+| `src/components/bookmark-button.tsx` | B | The shared interfaces and API adapter from A. |
+| `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx` | C | The button from B and the page's locale-neutral `lessonId`. |
+| `tests/bookmarks-flow.test.ts` | C | The completed page, button, and API contract. |
+| Integration report | C | All assigned artifacts and the checks below. |
+
+The resolved graph is A → B → C, with A → C. No file has two owners, and integration has one accountable owner.
+
+### Checks planned for a later implementation
+
+| Check | Planned command or artifact | What a completed implementation must verify |
+| --- | --- | --- |
+| Focused behavior | `pnpm exec vitest run tests/bookmarks-flow.test.ts` | Save and remove both update the displayed state; both use the same locale-neutral lesson ID. |
+| Type integration | `pnpm typecheck` | The API adapter, button, and page agree on both shared interfaces. |
+| Complete change scope | `git status --short --untracked-files=all`; `git diff --no-ext-diff --`; `git diff --cached --no-ext-diff --`; read every listed untracked file | Compare the complete staged, unstaged, and untracked inventory with the five expected paths. Inspect both full tracked diffs and the content of every untracked file; confirm `contracts.ts` has one owner and report any remaining issue. |
+
+These are planned checks, not results supplied by this exercise. The fictional repository is not available, so mark each command as planned and its result as “not run.” Do not claim that any check passed.
+
+**Artifact:** the ownership/dependency table and a paper integration plan. It passes when each path has one owner, the A↔B cycle is removed by publishing the shared contract first, task C waits for both outputs, and the plan marks all checks as planned with “not run” results. No implementation evidence is required or available in this exercise.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Two workers edit the same interface.** Compare artifact ownership; freeze changes and assign one contract owner before resuming.
+- **Parallel tasks assume incompatible inputs.** Inspect dependency edges and require the shared contract artifact first.
+- **Subtasks say “done,” but nothing is integrated.** Add an integration owner, conflict review, and cross-component acceptance evidence.
+- **A task waits on an unstated dependency.** Trace its input to a named prior artifact and reorder the graph.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+Another reviewer should be able to see task independence, owner per artifact, dependency order, and the integrated acceptance proof. Parallelism is an outcome of clear boundaries, not a goal by itself.
+
+Transfer: partition a change that must modify one shared schema file. State where parallelism stops, who owns that schema, and which independent tasks can continue.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+Agents may overlap file ownership, assume a shared interface, or call a subtask complete without integration. Review the graph, artifact list, contract ownership, and final cross-boundary checks before accepting the group result.
+
+Sample prompt/spec:
+
+> Partition this feature into non-overlapping deliverables. Give each artifact one owner, identify dependencies and shared contracts, state what may run in parallel, and define final integration checks. Do not let two tasks own the same file.
+
+<h2 id="sources">Sources</h2>
+
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — planning and verification practices in secure development.
+- [Git: git-diff documentation](https://git-scm.com/docs/git-diff) — inspect working-tree changes and compare named paths during integration review.
+- [OpenAI Model Spec](https://model-spec.openai.com/) — agents should report side effects and avoid pursuing objectives outside the applicable task.

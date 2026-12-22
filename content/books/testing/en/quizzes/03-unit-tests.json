@@ -1,0 +1,68 @@
+{
+  "id": "testing-03-unit-tests",
+  "lessonId": "03-unit-tests",
+  "questions": [
+    {
+      "id": "testing-03-q01",
+      "lessonId": "03-unit-tests",
+      "type": "knowledge",
+      "prompt": "For a pure scoring rule, what should the expected value come from?",
+      "options": [
+        {
+          "id": "testing-03-q01-a",
+          "text": "Calling the same implementation a second time."
+        },
+        {
+          "id": "testing-03-q01-b",
+          "text": "Copying the implementation comparison into the assertion."
+        },
+        {
+          "id": "testing-03-q01-c",
+          "text": "Calculating the result independently from the written contract."
+        },
+        {
+          "id": "testing-03-q01-d",
+          "text": "Mocking the scoring rule."
+        }
+      ],
+      "correctOptionId": "testing-03-q01-c",
+      "explanations": {
+        "testing-03-q01-a": "Calling the implementation twice repeats its possible mistake instead of independently establishing the expected score.",
+        "testing-03-q01-b": "Copying the implementation comparison into the assertion can reproduce the same boundary bug on both sides.",
+        "testing-03-q01-c": "Independent calculation prevents one implementation mistake from being repeated in the expectation.",
+        "testing-03-q01-d": "Mocking the scoring function replaces the behavior under test, so it cannot establish that the rule computes the right value."
+      }
+    },
+    {
+      "id": "testing-03-q02",
+      "lessonId": "03-unit-tests",
+      "type": "scenario",
+      "prompt": "Mastery requires at least 7 correct answers out of 10. Which case is most likely to catch changing >= 7 to > 7?",
+      "options": [
+        {
+          "id": "testing-03-q02-a",
+          "text": "6 correct."
+        },
+        {
+          "id": "testing-03-q02-b",
+          "text": "10 correct."
+        },
+        {
+          "id": "testing-03-q02-c",
+          "text": "7 correct."
+        },
+        {
+          "id": "testing-03-q02-d",
+          "text": "0 correct."
+        }
+      ],
+      "correctOptionId": "testing-03-q02-c",
+      "explanations": {
+        "testing-03-q02-a": "At 6 correct, both >= 7 and > 7 reject the result, so this input cannot expose the changed boundary.",
+        "testing-03-q02-b": "At 10 correct, both comparisons accept the result; the changed threshold still produces the same outcome.",
+        "testing-03-q02-c": "The exact threshold changes from true to false when the inclusive comparison becomes exclusive.",
+        "testing-03-q02-d": "At 0 correct, both comparisons reject the result, so the boundary difference remains hidden."
+      }
+    }
+  ]
+}

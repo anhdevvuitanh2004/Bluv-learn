@@ -1,0 +1,141 @@
+{
+  "id": "database-10-backup-and-recovery-capstone",
+  "lessonId": "10-backup-and-recovery-capstone",
+  "questions": [
+    {
+      "id": "db10-q01",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "A `pg_dump` command exits successfully and creates an archive. What has this established by itself?",
+      "options": [
+        { "id": "db10-q01-a", "text": "The service can meet its production RTO." },
+        { "id": "db10-q01-b", "text": "The command produced an artifact; restore and state checks are still needed." },
+        { "id": "db10-q01-c", "text": "Every cluster role and tablespace is inside the archive." },
+        { "id": "db10-q01-d", "text": "The artifact is trustworthy because its command returned zero." }
+      ],
+      "correctOptionId": "db10-q01-b",
+      "explanations": {
+        "db10-q01-a": "RTO needs a representative, timed recovery exercise and a business-approved objective; dump success does not measure it.",
+        "db10-q01-b": "A successful command supports artifact creation. Inspection, restore, and checks of expected rows and relationships provide stronger recovery evidence.",
+        "db10-q01-c": "`pg_dump` exports one database and omits cluster-global roles and tablespaces.",
+        "db10-q01-d": "A successful command does not establish who controlled the source or whether its archive is safe to restore."
+      }
+    },
+    {
+      "id": "db10-q02",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "What is the intended pairing for a PostgreSQL custom-format archive?",
+      "options": [
+        { "id": "db10-q02-a", "text": "Create it with `pg_dumpall`, then execute it as a shell script." },
+        {
+          "id": "db10-q02-b",
+          "text": "Create it with `pg_dump --format=plain`, then inspect it with `pg_restore --list`."
+        },
+        {
+          "id": "db10-q02-c",
+          "text": "Create it with `pg_dump --format=custom`, then inspect or restore it with `pg_restore`."
+        },
+        { "id": "db10-q02-d", "text": "Create it with `pg_restore`, then load it with `pg_dump`." }
+      ],
+      "correctOptionId": "db10-q02-c",
+      "explanations": {
+        "db10-q02-a": "`pg_dumpall` emits a cluster-wide SQL script; it does not create the custom archive used in this lesson.",
+        "db10-q02-b": "Plain SQL is restored with a SQL client; `pg_restore` operates on non-plain-text archive formats.",
+        "db10-q02-c": "Custom format is an archive intended for `pg_restore`, which can list its contents and restore selected or complete objects.",
+        "db10-q02-d": "These tools have opposite roles: `pg_dump` creates the archive and `pg_restore` reads it."
+      }
+    },
+    {
+      "id": "db10-q03",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "A team restores one database dump but expects all cluster roles and tablespaces to appear. Which response matches the method's scope?",
+      "options": [
+        {
+          "id": "db10-q03-a",
+          "text": "Treat the missing globals as a separate recovery requirement; a database `pg_dump` does not include them."
+        },
+        { "id": "db10-q03-b", "text": "Retry the same restore with `--exit-on-error`; that flag adds global objects." },
+        { "id": "db10-q03-c", "text": "Assume the roles will be recreated when the first user connects." },
+        { "id": "db10-q03-d", "text": "Copy the source data directory over the target while PostgreSQL is running." }
+      ],
+      "correctOptionId": "db10-q03-a",
+      "explanations": {
+        "db10-q03-a": "A single-database `pg_dump` omits cluster-global roles and tablespaces. Define and review a separate global-object process, such as an appropriately scoped `pg_dumpall` workflow.",
+        "db10-q03-b": "`--exit-on-error` changes how restore errors are handled; it does not add content absent from the archive.",
+        "db10-q03-c": "A database connection does not recreate missing cluster roles or tablespaces.",
+        "db10-q03-d": "Copying a live data directory is a different backup method with its own consistency requirements, not a safe substitute for this logical restore."
+      }
+    },
+    {
+      "id": "db10-q04",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "The restored database has the expected number of enrollment rows, but E1 may point to the wrong course. What is the strongest next check for this lesson?",
+      "options": [
+        { "id": "db10-q04-a", "text": "Accept the restore because row counts match." },
+        { "id": "db10-q04-b", "text": "Compare only the database file size with the source." },
+        { "id": "db10-q04-c", "text": "Run another dump and assume repeating it verifies relationships." },
+        {
+          "id": "db10-q04-d",
+          "text": "Join E1 through both foreign keys and compare the learner, course, and expected course title with the independent manifest."
+        }
+      ],
+      "correctOptionId": "db10-q04-d",
+      "explanations": {
+        "db10-q04-a": "Equal counts can hide missing, duplicated, or incorrectly related records.",
+        "db10-q04-b": "Equal file sizes do not show that a specific enrollment points to the intended learner and course.",
+        "db10-q04-c": "Creating another artifact does not validate the restored database's values or relationships.",
+        "db10-q04-d": "The joined relationship verifies that E1 links U1 to C1 and that C1 has the expected title, which is stronger than a count alone."
+      }
+    },
+    {
+      "id": "db10-q05",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "An unknown custom archive is offered for immediate restore into production. What is the safe response?",
+      "options": [
+        { "id": "db10-q05-a", "text": "Restore it first, then check its table of contents." },
+        {
+          "id": "db10-q05-b",
+          "text": "Stop; verify the source and inspect the archive in an isolated target before considering a trusted restore."
+        },
+        { "id": "db10-q05-c", "text": "Trust it if its SHA-256 checksum is stable." },
+        { "id": "db10-q05-d", "text": "Use `--no-owner --no-acl`; these flags prevent archive code from running." }
+      ],
+      "correctOptionId": "db10-q05-b",
+      "explanations": {
+        "db10-q05-a": "Restore can execute source-superuser-chosen code, so inspect and establish trust before executing it.",
+        "db10-q05-b": "A trusted source and an isolated inspection/restore target reduce risk before any valuable system is involved.",
+        "db10-q05-c": "A checksum identifies matching bytes; it does not prove who produced them or whether they are safe.",
+        "db10-q05-d": "Owner and ACL switches do not make archive contents inert or establish trust."
+      }
+    },
+    {
+      "id": "db10-q06",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "What does a tiny synthetic restore that matches a manifest support?",
+      "options": [
+        { "id": "db10-q06-a", "text": "Proof that the service meets its RPO and RTO during a site outage." },
+        {
+          "id": "db10-q06-b",
+          "text": "Proof that cluster globals, extensions, secrets, and external services are recoverable."
+        },
+        {
+          "id": "db10-q06-c",
+          "text": "Evidence for the tested logical dump/restore path and manifest only, within that lab's scope."
+        },
+        { "id": "db10-q06-d", "text": "Proof that point-in-time recovery is configured." }
+      ],
+      "correctOptionId": "db10-q06-c",
+      "explanations": {
+        "db10-q06-a": "The lab is not a representative timed production or site-loss exercise and sets no business-approved objective.",
+        "db10-q06-b": "Those dependencies are outside the single-database synthetic fixture and must be handled separately.",
+        "db10-q06-c": "A matching manifest supports the exact tested rows and relationships for this logical method; it does not prove broader recovery needs.",
+        "db10-q06-d": "The lesson does not configure WAL archiving or perform a point-in-time restore."
+      }
+    }
+  ]
+}

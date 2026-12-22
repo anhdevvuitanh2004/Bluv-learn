@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { BOOK_MAX_LESSONS } from './domain/constants.ts';
 
 export const supportedLocaleSchema = z.enum(['en', 'vi']);
 export const optionSchema = z.object({ id: z.string().min(1), text: z.string().min(1) });
@@ -21,16 +22,44 @@ export const questionSchema = z
       ctx.addIssue({ code: 'custom', message: 'Each option needs an explanation.' });
     }
   });
-export const quizSchema = z.object({
-  id: z.string().min(1),
-  lessonId: z.string().min(1),
-  questions: z.array(questionSchema).min(1),
-});
-export const finalTestSchema = z.object({
-  id: z.string().min(1),
-  version: z.string().min(1),
-  questions: z.array(questionSchema).length(20),
-});
+
+function duplicateQuestionIdIndexes(questions: Array<{ id: string }>) {
+  const seen = new Set<string>();
+  const duplicates: number[] = [];
+  questions.forEach((question, index) => {
+    if (seen.has(question.id)) duplicates.push(index);
+    else seen.add(question.id);
+  });
+  return duplicates;
+}
+
+function addQuestionIdUniquenessIssues(
+  questions: Array<{ id: string }>,
+  ctx: { addIssue: (issue: { code: 'custom'; path: (string | number)[]; message: string }) => void },
+) {
+  for (const index of duplicateQuestionIdIndexes(questions)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['questions', index, 'id'],
+      message: 'Question ids must be unique within an assessment.',
+    });
+  }
+}
+
+export const quizSchema = z
+  .object({
+    id: z.string().min(1),
+    lessonId: z.string().min(1),
+    questions: z.array(questionSchema).min(1),
+  })
+  .superRefine((quiz, ctx) => addQuestionIdUniquenessIssues(quiz.questions, ctx));
+export const finalTestSchema = z
+  .object({
+    id: z.string().min(1),
+    version: z.string().min(1),
+    questions: z.array(questionSchema).length(20),
+  })
+  .superRefine((finalTest, ctx) => addQuestionIdUniquenessIssues(finalTest.questions, ctx));
 export const bookManifestSchema = z.object({
   id: z.string().min(1),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
@@ -41,6 +70,7 @@ export const bookManifestSchema = z.object({
   lessons: z
     .array(z.string().regex(/^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$/))
     .min(1)
+    .max(BOOK_MAX_LESSONS)
     .refine((lessons) => new Set(lessons).size === lessons.length, 'Lesson ids must be unique.'),
 });
 export const bookSlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);

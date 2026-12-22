@@ -1,0 +1,223 @@
+---
+title: "Normalization"
+summary: "Place each fact with what determines it so updates stay consistent and real relationships remain reconstructable."
+level: "beginner"
+estimatedMinutes: 50
+prerequisites: ["04-aggregation"]
+tags: ["database", "relational-design", "functional-dependencies", "normalization", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://db-book.com/slides-dir/PDF-dir/ch7.pdf", "https://www.postgresql.org/docs/18/ddl-constraints.html"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end, you can state a functional dependency as a rule about every legal state of a relation, identify update, insertion, and deletion anomalies caused by storing a course fact on each enrollment, and place that fact in a relation keyed by its determinant. You can explain why a decomposition must preserve the original associations when its relations are joined again, distinguish lossless reconstruction from dependency preservation, and verify a small decomposition using PostgreSQL constraints and rows.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A relation is not just a spreadsheet with columns. Its rows are claims about facts, and its schema says what one row means. Before splitting a table, write that meaning in a sentence: “one row records that one learner is enrolled in one course, together with the course title.” Then ask which attributes determine each fact.
+
+A functional dependency, written X → Y, says that for every legal relation state, any two rows that agree on all attributes in X must also agree on all attributes in Y. X is the determinant; Y is determined. This is a rule about possible valid data, not a coincidence in today’s sample. If a sample has only one row per instructor, it does not prove instructor_id → room; a later valid state might assign two rooms.
+
+A key is a special determinant: it determines every attribute in the relation. In EnrollmentCourse(learner_id, course_id, course_title), the pair (learner_id, course_id) can identify an enrollment row. But the business rule “a course ID has one title” gives course_id → course_title. A course ID does not identify an enrollment because many learners can take one course. The title belongs to the course fact, not to each learner-course association.
+
+When the same fact is copied into several rows, three anomalies become possible. An update anomaly leaves conflicting copies after only some are changed. An insertion anomaly makes it impossible to store one kind of fact without inventing another fact. A deletion anomaly removes a fact that should outlive the row being deleted. These are signs that one relation is carrying facts with different determinants.
+
+Normalization is the deliberate separation of those facts. Keep the relationship in Enrollment(learner_id, course_id); keep the course fact in Course(course_id, course_title); and keep learner identity in Learner(learner_id). Keys and foreign keys then represent which associations actually exist. Do not create an enrollment just to make a course row fit, and do not use NULL as a generic substitute for a relationship that has not happened.
+
+Two tests answer different questions about a decomposition:
+
+- A decomposition is lossless when joining its projections reconstructs exactly the original relation, without dropping original associations or inventing new ones. In this example, Enrollment joined to Course on course_id reconstructs each enrollment with its one course title because course_id determines that row in Course. Learner can also be joined by learner_id to validate that the learner exists.
+- A decomposition is dependency-preserving when the required dependencies can be checked within the resulting relations, without rebuilding the full join. The supplied course_id → course_title rule lives entirely in Course and is enforced there by its primary key. This does not prove that every possible dependency in every design is preserved.
+
+A relation that violates a normal form often reveals a misplaced fact, but a label is not a substitute for stating the business rules. Under the supplied rule and key, course_id is not a superkey of EnrollmentCourse, so that repeated course-title design violates BCNF; because course_title is not part of a candidate key, it also violates 3NF. In practice, derive candidate keys and dependencies from confirmed rules first. Do not infer them from a few rows or claim a universal “normalize every table” formula.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Start with this relation:
+
+    EnrollmentCourse(learner_id NOT NULL, course_id NOT NULL, course_title NOT NULL)
+    PRIMARY KEY (learner_id, course_id)
+
+It currently contains (U1, C1, “Databases”) and (U2, C1, “Databases”). The pair learner_id + course_id identifies each enrollment. The supplied business rule says C1 has one title, so course_id → course_title.
+
+If the title changes to “Database Systems,” both rows must be updated. Updating only U1 creates two competing titles for C1. To record C2 = “Distributed Systems” before anyone enrolls, the flat relation demands a learner_id because it is NOT NULL. Supplying NULL fails; inventing a learner would make a false claim. If both C1 enrollment rows are deleted, the only copies of the title disappear.
+
+Split the facts:
+
+- Learner(learner_id), with U1 and U2.
+- Course(course_id, course_title), with C1 = “Databases” and C2 = “Distributed Systems”.
+- Enrollment(learner_id, course_id), with only (U1, C1) and (U2, C1).
+
+Now one update changes the single Course row. C2 can exist without an Enrollment row. Deleting the C1 enrollments leaves the C1 course row and learner rows intact. Joining Enrollment to Course on course_id returns exactly the two real C1 associations with one title; it does not pair every learner with every course. The keys and join condition preserve the associations rather than reconstructing them from similar names.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use only synthetic data in an isolated PostgreSQL 18.7 lab. Your artifact is a dependency/key sketch and the before/after query outputs. First predict the outcome of each operation, then compare it with PostgreSQL.
+
+Start a disposable container without a published port or external network:
+
+    docker run --detach --rm --network none --name bluv-db05-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db05_lab postgres:18.7
+
+Wait for readiness and open psql inside that container:
+
+    docker exec bluv-db05-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db05_lab
+    docker exec --interactive --tty bluv-db05-lab psql --username=postgres --dbname=bluv_db05_lab
+
+Verify the database name and server version before proceeding. The expected database is bluv_db05_lab, the version begins PostgreSQL 18.7, and inet_server_addr() is NULL because this lab uses the local container socket. If any check differs, exit with \q and stop only bluv-db05-lab.
+
+    SELECT current_database() AS database_name,
+           version() AS server_version,
+           inet_server_addr() AS tcp_address;
+
+Create the intentionally mixed relation and its two enrollment facts:
+
+    CREATE TABLE enrollment_course_flat (
+        learner_id text NOT NULL,
+        course_id text NOT NULL,
+        course_title text NOT NULL,
+        PRIMARY KEY (learner_id, course_id)
+    );
+
+    INSERT INTO enrollment_course_flat (learner_id, course_id, course_title) VALUES
+        ('U1', 'C1', 'Databases'),
+        ('U2', 'C1', 'Databases');
+
+Demonstrate an update anomaly by changing one repeated copy and comparing titles for C1:
+
+    UPDATE enrollment_course_flat
+    SET course_title = 'Database Systems'
+    WHERE learner_id = 'U1' AND course_id = 'C1';
+
+    SELECT course_id, array_agg(DISTINCT course_title ORDER BY course_title) AS titles
+    FROM enrollment_course_flat
+    GROUP BY course_id
+    ORDER BY course_id;
+
+Expected result: C1 has both “Database Systems” and “Databases”. The database accepts both because the table's primary key only prevents two rows with the same learner-course pair; it does not state course_id → course_title.
+
+Demonstrate the insertion anomaly. This deliberate statement should fail with SQLSTATE 23502 because the relation requires an enrollment learner:
+
+    INSERT INTO enrollment_course_flat (learner_id, course_id, course_title)
+    VALUES (NULL, 'C2', 'Distributed Systems');
+
+Do not replace NULL with a made-up learner. The valid fact is a new course, not a new enrollment. Then demonstrate the deletion anomaly:
+
+    DELETE FROM enrollment_course_flat WHERE course_id = 'C1';
+
+    SELECT course_id, course_title
+    FROM enrollment_course_flat
+    ORDER BY course_id;
+
+Expected result: no rows; the title has disappeared with the last enrollment that carried it.
+
+Now create relations whose keys match the supplied facts:
+
+    CREATE TABLE learner (
+        learner_id text PRIMARY KEY
+    );
+
+    CREATE TABLE course (
+        course_id text PRIMARY KEY,
+        course_title text NOT NULL
+    );
+
+    CREATE TABLE enrollment (
+        learner_id text NOT NULL REFERENCES learner (learner_id),
+        course_id text NOT NULL REFERENCES course (course_id),
+        PRIMARY KEY (learner_id, course_id)
+    );
+
+    INSERT INTO learner (learner_id) VALUES ('U1'), ('U2');
+
+    INSERT INTO course (course_id, course_title) VALUES
+        ('C1', 'Databases'),
+        ('C2', 'Distributed Systems');
+
+    INSERT INTO enrollment (learner_id, course_id) VALUES
+        ('U1', 'C1'),
+        ('U2', 'C1');
+
+Update one course fact and reconstruct the enrollment view using keys:
+
+    UPDATE course
+    SET course_title = 'Database Systems'
+    WHERE course_id = 'C1';
+
+    SELECT e.learner_id, e.course_id, c.course_title
+    FROM enrollment AS e
+    JOIN course AS c USING (course_id)
+    JOIN learner AS l USING (learner_id)
+    ORDER BY e.learner_id, e.course_id;
+
+Expected rows: (U1, C1, Database Systems) and (U2, C1, Database Systems). The join recovers both original associations without copying the title into each enrollment. Check the course with no learner:
+
+    SELECT c.course_id, c.course_title, count(e.learner_id) AS enrollments
+    FROM course AS c
+    LEFT JOIN enrollment AS e USING (course_id)
+    GROUP BY c.course_id, c.course_title
+    ORDER BY c.course_id;
+
+Expected rows: C1 has 2 enrollments and C2 has 0. C2 is represented as a course without a fabricated association.
+
+Finally delete the C1 associations and compare the independent facts:
+
+    DELETE FROM enrollment WHERE course_id = 'C1';
+
+    SELECT course_id, course_title FROM course ORDER BY course_id;
+    SELECT learner_id FROM learner ORDER BY learner_id;
+    SELECT learner_id, course_id FROM enrollment ORDER BY learner_id, course_id;
+
+Expected: Course still has C1 and C2; Learner still has U1 and U2; Enrollment has no rows. This is the safe behavior when the request is to delete enrollment records rather than course or learner records.
+
+When the results match, exit psql and stop the disposable container so a later run can reuse its name:
+
+    \q
+    docker stop bluv-db05-lab
+
+Because the container was started with `--rm`, stopping it removes it. Verify that the exact name is gone:
+
+    docker ps -a --filter name=bluv-db05-lab --format '{{.Names}}'
+
+Expected result: no returned line is exactly `bluv-db05-lab`; the name filter may also return longer, similarly named containers. If an exact line remains, or if the session is interrupted or a check fails, exit psql and stop only `bluv-db05-lab` before retrying.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+The flat relation should show two different C1 titles after the one-row update, reject the no-learner C2 insert with 23502, and lose the only C1 title after its enrollment rows are deleted. In the decomposed design, the course title is stored once, C2 exists with zero enrollments, the joined view returns exactly U1/C1 and U2/C1 with the same title, and removing enrollments does not remove course or learner facts.
+
+In your sketch, write “course_id → course_title” next to Course and “(learner_id, course_id) is the enrollment key” next to Enrollment. Explain why joining Enrollment to Course on course_id is lossless for the supplied rule, and why the dependency is checked inside Course. These claims depend on the stated rules and keys; the sample outputs alone do not prove the rules hold in every real state.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Treating a sample as proof of a dependency.** One repeated title can agree by chance. Ask the domain owner which facts must hold for every valid state; test conflicting values as a counterexample.
+- **Updating only one repeated fact.** Group by its determinant and compare distinct dependent values. If more than one value appears, the copies have drifted. Move the fact to one row keyed by that determinant, then update there.
+- **Fixing the insert case with an invented learner.** That creates a false enrollment. Separate Course from Enrollment so a course can exist before a relationship exists.
+- **Deleting a relationship and losing the entity fact.** Check which table owns each fact. Delete Enrollment rows when the relationship ends; delete Course only when the course itself should cease to exist.
+- **Calling every split lossless.** Identify the shared join key and prove it determines one side, then compare reconstructed associations with the source. Joining by a non-key such as title can create spurious pairs.
+- **Confusing losslessness with dependency preservation.** Reconstructing the original rows is one property; being able to enforce each dependency locally is another. List the dependencies and mark which resulting relation can enforce each one.
+- **Expecting CHECK to enforce an arbitrary cross-row dependency.** PostgreSQL 18 documents CHECK for the row being inserted or updated and warns against referencing other rows. Use appropriate unique keys/constraints when the business rule fits them, or design a controlled enforcement strategy for more complex rules.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+Start with the fact each row represents. State dependencies as rules over legal states, identify candidate keys, and keep each repeated fact with its determinant. Then verify two separate design properties: joining decomposed relations restores the intended associations without extra rows, and required dependencies can still be checked. The relation design should also allow facts to be recorded and removed independently when the business rules say they are independent.
+
+Transfer: for event registration, a venue's street address may depend on venue_id while attendance depends on attendee_id + event_id. Which relation should own the venue address? What keys reconstruct the attendance rows? What counterexample would show that your assumed venue dependency is false?
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may infer dependencies from the current sample, split attributes by intuition, invent a uniqueness rule, or create a join that loses or multiplies associations. Ask it to state the meaning of each row, list the business rules separately from observed data, derive the candidate keys, and show a lossless reconstruction with actual rows. Review whether every dependency remains enforceable after the split; do not accept a normal-form label without the reasoning.
+
+Sample prompt/spec:
+
+    Given only these valid-state rules:
+    - (learner_id, course_id) identifies one enrollment.
+    - each course_id has one course_title.
+    Analyze EnrollmentCourse(learner_id, course_id, course_title).
+    State the functional dependencies and candidate key assumptions. Show the update, insertion, and deletion anomalies with U1/C1 and U2/C1. Propose Learner, Course, and Enrollment relations. Prove how the join reconstructs exactly the original associations, identify which relation preserves each stated dependency, and list any assumptions that the supplied rules do not justify. Do not invent additional uniqueness rules.
+
+<h2 id="sources">Sources</h2>
+
+- [Database System Concepts, 7th edition, Chapter 7: Relational Database Design](https://db-book.com/slides-dir/PDF-dir/ch7.pdf), slides 7.11–7.21 and 7.23–7.29 — functional dependencies, keys, lossless joins, dependency preservation, BCNF and 3NF.
+- [PostgreSQL 18: Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html), §§5.5.3–5.5.5 — primary, unique and foreign-key constraints used to encode this example's stated keys and references; §5.5 cautions that CHECK does not enforce arbitrary cross-row rules.
+
+Sources were opened and checked on 2026-12-16. SQL output must be run on PostgreSQL 18.7 as instructed below; the examples and constraint details are PostgreSQL-specific, not claims about every SQL engine.

@@ -1,0 +1,133 @@
+---
+title: "Giao việc và ranh giới song song"
+summary: "Chia việc thành sản phẩm không chồng lấn, có người phụ trách, phụ thuộc và kiểm tra tích hợp."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["02-context-and-task-specifications", "03-plans-and-acceptance-criteria", "04-repository-instructions-and-least-privilege"]
+tags: ["ai-agents", "delegation", "coordination"]
+lastVerified: "2026-12-20"
+sources: ["https://model-spec.openai.com/", "https://git-scm.com/docs/git-diff", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+sourceHash: "627a7c8f4bf070756239ce6c642ccb6db419bb38ef844538ccd12de02d387b34"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể chia một tính năng thành các sản phẩm độc lập, giao mỗi artifact cho một người chịu trách nhiệm, nêu hợp đồng chung và xác định bước tích hợp. Đây là bài 5/8; bài dùng hợp đồng nhiệm vụ và quyền tối thiểu trước khi cho các nhánh làm song song.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Một việc giao tốt có đầu ra giới hạn, người phụ trách, thông tin đầu vào và thời điểm rà soát. Song song chỉ hữu ích khi các nhánh thực sự độc lập. Nếu hai nhánh cùng sửa schema hoặc giả định hai dạng API khác nhau, hãy chốt giao diện trước hoặc chỉ định một người làm chủ hợp đồng đó.
+
+Hãy hình dung công việc như đồ thị: nhiệm vụ là nút, phụ thuộc là cạnh, còn mỗi artifact có đúng một người chịu trách nhiệm cuối cùng. Chu trình phụ thuộc khiến không nhánh nào có thể bắt đầu ổn định nếu chưa có quyết định. Tích hợp cũng là một sản phẩm riêng: phải có người ghép kết quả, chạy kiểm tra xuyên ranh giới, xem diff chung, xử lý xung đột và báo bằng chứng.
+
+Chỉ chia “mỗi người một chủ đề” là chưa đủ. Hai chủ đề khác nhau vẫn có thể cùng sửa một file hợp đồng. Hãy nêu đường dẫn hoặc giao diện ổn định, quyền được đề xuất nhưng không tự sửa hợp đồng chung, và cách bàn giao cho người tích hợp. Một nhánh hoàn tất không đồng nghĩa tính năng đã tích hợp.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Tính năng hồ sơ có schema chung, API, biểu mẫu UI và trang trợ giúp. Phân công ban đầu: A sửa API cùng schema; B sửa biểu mẫu theo một response tự giả định; C cập nhật trợ giúp. B phụ thuộc hợp đồng API nhưng A và B cùng nhận file schema.
+
+Chỉnh cách chia: A sở hữu schema/API và bàn giao hợp đồng request/response; B chờ artifact này rồi chỉ sửa file UI; C có thể làm độc lập theo hành vi hiển thị đã được duyệt. Một người tích hợp riêng phụ trách tương thích fixture, typecheck, test API/UI, rà toàn bộ diff và giải quyết xung đột. Bây giờ chỗ giao nhau có chủ sở hữu và thứ tự phụ thuộc rõ.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Brief tính năng tổng hợp
+
+Bài tập trên giấy này dùng một ứng dụng giả lập. Người học đã đăng nhập có thể lưu hoặc bỏ lưu bookmark cho bài học hiện tại. Nút hiển thị kết quả trả về từ bookmark endpoint đã được cấp quyền sẵn. Request dùng lesson ID trung lập theo locale, vì vậy cùng bài học vẫn được đánh dấu khi người học chuyển giữa tiếng Anh và tiếng Việt. Endpoint, xác thực, lưu trữ và database đã có sẵn, nằm ngoài phạm vi file của tính năng này. Không thêm trang danh sách mục đã lưu hoặc dependency mới. Không có repository chạy được cung cấp. Đây chỉ là bài lập kế hoạch và rà soát: không chạy các lệnh được liệt kê. Ghi mỗi lệnh là dự kiến và kết quả là “chưa chạy”; không bịa hoặc trình bày đầu ra mẫu như bằng chứng.
+
+Nghiệm thu: lưu thành công thì bài học hiện tại hiển thị trạng thái đã lưu; bỏ lưu thành công thì hiển thị chưa lưu; cả hai request dùng `lessonId` ổn định của bài học hiện tại, còn session hiện có xác định người dùng.
+
+### Danh mục file và giao diện
+
+| Artifact | Mục đích |
+| --- | --- |
+| `src/modules/bookmarks/contracts.ts` | Hai giao diện chung ở ranh giới API/UI. |
+| `src/modules/bookmarks/api.ts` | Gọi endpoint đã cấp quyền bằng kiểu request/response dùng chung. |
+| `src/components/bookmark-button.tsx` | Hiển thị nút chuyển trạng thái và phản ánh kết quả trả về. |
+| `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx` | Cung cấp lesson ID ổn định và trạng thái đã lưu ban đầu cho nút. |
+| `tests/bookmarks-flow.test.ts` | Kiểm tra hành vi kết hợp của page, button và API. |
+
+Contract dùng chung:
+
+```ts
+export interface BookmarkCommand {
+  lessonId: string;
+  saved: boolean;
+}
+
+export interface BookmarkResult {
+  lessonId: string;
+  saved: boolean;
+}
+
+export type SetBookmark = (command: BookmarkCommand) => Promise<BookmarkResult>;
+```
+
+### Các thẻ nhiệm vụ ứng viên
+
+#### Candidate task A — adapter endpoint
+
+Phụ trách `src/modules/bookmarks/api.ts` và đề xuất sửa `src/modules/bookmarks/contracts.ts`. Chờ task B đặt tên các trường trạng thái và lỗi của nút trước khi chốt `BookmarkResult`.
+
+#### Candidate task B — giao diện button
+
+Phụ trách `src/components/bookmark-button.tsx` và cũng nhận `src/modules/bookmarks/contracts.ts` để UI có thể tự chọn kiểu dữ liệu. Chờ task A công bố response shape của API rồi mới triển khai button.
+
+#### Candidate task C — nối page và flow test
+
+Phụ trách `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx` và `tests/bookmarks-flow.test.ts`. Chờ adapter API và button ổn định rồi mới viết phần nối page hoặc assertion tích hợp. Báo cáo diff và kiểm tra tích hợp.
+
+Task A và B cùng nhận `src/modules/bookmarks/contracts.ts`. A chờ B, còn B chờ A, nên đồ thị ban đầu có chu trình phụ thuộc thật: **A ↔ B**. Task C phụ thuộc cả A lẫn B.
+
+### Bảng chủ sở hữu và phụ thuộc kỳ vọng
+
+Gỡ chu trình bằng cách giao A làm chủ duy nhất của contract request/response và API adapter. Brief đã nêu trạng thái cần có (`lessonId` và `saved`), nên A có thể công bố hai giao diện trước khi B triển khai. Giao các đường dẫn còn lại đúng một lần và để phụ thuộc hướng về phía sau:
+
+| Artifact | Owner | Phụ thuộc vào |
+| --- | --- | --- |
+| `src/modules/bookmarks/contracts.ts` | A | Brief tính năng; định nghĩa `BookmarkCommand` và `BookmarkResult`. |
+| `src/modules/bookmarks/api.ts` | A | Giao diện chung và endpoint đã được cấp quyền. |
+| `src/components/bookmark-button.tsx` | B | Giao diện chung và API adapter từ A. |
+| `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx` | C | Button từ B và `lessonId` trung lập theo locale của page. |
+| `tests/bookmarks-flow.test.ts` | C | Page, button và API contract đã hoàn tất. |
+| Integration report | C | Tất cả artifact được giao và các kiểm tra bên dưới. |
+
+Đồ thị sau khi giải quyết là A → B → C, đồng thời A → C. Không file nào có hai chủ sở hữu và tích hợp có một người chịu trách nhiệm cuối cùng.
+
+### Kiểm tra dự kiến cho giai đoạn triển khai sau
+
+| Kiểm tra | Lệnh hoặc artifact dự kiến | Giai đoạn triển khai hoàn chỉnh cần xác minh |
+| --- | --- | --- |
+| Hành vi tập trung | `pnpm exec vitest run tests/bookmarks-flow.test.ts` | Lưu và bỏ lưu đều cập nhật trạng thái hiển thị; cả hai dùng cùng lesson ID trung lập theo locale. |
+| Kiểm tra tính nhất quán kiểu dữ liệu | `pnpm typecheck` | API adapter, button và page thống nhất hai giao diện. |
+| Phạm vi thay đổi đầy đủ | `git status --short --untracked-files=all`; `git diff --no-ext-diff --`; `git diff --cached --no-ext-diff --`; đọc từng file chưa theo dõi | Đối chiếu toàn bộ danh sách thay đổi đã stage, chưa stage và chưa theo dõi với năm đường dẫn dự kiến. Xem cả hai diff đầy đủ và nội dung của mọi file chưa theo dõi; xác nhận `contracts.ts` có một chủ sở hữu và báo mọi vấn đề còn lại. |
+
+Đây là các kiểm tra dự kiến, không phải kết quả của bài tập. Không có repository giả lập để chạy, nên ghi từng lệnh là dự kiến và kết quả là “chưa chạy”. Không tuyên bố kiểm tra nào đã đạt.
+
+**Sản phẩm:** bảng chủ sở hữu/phụ thuộc và kế hoạch tích hợp trên giấy. Đạt khi mỗi đường dẫn có đúng một chủ, chu trình A↔B được gỡ bằng cách công bố contract chung trước, task C chờ cả hai đầu ra, và kế hoạch đánh dấu mọi kiểm tra là dự kiến với kết quả “chưa chạy”. Bài này không yêu cầu và không có bằng chứng triển khai.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Hai người cùng sửa một giao diện.** So bảng sở hữu; tạm dừng thay đổi, giao một người làm chủ hợp đồng rồi tiếp tục.
+- **Các nhánh giả định đầu vào không tương thích.** Lần theo cạnh phụ thuộc và yêu cầu artifact hợp đồng trước khi nhánh sau bắt đầu.
+- **Mọi nhánh đều báo xong nhưng chưa ai tích hợp.** Tạo deliverable tích hợp với chủ sở hữu, rà xung đột và kiểm tra xuyên thành phần.
+- **Một nhánh chờ phụ thuộc không được nêu.** Truy đầu vào về một artifact trước đó và sắp lại thứ tự.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Người rà soát cần nhìn thấy nhánh nào độc lập, ai phụ trách từng artifact, thứ tự phụ thuộc và bằng chứng nghiệm thu kết quả tích hợp. Song song là hệ quả của ranh giới rõ, không phải mục tiêu tự thân.
+
+Chuyển giao: chia một thay đổi phải sửa file schema dùng chung. Nêu lúc nào không còn chia song song được, ai sở hữu schema và nhánh độc lập nào vẫn tiếp tục.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể nhận trùng file, tự đoán giao diện hoặc báo nhánh hoàn tất khi chưa tích hợp. Rà đồ thị, danh sách artifact, chủ hợp đồng và kiểm tra xuyên ranh giới trước khi nhận kết quả nhóm.
+
+Mẫu yêu cầu:
+
+> Chia tính năng này thành các sản phẩm không chồng lấn. Giao mỗi artifact cho một chủ sở hữu, nêu phụ thuộc và hợp đồng chung, chỉ ra việc nào làm song song được và định nghĩa kiểm tra tích hợp cuối. Không để hai nhiệm vụ cùng sở hữu một file.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — thực hành lập kế hoạch và xác minh trong phát triển an toàn.
+- [Git: tài liệu git-diff](https://git-scm.com/docs/git-diff) — xem thay đổi trong working tree và so sánh các đường dẫn khi tích hợp.
+- [OpenAI Model Spec](https://model-spec.openai.com/) — báo tác động và không vượt mục tiêu được giao.

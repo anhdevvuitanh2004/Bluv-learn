@@ -1,0 +1,68 @@
+{
+  "id": "testing-05-fixtures-test-doubles-and-determinism",
+  "lessonId": "05-fixtures-test-doubles-and-determinism",
+  "questions": [
+    {
+      "id": "testing-05-q01",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "knowledge",
+      "prompt": "What is an important limit of a fake clock?",
+      "options": [
+        {
+          "id": "testing-05-q01-a",
+          "text": "It cannot produce a chosen timestamp."
+        },
+        {
+          "id": "testing-05-q01-b",
+          "text": "It proves the operating system clock is correct."
+        },
+        {
+          "id": "testing-05-q01-c",
+          "text": "It tests the rule against controlled times but not the real clock integration."
+        },
+        {
+          "id": "testing-05-q01-d",
+          "text": "It automatically resets shared fixtures."
+        }
+      ],
+      "correctOptionId": "testing-05-q01-c",
+      "explanations": {
+        "testing-05-q01-a": "A fake clock can return a chosen timestamp; the limitation is that it does not exercise the operating-system clock integration.",
+        "testing-05-q01-b": "Controlling a fake clock does not measure or verify the real operating-system clock’s accuracy.",
+        "testing-05-q01-c": "The fake tests the rule under controlled values; a separate boundary check is needed for real clock behavior.",
+        "testing-05-q01-d": "A fake clock controls time only; fixture reset and teardown must be implemented and checked separately."
+      }
+    },
+    {
+      "id": "testing-05-q02",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "scenario",
+      "prompt": "A test’s outcome changes when it runs after another test that marks shared P1 complete. What is the best first correction?",
+      "options": [
+        {
+          "id": "testing-05-q02-a",
+          "text": "Add a longer sleep before the assertion."
+        },
+        {
+          "id": "testing-05-q02-b",
+          "text": "Create/reset the owned fixture per test and verify teardown."
+        },
+        {
+          "id": "testing-05-q02-c",
+          "text": "Delete the behavior assertion."
+        },
+        {
+          "id": "testing-05-q02-d",
+          "text": "Retry until the suite passes."
+        }
+      ],
+      "correctOptionId": "testing-05-q02-b",
+      "explanations": {
+        "testing-05-q02-a": "A longer sleep does not restore P1 to its starting state, so the order-dependent outcome can remain.",
+        "testing-05-q02-b": "Order-sensitive shared state is addressed by fixture isolation and reliable cleanup, not delay or weakened checks.",
+        "testing-05-q02-c": "Removing the behavior assertion hides the shared-state leak instead of proving that each test starts clean.",
+        "testing-05-q02-d": "Retrying may change the order and mask the leak, but it does not isolate the fixture or verify teardown."
+      }
+    }
+  ]
+}

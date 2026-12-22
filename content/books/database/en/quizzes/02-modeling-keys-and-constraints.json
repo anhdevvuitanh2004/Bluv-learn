@@ -1,0 +1,101 @@
+{
+  "id": "database-02-modeling-keys-and-constraints",
+  "lessonId": "02-modeling-keys-and-constraints",
+  "questions": [
+    {
+      "id": "db02-q01",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "The stated rule allows one enrollment per learner and course. Which key directly enforces that rule?",
+      "options": [
+        { "id": "db02-q01-a", "text": "PRIMARY KEY (learner_id, course_id)" },
+        { "id": "db02-q01-b", "text": "PRIMARY KEY (learner_id)" },
+        { "id": "db02-q01-c", "text": "A CHECK that course_id is not blank" },
+        { "id": "db02-q01-d", "text": "A foreign key from course_id to learners" }
+      ],
+      "correctOptionId": "db02-q01-a",
+      "explanations": {
+        "db02-q01-a": "The composite primary key makes each learner/course pair unique while allowing a learner to enroll in different courses.",
+        "db02-q01-b": "This would allow each learner only one enrollment total, which is stricter than the supplied rule.",
+        "db02-q01-c": "A nonblank check does not prevent a duplicate pair.",
+        "db02-q01-d": "This references the wrong parent table and does not enforce pair uniqueness."
+      }
+    },
+    {
+      "id": "db02-q02",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "What does a foreign key from enrollments.course_id to courses.course_id guarantee for a non-null value?",
+      "options": [
+        { "id": "db02-q02-a", "text": "The enrollment pair is unique." },
+        { "id": "db02-q02-b", "text": "A matching course row exists." },
+        { "id": "db02-q02-c", "text": "The course title cannot change." },
+        { "id": "db02-q02-d", "text": "The course_id cannot be null." }
+      ],
+      "correctOptionId": "db02-q02-b",
+      "explanations": {
+        "db02-q02-a": "Pair uniqueness requires a unique or primary-key constraint on both enrollment columns.",
+        "db02-q02-b": "The reference must match a key in the referenced courses table.",
+        "db02-q02-c": "A foreign key does not make a title immutable.",
+        "db02-q02-d": "Nullability is controlled separately with NOT NULL."
+      }
+    },
+    {
+      "id": "db02-q03",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "scenario",
+      "prompt": "A valid row for learner u01 and course c01 already exists. A second row for the same pair points to the same valid course. Which rule should reject it?",
+      "options": [
+        { "id": "db02-q03-a", "text": "A foreign key to courses only" },
+        { "id": "db02-q03-b", "text": "NOT NULL on status" },
+        { "id": "db02-q03-c", "text": "A unique key on (learner_id, course_id)" },
+        { "id": "db02-q03-d", "text": "A CHECK that status is active" }
+      ],
+      "correctOptionId": "db02-q03-c",
+      "explanations": {
+        "db02-q03-a": "The course exists, so the foreign key passes and cannot reject the duplicate pair.",
+        "db02-q03-b": "The row has a status, so a required-value rule does not address duplicate enrollment.",
+        "db02-q03-c": "The composite key encodes the one-enrollment-per-pair invariant.",
+        "db02-q03-d": "A status check validates a status value, not row identity."
+      }
+    },
+    {
+      "id": "db02-q04",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "scenario",
+      "prompt": "A learner enrolls in course c09, but no courses row has course_id c09. The learner/course pair is otherwise unique. Which result is correct?",
+      "options": [
+        { "id": "db02-q04-a", "text": "The insert must fail because the course foreign key has no match." },
+        { "id": "db02-q04-b", "text": "The insert must fail because every text ID is unique automatically." },
+        { "id": "db02-q04-c", "text": "The insert succeeds because the pair is unique." },
+        { "id": "db02-q04-d", "text": "The insert fails only if the course title is null." }
+      ],
+      "correctOptionId": "db02-q04-a",
+      "explanations": {
+        "db02-q04-a": "A unique pair can still refer to a missing parent; the foreign key rejects that orphan reference.",
+        "db02-q04-b": "Text values are not automatically unique; uniqueness must be declared.",
+        "db02-q04-c": "Uniqueness does not prove that a referenced course exists.",
+        "db02-q04-d": "The missing referenced key is the relevant violation, not the title's nullability."
+      }
+    },
+    {
+      "id": "db02-q05",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "A CHECK requires status IN ('active', 'completed'), but the status column is nullable. What happens when an insert supplies NULL?",
+      "options": [
+        { "id": "db02-q05-a", "text": "It is rejected because NULL is not one of the listed strings." },
+        { "id": "db02-q05-b", "text": "It is accepted by the CHECK unless NOT NULL is also declared." },
+        { "id": "db02-q05-c", "text": "It is converted to 'active'." },
+        { "id": "db02-q05-d", "text": "It is rejected only when a foreign key exists." }
+      ],
+      "correctOptionId": "db02-q05-b",
+      "explanations": {
+        "db02-q05-a": "A CHECK expression evaluating to null passes; use NOT NULL to require a value.",
+        "db02-q05-b": "The check and required-value rules are separate, so both are needed when status is mandatory.",
+        "db02-q05-c": "A check constraint does not supply a default value.",
+        "db02-q05-d": "Foreign-key presence does not change the null behavior of a CHECK."
+      }
+    }
+  ]
+}

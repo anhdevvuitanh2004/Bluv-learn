@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { routing } from '../../i18n';
 import { LocaleDocumentAttributes } from '../../components/locale-document-attributes';
+import { PolicyFooter } from '../../components/policies/policy-footer';
+import type { Locale } from '../../i18n';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -29,6 +31,7 @@ export default async function LocaleLayout({
     <NextIntlClientProvider>
       <LocaleDocumentAttributes />
       {children}
+      <PolicyFooter locale={locale as Locale} />
     </NextIntlClientProvider>
   );
 }

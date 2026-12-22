@@ -48,6 +48,10 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL to the synthetic Compose PostgreSQL service URL}
       REDIS_URL: ${REDIS_URL:?Set REDIS_URL to the synthetic Compose Redis service URL}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?Set BETTER_AUTH_URL to the approved HTTPS site URL}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET through the approved secret gate}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       NODE_ENV: production
     depends_on:
       migrate:

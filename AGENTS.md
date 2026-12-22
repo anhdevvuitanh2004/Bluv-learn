@@ -22,12 +22,12 @@ Language: code, docs, commits, PRs in English. Talk to the owner in Vietnamese.
 - Install: `pnpm install --frozen-lockfile`
 - Peer graph: `pnpm peers check` (`No peer dependency issues found`).
 - Dev: verified `pnpm dev --hostname 127.0.0.1 --port 3200` on Node.js 24.24.0/pnpm 12.28.0; Next.js 16.5.1 served `/en` with HTTP 200 in a local synthetic smoke.
-- Lint: `pnpm lint` | Format: `pnpm format:check` | Typecheck: `pnpm typecheck` | Unit: `pnpm test` (latest: 13 Vitest files, 109/109 tests, plus 8/8 Compose wrapper tests) | E2E: `pnpm test:e2e` (latest: 22 passed in 56.4 seconds; 10 axe scans).
+- Lint: `pnpm lint` | Format: `pnpm format:check` | Typecheck: `pnpm typecheck` | Unit: `pnpm test` (historical S0 evidence: 13 Vitest files, 109/109 tests, plus 8/8 Compose wrapper tests; see `docs/status.md` for current S0–S4 evidence) | E2E: `pnpm test:e2e` (historical S0 evidence: 22 passed in 56.4 seconds; 10 axe scans; see `docs/status.md` for current S0–S4 evidence).
 - Validate content + i18n: `pnpm validate:content`; `pnpm validate:i18n`; `pnpm check:ui-literals`.
 - Environment example: `pnpm check:env-example`; `pnpm test:env-example`.
-- Architecture boundary check: `pnpm check:architecture` (latest: 60 modules, 93 dependencies, 37 source files); `pnpm test:architecture`; `pnpm test:i18n-checker`; `pnpm test:e2e-isolation`.
+- Architecture boundary check: `pnpm check:architecture` (historical S0 evidence: 60 modules, 93 dependencies, 37 source files; see `docs/status.md` for current S0–S4 evidence); `pnpm test:architecture`; `pnpm test:i18n-checker`; `pnpm test:e2e-isolation`.
 - Build / artifact isolation: `pnpm build`; `pnpm check:e2e-isolation` (38 source files, 1 production input, 1,623 build artifacts, zero forbidden matches); `pnpm check:dockerfile` (migration and final runtime stages use non-root `node`).
-- DB generate / integration: `pnpm db:generate`; `pnpm test:integration` (latest: 6/6 against isolated PostgreSQL 17.4; earlier 4/4 run is historical). Separately, synthetic Compose applied migrations and verified health on PostgreSQL 18.7; this is not the integration-test result. Remote CI run 48468733493 passed application checks, integration, E2E/axe artifact upload, and the digest-pinned image gate/build.
+- DB generate / integration: `pnpm db:generate`; `pnpm test:integration` (historical S0 evidence: 6/6 against isolated PostgreSQL 17.4; see `docs/status.md` for current S0–S4 evidence). Separately, synthetic Compose applied migrations and verified health on PostgreSQL 18.7; this is not the integration-test result. Final remote CI run 48470622396 passed application checks, integration, E2E/axe artifact upload, and the digest-pinned image gate/build (historical S0 evidence).
 - Dependency audit: `pnpm audit --audit-level high` (exit 0; reports one Moderate advisory). Unfiltered `pnpm audit` exits 1 on that advisory and is not a passing command.
 - Local Docker / Compose: successful runner and migration builds and synthetic Compose evidence are in `docs/evidence/s0-compose.md`. The recorded direct `docker compose` config/up/stop commands for project `bluv-s0-compose-20261210-01` predate the fail-closed wrapper and remain historical successful commands; the current documented entrypoint is `pnpm compose -- ...`. PostgreSQL 18.7 and Redis became healthy, migration exited 0 as `node`, and the app health route returned 200; a separate local Caddy HTTP/no-HSTS and HTTPS/HSTS check passed, with synthetic volumes retained. Remote CI is green; staging HTTPS, backup/restore, and rollback remain unverified. Do not use stale `24-bookworm-slim` or `24.23.0-bookworm-slim` tags.
 For code or content slices, before reporting done: lint + typecheck + test + boundary check + validate + build must be green. For documentation-only work, run applicable documentation checks; explicitly mark unavailable or inapplicable application checks as N/A with the reason. Never report a check as passing unless it ran successfully.
@@ -66,7 +66,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - Port/Adapter ONLY at external boundaries (email, storage, cache). No interface for a single internal implementation.
 - Repositories live in `infrastructure/`, accept an optional `tx`. Transactions open in the use case.
 - Business errors use `AppError` with a stable `code`; map code -> HTTP status in ONE place.
-- Authorization only via `can(user, action, resource)`. No scattered role checks.
+- Authorization for role, grant, or resource-specific policy decisions goes through `can(user, action, resource)`; do not scatter role checks. For self-owned account/progress actions, the validated server session is the principal and every query is scoped by that session's user ID. Never accept a client-selected owner ID.
 - Side effects (points, emails, certificates) run as idempotent jobs with idempotency keys.
 - Stateful workflows use an explicit allowed-transitions table.
 - Time and randomness go through injected `clock` / `random`.
@@ -82,7 +82,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 
 ## 9. Security (mandatory)
 - Quiz: correct answers are NEVER in any response/props sent to the client before submission. Grade on the server.
-- Every write endpoint/action: authentication + authorization + rate limit + CSRF protection.
+- Every write endpoint/action: authentication where applicable, authorization, rate limit, and CSRF protection. Self-owned resources use the validated session user ID plus an owner-scoped query as their authorization policy; grant/role/resource rules use `can(user, action, resource)`.
 - IDOR: queries on user resources filter by `user_id` from the session, never from input.
 - Sanitize user-generated content on render. No `dangerouslySetInnerHTML` with user data.
 - Never write your own crypto/auth/hashing.
@@ -127,6 +127,7 @@ Never choose versions or use APIs from memory: check official docs/registry firs
 - Accuracy over grandeur. If unsure (numbers, prices, limits, defaults): `[NEEDS VERIFICATION]` plus the source to check.
 - Never invent URLs; link only official docs you are sure exist, otherwise name the document.
 - Never copy copyrighted text; paraphrase and link the source.
+- Lessons teach, not merely demonstrate code. Each lesson explains its learning outcomes and core concepts/mental model in prose, works through a contextual example, then gives a guided hands-on exercise with steps and a checkable expected result. Include common failure modes and how to diagnose/review them, a concise recap or reflection, and authoritative sources. Code is supporting material and cannot replace explanation or practice. Keep these sections clear in the page hierarchy and usable on mobile and with assistive technology.
 - Every lesson has a "Working with AI agents" section (what agents get wrong, how to review, sample prompt/spec).
 - Frontmatter: `title`, `summary`, `level`, `estimatedMinutes`, `prerequisites`, `tags`, `lastVerified`, `sources` (+ `sourceHash` for translations). Code samples must run; state tool versions.
 - Quizzes: 4 options, exactly 1 correct, explanation of why correct and why each other option is wrong, no "all of the above", >= 30% scenario questions.

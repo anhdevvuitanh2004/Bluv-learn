@@ -1,0 +1,69 @@
+---
+title: "Unit tests"
+summary: "Check a focused rule at a deliberate boundary with independently reasoned inputs and expected results."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["01-the-value-of-feedback", "02-requirements-to-cases-and-boundaries"]
+tags: ["testing", "unit-tests", "vitest"]
+lastVerified: "2026-12-17"
+sources: ["https://vitest.dev/guide/learn/writing-tests", "https://vitest.dev/guide/learn/setup-teardown"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can identify a focused unit boundary, calculate expected outcomes from a rule independently of its code, and cover representative values including a threshold and an invalid identifier. This is lesson 3 of 7; it uses the case design from lesson 2 before adding real persistence in lesson 4.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A unit test checks a small behavior at a boundary chosen for clarity. “Unit” does not require every function to be tested in isolation from all collaborators. It means the test deliberately controls or replaces collaborators that are outside the question being asked. If the question concerns a pure scoring rule, use the real scoring rule and direct inputs; mocking it would remove the behavior you meant to check.
+
+A useful unit test makes its contract readable: setup establishes input, the action calls the rule, and an assertion compares the result to an expected value derived from the requirement. Keep the expected value independent. If the implementation uses `>= 0.7`, do not calculate the expected value by calling the same implementation; a shared mistake could make both agree.
+
+Consider this explicit contract: a ten-question submission reaches mastery at seven or more correct answers. An unknown question ID is rejected before a score is returned. The 6/10, 7/10, and 10/10 cases distinguish below threshold, exact threshold, and clearly above threshold. The unknown-ID case tests validation, not the mastery comparison.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+The rule is `correctCount >= 7` for a ten-question assessment. Calculate the outcomes by hand first: six is below seven, seven reaches the threshold, and ten also reaches it. A defective implementation changes the operator to `correctCount > 7`. It still passes the 10/10 case but fails at 7/10, which is why the boundary matters.
+
+The contract can be checked without trusting an implementation: count the matching answers and compare the count with seven. The input is visible, the expected result comes from the written policy, and the unknown-ID rejection is a separate validation rule. A unit test should keep those claims separate so a scoring mistake cannot be hidden by an unrelated validation check.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete starting input, no environment required
+
+This is a complete paper lab. It needs no scaffold, scoring module, command, or generated file.
+
+**Complete starting input:** the ten valid question IDs are `Q1`–`Q10`. Each question has options `A` and `B`, and `A` is correct for every question. The contract is: seven or more correct answers reaches mastery; any unknown question ID rejects the submission with no score. Four submissions are provided: `S6` answers `Q1`–`Q6` with `A` and `Q7`–`Q10` with `B`; `S7` answers `Q1`–`Q7` with `A` and `Q8`–`Q10` with `B`; `S10` answers all ten with `A`; `S-unknown` answers `Q1`–`Q9` with `A` and uses `Q11:A` instead of `Q10`.
+
+1. Calculate the expected score/mastery result for `S6`, `S7`, and `S10` without consulting code.
+2. Decide whether `S-unknown` has a score; identify the rule that determines the result.
+3. Replace the contract operator `>= 7` with the seeded defect `> 7` on paper, then recalculate all three valid submissions.
+4. Record which single case distinguishes the contract from the defect and why the other boundary values do not.
+
+**Checkable output:** under the contract, `S6=false`, `S7=true`, and `S10=true`; `S-unknown` is rejected with no score. Under `> 7`, `S7` changes to false while `S6` and `S10` do not change. The lab passes when your table shows these exact outcomes and names `S7` as the distinguishing case. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **The boundary case is wrong.** Recalculate the result from the written threshold rather than copying the implementation.
+- **A test checks a mock call instead of the score.** Inspect the test question; use the real pure rule when that is the subject.
+- **Unknown IDs are silently omitted.** Compare the expected handling to the explicit contract; do not infer rejection or ignoring from code.
+- **A test passes but the seeded defect survives.** Add the threshold case or strengthen the result assertion. Keep the behavior claim intact.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+The case matrix passes when each expected value is justified independently and the mutation from `>=` to `>` is detected. Focused tests give fast, specific feedback; they do not prove repository persistence, route authorization, or browser behavior.
+
+Transfer: choose a pure eligibility rule with one inclusive boundary and one invalid input. Write the contract first, calculate outcomes by hand, then select the smallest set of cases that distinguishes the behavior.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may copy the same comparison into both implementation and expectation, mock away the pure rule, or omit the exact threshold. Review the contract first, independently calculate each output, and verify the seeded defect is caught.
+
+Sample prompt/spec:
+
+> Use this scoring contract and its listed cases. Explain each expected outcome without consulting implementation logic, then propose assertions that fail if the inclusive threshold is changed to an exclusive one.
+
+<h2 id="sources">Sources</h2>
+
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — `test`, `expect`, and organizing examples.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — lifecycle hooks for controlled test state. Project dependency: Vitest 5.1.2.

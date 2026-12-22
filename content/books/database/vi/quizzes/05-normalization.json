@@ -1,0 +1,138 @@
+{
+  "id": "database-05-normalization",
+  "lessonId": "05-normalization",
+  "questions": [
+    {
+      "id": "db05-q01",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Phụ thuộc hàm X → Y có nghĩa là gì?",
+      "options": [
+        { "id": "db05-q01-a", "text": "Mỗi giá trị X chỉ xuất hiện trong đúng một hàng." },
+        {
+          "id": "db05-q01-b",
+          "text": "Trong mọi trạng thái quan hệ hợp lệ, các hàng giống nhau ở X cũng giống nhau ở Y."
+        },
+        { "id": "db05-q01-c", "text": "Mẫu hiện tại tình cờ có cùng Y cho mỗi X đã quan sát." },
+        { "id": "db05-q01-d", "text": "Mọi thuộc tính trong Y đều phải là khóa chính." }
+      ],
+      "correctOptionId": "db05-q01-b",
+      "explanations": {
+        "db05-q01-a": "Yếu tố xác định có thể lặp trong nhiều hàng; quy tắc chỉ yêu cầu mỗi giá trị X xác định một giá trị Y.",
+        "db05-q01-b": "Đây là quy tắc áp dụng cho mọi trạng thái hợp lệ: các giá trị X bằng nhau kéo theo các giá trị Y bằng nhau.",
+        "db05-q01-c": "Mẫu hiện tại có thể trùng hợp; nó không xác lập quy tắc nghiệp vụ cho mọi trạng thái hợp lệ sau này.",
+        "db05-q01-d": "Thuộc tính được xác định không cần là khóa; khóa là yếu tố xác định toàn bộ hàng."
+      }
+    },
+    {
+      "id": "db05-q02",
+      "lessonId": "05-normalization",
+      "type": "scenario",
+      "prompt": "EnrollmentCourse lưu U1/C1 và U2/C1 với tên Databases. Nhân viên chỉ sửa bản sao của U1 thành Database Systems. Bất thường nào đã xảy ra?",
+      "options": [
+        {
+          "id": "db05-q02-a",
+          "text": "Bất thường cập nhật: hai hàng giờ khẳng định hai tên mâu thuẫn cho cùng khóa học."
+        },
+        { "id": "db05-q02-b", "text": "Bất thường chèn: bảng không thể nhận thêm người học." },
+        { "id": "db05-q02-c", "text": "Bất thường xóa: không thể xóa hàng khóa học nào." },
+        { "id": "db05-q02-d", "text": "Phân rã không mất mát: thao tác cập nhật đã tạo quan hệ mới." }
+      ],
+      "correctOptionId": "db05-q02-a",
+      "explanations": {
+        "db05-q02-a": "Tên khóa học được sao chép trên các hàng đăng ký; chỉ đổi một bản sao khiến sự kiện không còn nhất quán.",
+        "db05-q02-b": "Tình huống đang sửa sự kiện hiện có, không phải thêm người học.",
+        "db05-q02-c": "Chưa xóa hàng nào nên đây không phải triệu chứng mất sự kiện khi xóa.",
+        "db05-q02-d": "Không có phép phân rã; quan hệ hiện chứa các bản sao mâu thuẫn."
+      }
+    },
+    {
+      "id": "db05-q03",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Với (learner_id, course_id) → course_title và course_id → course_title, giả định nào giúp cặp đầu xác định lượt đăng ký còn course_id riêng lẻ thì không?",
+      "options": [
+        {
+          "id": "db05-q03-a",
+          "text": "Một khóa học có thể có nhiều người học, nhưng mỗi cặp người học-khóa học chỉ có tối đa một lượt đăng ký; vì vậy riêng course_id không xác định một lượt đăng ký."
+        },
+        { "id": "db05-q03-b", "text": "Tên của mọi khóa học đều duy nhất." },
+        { "id": "db05-q03-c", "text": "learner_id được phép là null." },
+        { "id": "db05-q03-d", "text": "Lượt đăng ký không có mã khóa học." }
+      ],
+      "correctOptionId": "db05-q03-a",
+      "explanations": {
+        "db05-q03-a": "Cặp người học/khóa học xác định tối đa một lượt đăng ký, còn nhiều người học có thể dùng chung course_id; mã khóa học xác định tên khóa học, không xác định lượt đăng ký.",
+        "db05-q03-b": "Không có quy tắc nào nói tên phải duy nhất và điều đó cũng không cần để xác định lượt đăng ký.",
+        "db05-q03-c": "Tính cho phép null không quyết định mã khóa học có xác định lượt đăng ký hay không.",
+        "db05-q03-d": "Ví dụ ghi rõ course_id nằm trong khóa đăng ký."
+      }
+    },
+    {
+      "id": "db05-q04",
+      "lessonId": "05-normalization",
+      "type": "scenario",
+      "prompt": "Enrollment có U1/C1 và U2/C1; Course có một tên cho C1 và một tên cho C2. Phép nối nào tái dựng hàng đăng ký/tên ban đầu mà không bịa thêm cặp người học-khóa học?",
+      "options": [
+        { "id": "db05-q04-a", "text": "Nối Enrollment với Course bằng course_id." },
+        { "id": "db05-q04-b", "text": "Nối mọi hàng Learner với mọi hàng Course rồi xóa tên trùng." },
+        {
+          "id": "db05-q04-c",
+          "text": "Nối Enrollment với Course bằng course_title dù Enrollment không có tên khóa học."
+        },
+        { "id": "db05-q04-d", "text": "Nối Learner với Course khi learner_id = course_id." }
+      ],
+      "correctOptionId": "db05-q04-a",
+      "explanations": {
+        "db05-q04-a": "Enrollment lưu mối liên hệ có thật; course_id lấy đúng sự kiện khóa học tương ứng.",
+        "db05-q04-b": "Cross join bịa ra những cặp chưa đăng ký; xóa tên trùng không khôi phục được mối liên hệ.",
+        "db05-q04-c": "Enrollment không có khóa nối ấy nên không thể biểu diễn quan hệ giữa người học và khóa học.",
+        "db05-q04-d": "Hai mã đại diện các thực thể khác nhau và không có quy tắc nói chúng dùng chung giá trị."
+      }
+    },
+    {
+      "id": "db05-q05",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Bảo toàn phụ thuộc hỏi điều gì sau khi phân rã?",
+      "options": [
+        { "id": "db05-q05-a", "text": "Có thể tái dựng các hàng ban đầu mà không tạo thêm mối liên hệ hay không." },
+        {
+          "id": "db05-q05-b",
+          "text": "Có thể kiểm tra từng phụ thuộc bắt buộc từ các quan hệ đã tách mà không cần dựng toàn bộ phép nối hay không."
+        },
+        { "id": "db05-q05-c", "text": "Mỗi quan hệ có đúng một hàng hay không." },
+        { "id": "db05-q05-d", "text": "Tên bảng ban đầu có được giữ nguyên hay không." }
+      ],
+      "correctOptionId": "db05-q05-b",
+      "explanations": {
+        "db05-q05-a": "Đó là khả năng tái dựng không mất mát, một thuộc tính riêng.",
+        "db05-q05-b": "Bảo toàn phụ thuộc là khả năng kiểm tra cục bộ các quy tắc bắt buộc sau khi tách.",
+        "db05-q05-c": "Số lượng hàng không quyết định phụ thuộc có kiểm tra cục bộ được hay không.",
+        "db05-q05-d": "Tên gọi không cho biết một quy tắc có thể được kiểm tra mà không nối các bảng hay không."
+      }
+    },
+    {
+      "id": "db05-q06",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Vì sao không nên suy ra phụ thuộc hàm chỉ từ vài hàng mẫu đang khớp nhau?",
+      "options": [
+        {
+          "id": "db05-q06-a",
+          "text": "Các hàng mẫu có thể chỉ trùng hợp; phụ thuộc phải bắt nguồn từ quy tắc đúng với mọi trạng thái hợp lệ."
+        },
+        { "id": "db05-q06-b", "text": "Phụ thuộc chỉ hợp lệ nếu bảng có khóa ngoại." },
+        { "id": "db05-q06-c", "text": "Phụ thuộc mô tả thứ tự sắp xếp của các hàng." },
+        { "id": "db05-q06-d", "text": "Bất kỳ hai hàng nào khớp nhau đều vi phạm phụ thuộc hàm." }
+      ],
+      "correctOptionId": "db05-q06-a",
+      "explanations": {
+        "db05-q06-a": "Dữ liệu quan sát cùng giá trị không chứng minh rằng các trạng thái hợp lệ trong tương lai phải theo cùng quy tắc.",
+        "db05-q06-b": "Phụ thuộc hàm là quy tắc thiết kế dữ liệu, không được định nghĩa bởi sự tồn tại của khóa ngoại.",
+        "db05-q06-c": "Phụ thuộc ràng buộc giá trị, không phải thứ tự đầu ra.",
+        "db05-q06-d": "Các giá trị yếu tố xác định bằng nhau cùng giá trị được xác định bằng nhau đáp ứng quy tắc, không vi phạm."
+      }
+    }
+  ]
+}

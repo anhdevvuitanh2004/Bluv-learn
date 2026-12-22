@@ -13,6 +13,10 @@ export const forbiddenMarkers = [
   'S0_LESSON_QUIZ_EXPLANATION_SENTINEL',
   'S0_FINAL_TEST_CORRECT_SENTINEL',
   'S0_FINAL_TEST_EXPLANATION_SENTINEL',
+  'S3_LESSON_QUIZ_CORRECT_SENTINEL',
+  'S3_LESSON_QUIZ_EXPLANATION_SENTINEL',
+  'S3_FINAL_TEST_CORRECT_SENTINEL',
+  'S3_FINAL_TEST_EXPLANATION_SENTINEL',
   'This fixture-only paragraph proves that the isolated reader can render content through the public content facade.',
 ];
 
@@ -49,6 +53,16 @@ export function findIsolationViolations(sourceEntries, artifactEntries = [], con
     }
   }
   for (const [path, content] of artifactEntries) {
+    const normalizedPath = path.replaceAll('\\', '/');
+    if (
+      normalizedPath.startsWith('.next/standalone/content/books/') ||
+      normalizedPath.includes('/.next/standalone/content/books/')
+    ) {
+      violations.push(`${path}: raw book content path in standalone output`);
+    }
+    if (/(?:^|\/)content\/books\/(?![*?])[^/*?\s"'`]+(?:\/|$)/.test(content.replaceAll('\\', '/'))) {
+      violations.push(`${path}: raw book content path in build artifacts`);
+    }
     for (const marker of forbiddenMarkers) {
       if (content.includes(marker)) violations.push(`${path}: forbidden fixture marker ${marker}`);
     }

@@ -1,0 +1,251 @@
+---
+title: "Sao lưu, khôi phục và bằng chứng phục hồi"
+summary: "Phân biệt tệp sao lưu với bằng chứng dữ liệu khôi phục được; phục hồi một archive PostgreSQL đáng tin cậy vào database trống riêng và kiểm tra cả dữ liệu lẫn quan hệ."
+level: "beginner"
+estimatedMinutes: 60
+prerequisites: ["06-transactions-and-concurrency", "07-indexes-and-query-plans", "08-safe-inputs-and-access-boundaries", "09-migrations-and-compatibility"]
+tags: ["database", "backup", "restore", "recovery", "postgresql"]
+lastVerified: "2026-12-17"
+sources: ["https://www.postgresql.org/docs/18/backup.html", "https://www.postgresql.org/docs/18/app-pgdump.html", "https://www.postgresql.org/docs/18/app-pgrestore.html", "https://www.postgresql.org/docs/18/app-pg-dumpall.html", "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf#page=31"]
+sourceHash: "38154d69b4135e524ccb6f5fd27f1bc074541e8162fc26246a7254f69b816d18"
+---
+
+<h2 id="outcomes">Mục tiêu học tập</h2>
+
+Sau bài học, bạn có thể phân biệt một artifact sao lưu với bằng chứng rằng dữ liệu có thể được phục hồi. Bạn có thể mô tả archive `pg_dump` dạng logic gồm và không gồm những gì; khôi phục một archive custom-format đáng tin cậy vào database PostgreSQL trống, tách biệt; đối chiếu manifest gồm giá trị hàng và quan hệ khóa ngoại; và nêu rõ phép kiểm tra của mình không chứng minh điều gì. Bạn cũng có thể giải thích vì sao kế hoạch phục hồi cho môi trường thật cần Recovery Point Objective và Recovery Time Objective phù hợp với hoạt động, thay vì suy ra cam kết chỉ từ một lệnh chạy thành công.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hãy xem phục hồi là một chuỗi có nhiều mắt xích riêng: xác định điều gì cần khôi phục, tạo artifact bằng phương pháp đã biết, cất nó ở nơi có thể tồn tại sau loại sự cố đang xét, phục hồi vào đích an toàn, rồi kiểm tra trạng thái nhận được. Lệnh sao lưu chạy thành công chỉ cho biết lệnh đã tạo artifact. Điều đó chưa chứng minh artifact đầy đủ, đọc được, đủ mới, an toàn để phục hồi hay đáp ứng mục tiêu phục hồi của dịch vụ.
+
+PostgreSQL mô tả ba phương pháp sao lưu khác nhau: **SQL dump**, **sao lưu cấp hệ thống tệp**, và **continuous archiving**. Chúng có điều kiện tiên quyết và cách phục hồi khác nhau. Bài này giới hạn ở một phương pháp: dump logic dạng custom-format của một database bằng `pg_dump`, rồi dùng `pg_restore` nạp vào một database trống khác. Đây là bài học để thực hành đường đi archive/restore; không phải bài về sao lưu vật lý, lưu trữ WAL, point-in-time recovery (PITR), hay sao lưu toàn bộ cluster.
+
+Giới hạn phương pháp rất quan trọng. `pg_dump` xuất một database và chụp một snapshot nhất quán ngay cả khi database đó đang được sử dụng. Nó không bao gồm các đối tượng cấp cluster như role hay tablespace; tài liệu PostgreSQL hướng dẫn `pg_dumpall` để xuất toàn cluster cùng các đối tượng toàn cục này. Một database dump cũng không tái tạo cấu hình máy chủ, bí mật ứng dụng, quyền truy cập mạng, extension không có sẵn hay hệ thống bên ngoài. Đích khôi phục phải có những phụ thuộc mà ứng dụng thực sự cần.
+
+Với PostgreSQL 18, `pg_dump --format=custom` tạo archive dành cho `pg_restore`. Custom và directory format được nén mặc định và hỗ trợ phục hồi có chọn lọc; directory format là định dạng hỗ trợ dump song song. `pg_restore --exit-on-error` yêu cầu lệnh dừng nếu một câu lệnh phục hồi bị lỗi. Trong bài tập này, `--no-owner --no-acl` chủ ý để người dùng kết nối sở hữu các đối tượng và bỏ qua quyền nguồn. Đây là lựa chọn tường minh cho lab, không chứng minh quyền sở hữu hay quyền truy cập phù hợp trong môi trường thật.
+
+**Phải tin cậy archive trước khi phục hồi.** PostgreSQL cảnh báo việc khôi phục dump sẽ thực thi mã do superuser của nguồn chọn. Checksum có thể giúp xác định hai bản artifact có cùng byte hay không, nhưng không thể chứng minh nguồn đáng tin hoặc bản sao lưu đáp ứng nhu cầu phục hồi. Đừng phục hồi archive không rõ nguồn vào hệ thống có giá trị. Hãy kiểm tra dump từ nguồn chưa tin cậy và dùng đích cách ly.
+
+Mục tiêu phục hồi là quyết định dựa trên tác động hoạt động. NIST SP 800-34 Rev. 1 mô tả **Recovery Point Objective (RPO)** là thời điểm dữ liệu cần có thể phục hồi về sau gián đoạn, và **Recovery Time Objective (RTO)** là khoảng thời gian tối đa một tài nguyên có thể ngừng hoạt động trước khi tác động trở nên không chấp nhận được. Các mục tiêu này giúp chọn phương pháp và tần suất; chúng không bảo đảm một công cụ hay lần phục hồi cụ thể sẽ đạt được mục tiêu. NIST là hướng dẫn lập kế hoạch dự phòng tổng quát, không phải tài liệu về công cụ PostgreSQL.
+
+Dùng thang bằng chứng sau:
+
+1. **Có artifact:** ghi nguồn, phương pháp, thời điểm, kích thước và checksum.
+2. **Có thể kiểm tra archive:** đọc danh sách nội dung bằng `pg_restore --list`.
+3. **Phục hồi hoàn tất:** dùng đích mới và yêu cầu dừng ở lỗi đầu tiên.
+4. **Trạng thái mong đợi trùng khớp:** so sánh giá trị hàng, số lượng và quan hệ quan trọng với manifest độc lập.
+5. **Đã thử mục tiêu phục hồi:** đo toàn bộ runbook, phụ thuộc, quyền truy cập và thời gian trong môi trường đại diện.
+
+Lab đạt các bước 1–4 cho một database tổng hợp rất nhỏ. Lab không chứng minh bước 5, khả năng phục hồi production, chính sách lưu giữ bản sao, bảo vệ trước mất địa điểm hay PITR.
+
+<h2 id="contextual-worked-example">Ví dụ có ngữ cảnh: khôi phục một lượt ghi danh khóa học</h2>
+
+Giả sử database ứng dụng chứa khóa học, người học và lượt ghi danh. Chỉ đếm hàng là chưa đủ: hàng ghi danh có thể tồn tại nhưng trỏ nhầm khóa học hoặc người học, hoặc lần phục hồi có thể bỏ sót một bảng. Hãy xác định manifest nhỏ sau trước khi thực hành:
+
+| Bảng hoặc quan hệ | Trạng thái mong đợi |
+| --- | --- |
+| Khóa học | C1 = Intro to SQL; C2 = Backup basics |
+| Người học | U1 = Mina |
+| Ghi danh | E1 nối U1 với C1, có tiêu đề Intro to SQL |
+
+Đây là một phần của trạng thái mong đợi: `enrollment.learner_id` tham chiếu `learner.id`, và `enrollment.course_id` tham chiếu `course.id`. Phép kiểm tra phục hồi có ích phải xác nhận hàng con và quan hệ được nối với cả hai hàng cha. Bài tập tạo database nguồn, ghi archive custom, chép archive qua thư mục tạm riêng trên máy host, tạo database mới từ `template0`, phục hồi vào đó, rồi so sánh đầu ra manifest của nguồn và bản phục hồi. Nguồn ban đầu vẫn còn cho đến khi container cách ly dừng.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Chỉ dùng dữ liệu tổng hợp dưới đây. Lệnh khởi chạy PostgreSQL 18.7 trong container dùng một lần với `--network none`, không mở port, và kết nối qua Unix socket riêng của container. Lệnh ghi archive vào đường dẫn tạm, chép ra ngoài để nhận diện artifact, rồi chép lại chính các byte đó để phục hồi vào một database trống riêng. Không trỏ lệnh này tới database dùng chung hoặc production. Chỉ phục hồi archive có nguồn đáng tin.
+
+Chạy toàn bộ khối lệnh trong shell có Docker:
+
+~~~sh
+(
+  set -eu
+  container_name=bluv-db10-lab
+  run_dir=$(mktemp -d /tmp/bluv-db10.XXXXXXXX)
+  cid_file="$run_dir/container-id"
+  archive_file="$run_dir/course.dump"
+  printf 'Run directory %s\n' "$run_dir"
+  container_id=
+  cleanup() {
+    cleanup_id=$container_id
+    if [ -f "$cid_file" ]; then
+      cleanup_id=$(cat "$cid_file")
+    fi
+    if [ -n "$cleanup_id" ] && docker inspect "$cleanup_id" >/dev/null 2>&1; then
+      docker stop "$cleanup_id" >/dev/null
+    fi
+    if [ -n "$cleanup_id" ]; then
+      if ! remaining_id=$(docker ps -a --no-trunc --filter "id=$cleanup_id" --format '{{.ID}}'); then
+        printf 'Could not verify container %s cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+      if [ -n "$remaining_id" ]; then
+        printf 'Container %s remains after cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+    fi
+    rm -f "$archive_file" "$cid_file"
+    rmdir "$run_dir"
+  }
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  if docker inspect "$container_name" >/dev/null 2>&1; then
+    printf 'Container name %s is already in use; leaving it untouched\n' "$container_name" >&2
+    exit 1
+  fi
+
+  container_id=$(docker run --detach --rm --network none --cidfile "$cid_file" --name "$container_name" --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=postgres postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328)
+  printf 'Started container %s\n' "$container_id"
+  attempt=0
+  until docker exec "$container_id" pg_isready --timeout=1 --username=postgres --dbname=postgres; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 15 ]; then
+      docker logs "$container_id"
+      exit 1
+    fi
+    sleep 1
+  done
+
+  container_network=$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container_id")
+  container_port_bindings=$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$container_id")
+  printf 'Container network=%s port_bindings=%s\n' "$container_network" "$container_port_bindings"
+  if [ "$container_network" != none ]; then
+    printf 'The lab container is not isolated from host networking as expected\n' >&2
+    exit 1
+  fi
+  if [ "$container_port_bindings" != null ] && [ "$container_port_bindings" != "{}" ]; then
+    printf 'The lab container unexpectedly publishes host ports\n' >&2
+    exit 1
+  fi
+
+  docker exec -i "$container_id" psql --no-psqlrc --set=ON_ERROR_STOP=1 --username=postgres --dbname=postgres <<'SQL'
+SHOW server_version;
+SELECT inet_server_addr() IS NULL AS using_private_socket;
+CREATE DATABASE bluv_course_source TEMPLATE template0;
+SQL
+
+  docker exec -i "$container_id" psql --no-psqlrc --set=ON_ERROR_STOP=1 --username=postgres --dbname=bluv_course_source <<'SQL'
+CREATE TABLE course (
+  id text PRIMARY KEY,
+  title text NOT NULL
+);
+CREATE TABLE learner (
+  id text PRIMARY KEY,
+  display_name text NOT NULL
+);
+CREATE TABLE enrollment (
+  id text PRIMARY KEY,
+  learner_id text NOT NULL REFERENCES learner(id),
+  course_id text NOT NULL REFERENCES course(id),
+  UNIQUE (learner_id, course_id)
+);
+INSERT INTO course (id, title) VALUES
+  ('C1', 'Intro to SQL'),
+  ('C2', 'Backup basics');
+INSERT INTO learner (id, display_name) VALUES ('U1', 'Mina');
+INSERT INTO enrollment (id, learner_id, course_id) VALUES ('E1', 'U1', 'C1');
+SQL
+
+  printf '\nClient versions:\n'
+  docker exec "$container_id" pg_dump --version
+  docker exec "$container_id" pg_restore --version
+
+  docker exec "$container_id" pg_dump --username=postgres --format=custom --file=/tmp/bluv-course.dump --dbname=bluv_course_source
+  docker exec "$container_id" pg_restore --list /tmp/bluv-course.dump | grep -E 'TABLE public (course|learner|enrollment)'
+  docker exec "$container_id" sha256sum /tmp/bluv-course.dump
+  docker cp "$container_id:/tmp/bluv-course.dump" "$archive_file"
+  docker cp "$archive_file" "$container_id:/tmp/bluv-course-restore.dump"
+  printf '\nArchive copy checksum:\n'
+  docker exec "$container_id" sha256sum /tmp/bluv-course-restore.dump
+
+  docker exec "$container_id" createdb --username=postgres --template=template0 bluv_course_restore
+  docker exec "$container_id" pg_restore --exit-on-error --no-owner --no-acl --username=postgres --dbname=bluv_course_restore /tmp/bluv-course-restore.dump
+
+  record_state() {
+    docker exec "$container_id" psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 --username=postgres --dbname="$1" --command="
+SELECT 'courses=' || string_agg(id || ':' || title, '|' ORDER BY id) FROM course;
+SELECT 'learners=' || string_agg(id || ':' || display_name, '|' ORDER BY id) FROM learner;
+SELECT 'enrollments=' || string_agg(e.id || ':' || e.learner_id || ':' || e.course_id || ':' || c.title, '|' ORDER BY e.id)
+FROM enrollment e JOIN learner l ON l.id = e.learner_id JOIN course c ON c.id = e.course_id;
+"
+  }
+  source_state=$(record_state bluv_course_source)
+  restored_state=$(record_state bluv_course_restore)
+  printf '\nSource manifest:\n%s\nRestored manifest:\n%s\n' "$source_state" "$restored_state"
+  if [ "$source_state" != "$restored_state" ]; then
+    printf 'Source and restored manifests do not match\n' >&2
+    exit 1
+  fi
+  printf 'source_restore_match=true\n'
+
+  docker stop "$container_id" >/dev/null
+  if docker inspect "$container_id" >/dev/null 2>&1; then
+    printf 'Container %s still exists after stop\n' "$container_id" >&2
+    exit 1
+  fi
+  container_id=
+  remaining=$(docker ps -a --filter "name=$container_name" --format '{{.Names}}')
+  if printf '%s\n' "$remaining" | grep -Fxq "$container_name"; then
+    printf 'Container %s remains after cleanup\n' "$container_name" >&2
+    exit 1
+  fi
+)
+~~~
+
+Script in ra đường dẫn thư mục tạm trước khi Docker khởi động và cài exit trap trước khi tạo container. Docker ghi đúng container ID vào `--cidfile`; cleanup chỉ dừng ID đó, xác nhận không còn container mang ID đó rồi mới xóa hai tệp tạm đã biết và thư mục đã trống. `--rm` yêu cầu Docker xóa container dùng một lần sau khi dừng. Nếu bị ngắt, hãy dùng thư mục đã in ra để đọc `container-id`, kiểm tra ID chính xác đó và xác nhận tên là `bluv-db10-lab`; chỉ dừng đúng ID ấy nếu nó vẫn chạy, xác nhận ID đã biến mất, rồi mới xóa các tệp và thư mục tạm. Nếu bất kỳ bước kiểm tra nào thất bại, giữ nguyên thư mục để điều tra trước khi dọn.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Ghi lại đầu ra của lệnh rồi trả lời các câu hỏi sau:
+
+1. `SHOW server_version` có báo PostgreSQL 18.7 và `using_private_socket` có là `true` không?
+2. Danh sách nội dung archive có `course`, `learner` và `enrollment` không?
+3. Hai giá trị SHA-256 của archive gốc và bản đã chép có trùng nhau không? Đây chỉ là kiểm tra byte của bản sao, không xác nhận độ đầy đủ hay độ tin cậy.
+4. `pg_restore --exit-on-error` có hoàn tất mà không báo lỗi không?
+5. Manifest nguồn và bản khôi phục có giống hệt nhau, gồm quan hệ E1 → U1 → C1 → Intro to SQL không?
+6. Đường thoát có để lại container `bluv-db10-lab`, listener hay port công khai nào, hoặc thư mục tạm nào không?
+
+Manifest mong đợi:
+
+~~~text
+courses=C1:Intro to SQL|C2:Backup basics
+learners=U1:Mina
+enrollments=E1:U1:C1:Intro to SQL
+source_restore_match=true
+~~~
+
+**Điều kiện đạt:** archive đáng tin có thể được liệt kê và phục hồi vào đích trống riêng; giá trị hàng và quan hệ trong manifest khớp; container và tệp tạm đúng mục tiêu đã được xóa. Nếu archive tồn tại nhưng restore hoặc đối chiếu thất bại, chưa thể xem phục hồi là đạt.
+
+Bằng chứng này chỉ hỗ trợ nhận định rằng dump/restore logic đã chạy trên database tổng hợp nhỏ được cung cấp, bằng image PostgreSQL 18.7 đã kiểm tra. Bằng chứng không nói gì về role, tablespace, cấu hình host, extension, thông tin xác thực, hệ thống bên ngoài, toàn bộ cluster, thời gian phục hồi production, lưu giữ bản sao, mất địa điểm hay PITR.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và cách khôi phục an toàn</h2>
+
+- **Triệu chứng:** lệnh sao lưu báo thành công nhưng không có artifact dùng được. **Nguyên nhân có thể:** bỏ qua đường dẫn đầu ra, quyền, dung lượng hoặc cảnh báo stderr. **Chẩn đoán:** kiểm tra exit status, đường dẫn chính xác, dung lượng byte, checksum và cảnh báo dump. **Khôi phục:** giữ nguyên nguồn, sửa đường dẫn cách ly hoặc dung lượng, tạo artifact mới rồi lặp lại bước kiểm tra và phục hồi.
+- **Triệu chứng:** mọi bảng mong đợi được phục hồi nhưng thiếu role hoặc quyền. **Nguyên nhân có thể:** coi archive `pg_dump` của một database là sao lưu toàn cluster, hoặc quên lab chủ ý dùng `--no-owner --no-acl`. **Chẩn đoán:** so mục tiêu phục hồi với phương pháp archive và tùy chọn restore. **Khôi phục:** xác định quy trình riêng đã được rà soát cho đối tượng toàn cục, chủ sở hữu và đặc quyền; không tự suy đoán role cho hệ thống có giá trị.
+- **Triệu chứng:** số hàng khớp nhưng lượt ghi danh thuộc nhầm người học hoặc khóa học. **Nguyên nhân có thể:** chỉ kiểm tra số lượng. **Chẩn đoán:** so khóa và nối hàng con qua cả hai khóa ngoại tới hàng cha mong đợi. **Khôi phục:** dừng việc chấp nhận khôi phục, giữ nguyên nguồn lẫn artifact, điều tra ánh xạ hoặc archive trước khi chuyển dịch vụ sang đích.
+- **Triệu chứng:** restore lỗi vì thiếu role, extension hoặc đặc quyền tham chiếu. **Nguyên nhân có thể:** đích thiếu đối tượng hoặc phụ thuộc không nằm trong archive một database, hoặc owner/ACL không khớp cách restore dự định. **Chẩn đoán:** đọc lỗi restore đầu tiên, danh sách nội dung archive và danh mục phụ thuộc của đích. **Khôi phục:** dựng đích cách ly mới có đủ phụ thuộc đã rà soát, chọn hành vi owner/ACL rõ ràng rồi thử lại; không bù bằng cách cấp quyền production quá rộng.
+- **Triệu chứng:** một archive không rõ nguồn sắp được phục hồi vào database tin cậy. **Nguyên nhân có thể:** xem tệp như dữ liệu thụ động. **Chẩn đoán:** xác minh ai kiểm soát superuser ở nguồn và kiểm tra archive trước khi thực thi. **Khôi phục:** dừng trước restore, dùng đích dùng một lần, cách ly để phân tích; PostgreSQL cảnh báo restore có thể chạy mã do superuser nguồn chọn.
+- **Triệu chứng:** một lần restore nhỏ thành công được mô tả là bằng chứng PITR hoặc RTO production. **Nguyên nhân có thể:** khái quát hóa vượt khỏi phương pháp và môi trường đã thử. **Chẩn đoán:** đối chiếu phát biểu với artifact, server, phụ thuộc, thời gian và các bước phục hồi thực tế. **Khôi phục:** thu hẹp phát biểu hoặc thực hiện bài tập phục hồi riêng đã được duyệt bằng phương pháp và môi trường đại diện.
+
+<h2 id="recap-reflection">Tóm tắt và suy ngẫm</h2>
+
+Tệp sao lưu là một artifact cần kiểm tra; restore thành công cùng phép kiểm tra giá trị và quan hệ quan trọng là bằng chứng phục hồi mạnh hơn. Phương pháp quyết định những gì được gồm và bị bỏ qua. `pg_dump`/`pg_restore` chuyển được một database; đối tượng toàn cluster và khôi phục về một thời điểm cần quy trình khác. Hãy tin cậy nguồn archive, dùng đích riêng, đối chiếu manifest và nêu chính xác giới hạn bằng chứng.
+
+Áp dụng: chọn một database bạn quan tâm và viết hồ sơ phục hồi trước khi chọn lệnh. Nêu loại sự cố đang chuẩn bị ứng phó, dữ liệu và quan hệ cần giữ, quyết định RPO/RTO, nơi lưu artifact, nguồn restore đáng tin, phụ thuộc của đích và các phép kiểm tra cho thấy hệ thống đã phục hồi sẵn sàng. Đánh dấu mọi mục còn cần quyết định của chủ sở hữu hoặc nhóm vận hành.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agent</h2>
+
+**Lỗi agent dễ mắc:** coi exit status bằng 0 là một bản sao lưu đã được kiểm chứng; đề xuất `pg_dump` làm phương pháp sao lưu toàn cluster hoặc PITR; restore đè lên nguồn duy nhất; so số hàng mà không kiểm tra quan hệ khóa; bỏ qua role, extension hoặc `--no-owner --no-acl`; hay phục hồi dump từ nguồn không đáng tin.
+
+**Rà soát:** yêu cầu phiên bản PostgreSQL và phương pháp chính xác, nội dung gồm/bị bỏ qua, đích riêng, quyết định tin cậy nguồn, manifest có quan hệ, log cùng kết quả restore và bằng chứng cleanup. Phân biệt kết quả đã xác minh với mục tiêu mới được lên kế hoạch. Mọi phát biểu về khả năng phục hồi, RPO, RTO, lưu giữ hay mất địa điểm cần kèm phạm vi bằng chứng.
+
+**Prompt/spec mẫu:** “Rà hồ sơ phục hồi PostgreSQL tổng hợp này. Tách bằng chứng thật khỏi giả định; xác định đây là dump logic một database, sao lưu cluster hay PITR; đối chiếu manifest đã phục hồi gồm quan hệ khóa ngoại; chỉ ra role/phụ thuộc còn thiếu và rủi ro nguồn không đáng tin; rồi chỉ nêu các tuyên bố phục hồi mà lần thử đã ghi nhận hỗ trợ. Không chạy lệnh trên production.”
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- PostgreSQL 18, [Backup and Restore](https://www.postgresql.org/docs/18/backup.html): phân biệt SQL dump, sao lưu cấp hệ thống tệp và continuous archiving.
+- PostgreSQL 18, [Tài liệu pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html): mô tả export nhất quán của một database và custom archive; giải thích `pg_dump` không gồm role hoặc tablespace toàn cluster.
+- PostgreSQL 18, [Tài liệu pg_restore](https://www.postgresql.org/docs/18/app-pgrestore.html): mô tả phục hồi archive, xử lý lỗi, hành vi đích, tùy chọn owner/ACL và cảnh báo về mã do superuser nguồn chọn.
+- PostgreSQL 18, [Tài liệu pg_dumpall](https://www.postgresql.org/docs/18/app-pg-dumpall.html): mô tả export database toàn cluster cùng các đối tượng toàn cục.
+- NIST, [SP 800-34 Rev. 1](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf#page=31), §3.2, tr.17: cung cấp định nghĩa RTO và RPO trong hướng dẫn lập kế hoạch dự phòng tổng quát; không phải hướng dẫn dùng công cụ PostgreSQL.

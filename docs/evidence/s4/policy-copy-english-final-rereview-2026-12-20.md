@@ -1,0 +1,34 @@
+# S4 English policy-copy final rereview
+
+- Reviewer: `/root/s4_policy_english_final_review` (independent AI reviewer)
+- Date: 2026-12-20
+- Result: three minor copy findings; the source-checked product claims listed below are otherwise supported by local implementation.
+
+## Scope
+
+Read `AGENTS.md`, `PROMPT.md`, `docs/slices/S4-certificates.md`, `docs/slices/S4-implementation-plan.md`, ADR 0008, ADR 0009, the current English Privacy/Terms/About and certificate strings in `messages/en.json`, their relevant routes and renderers, and local source needed to check the factual claims. No tests, builds, servers, or databases were run. No product or test files were edited.
+
+## Findings
+
+| Severity | File:line                   | Issue                                                                                                                                                                               | Why                                                                                                                                                                                                                                                                                          | Suggested fix                                                                                                                                         |
+| -------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Minor    | `messages/en.json:47-48,75` | The policy says a name appears in Bluv-learn “previews,” but the local implementation has a public verification page and link, not a separate preview renderer or preview metadata. | `src/app/[locale]/verify/[code]/page.tsx` renders the verification details and only sets title/robots/referrer metadata; the share control creates a link to this page. The wording can suggest an additional first-party surface that does not exist.                                       | Replace “share links and previews” with “pages opened through your verification link.” Keep the separate caveat about copies held outside Bluv-learn. |
+| Minor    | `messages/en.json:39,43`    | “The current export does not include guest progress” leaves unclear whether imported guest completions are excluded too.                                                            | Guest import writes accepted completions into account-owned `lesson_progress`; the export includes all of that user’s completion rows. Only guest progress that remains in browser storage is outside the export.                                                                            | Say “The current export does not include guest progress still stored in this browser.”                                                                |
+| Minor    | `messages/en.json:56,71`    | “A failed request returns an unavailable response” is broader than the behavior described.                                                                                          | A valid deletion request reaches the unconfigured sender and returns HTTP 503 `email_unavailable`; other failures can return authentication, origin, validation, or rate-limit responses. The transaction rollback means the sender failure does not persist deletion or session revocation. | Narrow this to “With the current unconfigured email sender, an otherwise valid deletion request returns an unavailable response…”                     |
+
+## Areas checked with no findings
+
+- **Deletion and email availability:** the auth and account-deletion services inject `unconfiguredEmailSender`; the deletion route maps its error to 503. The deletion transaction rolls back the pending-deletion row and session deletion when sending fails. The 30-day deadline is established by the local deletion service, and `scripts/purge-expired-accounts.mjs` is an explicit operator-run, local-only purge path.
+- **Guest progress and browser storage:** guest progress uses browser `localStorage`; import merges progress into the account and leaves the browser copy in place. The About-page warning that browser data may be lost if storage is cleared or unavailable is supported.
+- **Account export fields:** the endpoint exports profile name, email, preferred locale, and completed-lesson records. It does not export browser-held guest progress, assessment attempts, or certificates. Assessment attempts and certificates are stored separately from the exported completion rows.
+- **Certificate name and consent:** the issue form captures a display-name snapshot and defaults public-name consent off. Public verification returns the name only while consent is active; withdrawal clears consent while retaining certificate status; owner downloads omit the name after withdrawal. The SVG carries the platform-certificate / non-accredited disclaimer.
+- **Attempt and content-version claims:** assessment sessions and stored attempts carry a content-version ID. History resolves the recorded version, while certificate eligibility requires the completed lessons and first qualifying book-final attempt to match the same version.
+- **Routes and availability wording:** Privacy, Terms, and About are locale-prefixed routes. Their shared page labels the content as a local preview and the English Privacy/Terms introductions identify the copy as draft. The copy does not promise production availability or claim a legal jurisdiction.
+
+## Limitations
+
+This was a static, source-code review; no route was executed and no database state was inspected. Local code shows the sender is hardwired to an unconfigured adapter, but this review cannot establish any deployed environment’s configuration, email delivery, purge schedule, or operational data handling. The review did not assess legal sufficiency or make legal conclusions. It did not include human editorial, security, or qualified legal review, and it does not establish accessibility conformance.
+
+## Reviewer disclaimer
+
+This is an AI-generated review, not human editorial or security approval and not legal advice or a legal opinion. Human editorial/security review and qualified human legal/policy-copy review remain necessary before publication or release, including resolution of owner-provided jurisdiction and controller details.

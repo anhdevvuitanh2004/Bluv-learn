@@ -1,6 +1,8 @@
 import { lstat, readFile, realpath } from 'node:fs/promises';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { bookManifestSchema, bookSlugSchema, lessonFrontmatterSchema } from '../schemas';
+import { getLessonSectionOutline } from '../domain/lesson-sections';
+import type { LessonSection, Locale } from '../application/content-reader';
 
 export type BookManifest = ReturnType<typeof bookManifestSchema.parse>;
 
@@ -15,12 +17,28 @@ export type RepositoryBook = {
 export type RepositoryLesson = {
   lessonId: string;
   lessonTitle: string;
+  summary: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  estimatedMinutes: number;
+  prerequisites: string[];
+  tags: string[];
+  lastVerified: string;
+  sectionOutline: LessonSection[];
   content: string;
-  contentLocale: 'en' | 'vi';
-  availableLocales: Array<'en' | 'vi'>;
+  contentLocale: Locale;
+  availableLocales: Locale[];
 };
 
-type LessonSource = { title: string; body: string };
+type LessonSource = {
+  title: string;
+  summary: string;
+  level: 'beginner' | 'intermediate' | 'advanced';
+  estimatedMinutes: number;
+  prerequisites: string[];
+  tags: string[];
+  lastVerified: string;
+  body: string;
+};
 
 function isWithin(root: string, path: string): boolean {
   const pathFromRoot = relative(root, path);
@@ -111,7 +129,16 @@ function parseFrontmatter(source: string): LessonSource | null {
   }
   const parsed = lessonFrontmatterSchema.safeParse(frontmatter);
   if (!parsed.success) return null;
-  return { title: parsed.data.title, body: source.slice(match[0].length) };
+  return {
+    title: parsed.data.title,
+    summary: parsed.data.summary,
+    level: parsed.data.level,
+    estimatedMinutes: parsed.data.estimatedMinutes,
+    prerequisites: parsed.data.prerequisites,
+    tags: parsed.data.tags,
+    lastVerified: parsed.data.lastVerified,
+    body: source.slice(match[0].length),
+  };
 }
 
 async function readLessonSource(
@@ -159,6 +186,13 @@ export async function readRepositoryLesson(
   return {
     lessonId,
     lessonTitle: selectedSource.title,
+    summary: selectedSource.summary,
+    level: selectedSource.level,
+    estimatedMinutes: selectedSource.estimatedMinutes,
+    prerequisites: selectedSource.prerequisites,
+    tags: selectedSource.tags,
+    lastVerified: selectedSource.lastVerified,
+    sectionOutline: getLessonSectionOutline(selectedSource.body) satisfies LessonSection[],
     content: selectedSource.body,
     contentLocale,
     availableLocales,

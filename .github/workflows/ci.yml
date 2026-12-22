@@ -157,4 +157,4 @@ jobs:
       - name: Build digest-pinned image
         env:
           NODE_IMAGE: ${{ vars.NODE_24_24_IMAGE_REF }}
-        run: docker build --build-arg NODE_IMAGE="$NODE_IMAGE" --tag bluv-learn:ci .
+        run: pnpm docker:build --build-arg NODE_IMAGE="$NODE_IMAGE" --tag bluv-learn:ci

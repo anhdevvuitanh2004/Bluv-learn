@@ -1,0 +1,79 @@
+---
+title: "Requirements to cases and boundaries"
+summary: "Break a rule into observable cases and sample normal, boundary, and meaningful negative inputs."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["01-the-value-of-feedback"]
+tags: ["testing", "test-design", "boundaries"]
+lastVerified: "2026-12-17"
+sources: ["https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "https://vitest.dev/guide/learn/writing-tests"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You will turn a short requirement into setup/action/expected-result cases, identify boundaries and meaningful negative cases, and flag missing semantics instead of inventing them. This is lesson 2 of 7; it builds on the feedback loop in lesson 1 and prepares you to select a test boundary.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A requirement describes allowed behavior. A test case makes one part of that behavior observable. Write each case as **given a known state, when an action occurs, then a result should be observed**. The setup must establish the facts that make the expectation valid. The action must exercise the rule. The expected result should be concrete enough that two people can agree whether it happened.
+
+Most input spaces are too large to test every possible value. Equivalence partitioning groups inputs expected to behave the same under a rule; boundary-value analysis samples around a threshold where behavior changes. These techniques help select representative cases. They do not prove every value in a group behaves correctly, and they do not replace product judgment.
+
+A useful negative case targets a real rejection rule. “A sixth accepted attempt is refused” tests the limit. A random malformed string may not test that policy unless the requirement says how malformed input should be handled. Always trace each test row to a clause. If the clause leaves a result unclear, record a question rather than encoding a guess.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Use this complete repository policy card: “A learner may submit five accepted attempts per assessment and immutable content version within a rolling 24-hour window. After an accepted submission, another is allowed only after a 60-second cooldown. Rejected submissions do not consume attempts.” The counter key is `(user, assessment, immutable content version)`; another assessment or version has a separate count. At exactly 60 seconds the cooldown has elapsed. A timestamp exactly 24 hours old is outside the rolling window because the repository counts only timestamps later than the cutoff.
+
+The case table should make the acceptance and expiry boundaries observable rather than treating the limit as a lifetime cap:
+
+| Existing accepted submissions for this key | New submission | Expected result |
+| --- | --- | --- |
+| 3, with cooldown elapsed | 4th | Accepted |
+| 4, with cooldown elapsed | 5th | Accepted |
+| 5 still inside the window | 6th | Rejected; accepted count stays 5 |
+| 1 latest accepted 59 seconds ago; fewer than 5 in window | next | Rejected; count unchanged |
+| 1 latest accepted 60 or 61 seconds ago; fewer than 5 in window | next | Accepted |
+
+For expiry, start with five accepted submissions for the same key and no later accepted submission. When the oldest is `23:59:59.999` old, all five still count and the next submission is rejected. At exactly 24 hours (`24:00:00.000`) after that oldest submission, it is outside the window; four remain, and the next is eligible because the latest accepted submission is also more than 60 seconds old. The earlier rejected sixth submission added no timestamp, so it did not change this result.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete policy input, no environment required
+
+This is a complete paper lab; no account, assessment service, clock fixture, or command is needed.
+
+**Complete starting input:** policy card and counter key are the ones above. For the expiry case, five accepted timestamps are `T-4m`, `T-3m`, `T-2m`, `T-1m`, and `T`, all for assessment `A` and version `v1`; the attempted sixth submission at the cap is rejected. No other accepted submission occurs before the expiry checks. A separate assessment `B` and version `v2` have zero accepted submissions.
+
+1. Fill the table for the 4th, 5th, and 6th submissions, then for cooldown ages 59, 60, and 61 seconds.
+2. For key `(A, v1)`, evaluate again when the oldest timestamp is `23:59:59.999` old and at exactly `24:00:00.000` old.
+3. State the count for `(A, v1)` before and after each check, and explain why `(B, v1)` and `(A, v2)` do not share that count.
+4. Identify which rejected submissions produce no attempt record and therefore cannot increase the accepted count.
+
+**Checkable output:** the 4th and 5th are accepted when cooldown permits; the 6th is rejected with count still 5; at 59 seconds the request is rejected without consuming an attempt, while at 60 and 61 seconds it is eligible if below the cap. At `23:59:59.999` all five timestamps count and the request is rejected; at exactly `24:00:00.000` the oldest timestamp no longer counts, so the request is eligible with count 4. The other assessment/version each starts at zero. The lab passes when every expected result follows from the card and the expiry boundary is explicit. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Only ordinary inputs are tested.** Compare the table with every threshold; add values below, at, and above the point where behavior changes.
+- **A test includes an unrelated invalid value.** Ask which rule that input distinguishes. If no clause answers, remove it or record a requirement question.
+- **The exact boundary has no expected result.** Re-read the wording. If it does not define inclusivity, do not infer it from an implementation; ask the owner and update the case after resolution.
+- **The table has many rows but weak coverage.** Trace each row to a clause and remove duplicates that test the same condition without adding a distinct observation.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+Your matrix is ready when a reviewer can reconstruct the expected result from the policy alone. Cases are samples chosen for information, not a count of how many test lines were written.
+
+Transfer: for a file upload cap, create below/at/above cases. If the product says only “maximum size 10 MB,” write down what unit and inclusivity questions must be answered before the boundary expectation is fixed.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may invent an inclusive boundary, add arbitrary malformed inputs, or assert an internal method call unrelated to the requirement. Review each row against its source clause; check that normal, boundary, and negative cases distinguish real behaviors; keep ambiguous requirements visible.
+
+Sample prompt/spec:
+
+> Create cases only from this policy card. Include normal, boundary, and meaningful negative cases with setup/action/expected result. For any missing boundary semantics, ask a question instead of choosing an interpretation.
+
+<h2 id="sources">Sources</h2>
+
+- [ISTQB CTFL Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), chapter 4 — equivalence partitioning, boundary-value analysis, and test analysis/design terminology.
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — executable test declarations and assertions. Project dependency: Vitest 5.1.2.

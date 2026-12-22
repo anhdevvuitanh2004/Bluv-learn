@@ -1,0 +1,70 @@
+---
+title: "Fixture, test double và tính xác định"
+summary: "Chủ động kiểm soát thời gian và trạng thái dùng chung, đồng thời hiểu điều test double không thể chứng minh."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["03-unit-tests", "04-integration-tests"]
+tags: ["testing", "fixtures", "determinism", "vitest"]
+lastVerified: "2026-12-17"
+sources: ["https://vitest.dev/guide/mocking/timers", "https://vitest.dev/api/vi.html", "https://vitest.dev/guide/learn/setup-teardown"]
+sourceHash: "fdb2e1e3b162dfa820d6df7c9786428ad74273583f8a1adfd0c799be1d32d106"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể nhận diện đầu vào thời gian và trạng thái dùng chung không được kiểm soát, chọn fixture hoặc test double phù hợp với câu hỏi và khôi phục an toàn trạng thái toàn cục. Đây là bài 5/7; bài áp dụng các ranh giới unit/tích hợp trước khi kiểm thử qua trình duyệt.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Fixture là bối cảnh đã biết của bài kiểm thử: bản ghi, đồng hồ, cấu hình hay trạng thái trình duyệt. Test double thay thế một thành phần cộng tác. Stub cung cấp phản hồi; fake có thể mô phỏng hành vi đơn giản; mock thường ghi nhận tương tác. Các công cụ này hữu ích khi thành phần cộng tác thật không liên quan câu hỏi hoặc quá tốn kém, nhưng độ trung thực có giới hạn. Đồng hồ giả cho biết quy tắc phản ứng với thời điểm chọn trước ra sao; nó không chứng minh đồng hồ hệ điều hành hay bộ lập lịch bên ngoài hoạt động đúng.
+
+Tính xác định nghĩa là cùng đầu vào được kiểm soát tạo cùng kết quả quan sát. Thời gian, ngẫu nhiên, bản ghi có thể thay đổi, thứ tự chạy, mạng và biến môi trường đều có thể phá kỳ vọng đó. Hãy nhận diện từng phụ thuộc thay vì thêm thời gian chờ tùy tiện. Chờ lâu hơn có thể che cuộc đua nhưng không kiểm soát nguyên nhân.
+
+Khi test dùng fake timer toàn cục hoặc thay một giá trị toàn cục, cần khôi phục kể cả khi assertion lỗi. Vitest cung cấp lifecycle hook và API fake timer; chọn phạm vi nhỏ nhất rồi đặt cleanup trong `afterEach` hoặc teardown chắc chắn. Nếu bài chỉ cần một giá trị deadline thì đồng hồ được inject có thể gọn và cục bộ hơn thay đổi thời gian toàn cục.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Chính sách deadline cho phép gửi trước 12:00:00 và từ chối tại hoặc sau 12:00:00. Test chập chờn đọc giờ thật: lần chạy bắt đầu ngay trước trưa thì đạt, lần sau bắt đầu muộn hơn thì trượt dù mã không đổi.
+
+Trước hết xác định câu hỏi: quy tắc đủ điều kiện tại deadline. Thay đồng hồ thật bằng thời gian cụ thể. Kiểm tra 11:59:59 được chấp nhận, 12:00:00 bị từ chối và 12:00:01 cũng bị từ chối. Riêng test thứ hai lại sửa bản ghi `progress` dùng chung và bỏ quên trạng thái hoàn thành. Test sau đó bắt đầu với dữ liệu sai. Hãy tạo mới bản ghi mỗi test hoặc reset nó ở setup. Kiểm soát đồng hồ và cô lập fixture giải quyết hai nguồn biến động khác nhau.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: fixture giả lập đầy đủ, không cần môi trường
+
+Đây là bài giấy hoàn chỉnh, không phải lần chạy Vitest. Không cần fixture timer, tệp setup, lệnh chạy hay dữ liệu bên ngoài.
+
+**Đầu vào đầy đủ:** deadline là `12:00:00`; bài nộp được chấp nhận trước mốc này và bị từ chối tại hoặc sau đó. Các thời điểm cần xét: `11:59:59`, `12:00:00`, `12:00:01`. Bản ghi tiến độ dùng chung `P1` bắt đầu là `complete=false`. Test `starts incomplete` đọc giá trị này; test `saves completion` đổi nó thành `true` nhưng biến thể có lỗi không cleanup. Một test riêng bật timer giả toàn cục nhưng không khôi phục; test tiếp theo cần callback timer thật một giây, không tiến đồng hồ giả, nên quan sát `pending` thay vì `called`.
+
+1. Tính ba kết quả deadline từ quy tắc đã viết.
+2. Điền kết quả P1 cho cả hai thứ tự: `starts incomplete` rồi `saves completion`, và thứ tự đảo lại. Nêu assertion nào trượt nếu không reset.
+3. Giải thích vì sao ca timer có `pending` khi fake time còn bật và thao tác cleanup nào khôi phục điều kiện mong muốn.
+4. Thể hiện một `P1` mới cho mỗi test và ghi hành vi bên ngoài nào mô hình trên giấy chưa kiểm tra.
+
+**Kết quả có thể kiểm tra:** các kết quả deadline là `11:59:59=accepted`, `12:00:00=rejected`, `12:00:01=rejected`; nếu không reset, test `saves completion` rồi `starts incomplete` khiến test sau quan sát `true` thay vì `false`; timer rò khiến callback `pending` cho đến khi fake time được tiến. Khi mỗi test có `P1` mới và timer được khôi phục, cả hai thứ tự đều bắt đầu từ `false` và ca timer thật dùng đồng hồ như đã nêu. Bảng đạt khi chỉ ra assertion trượt và hai bước cleanup độc lập. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Thêm sleep cho đến khi test đạt.** Ghi lại phụ thuộc không kiểm soát và kiểm soát tại seam; delay không bảo đảm điều kiện ổn định.
+- **Fake timer rò sang test khác.** Bổ sung teardown đáng tin cậy rồi chạy test liền kề riêng và sau test này.
+- **Đối tượng dùng chung bắt đầu từ trạng thái lần trước.** So giá trị trước/sau; tạo fixture mới hoặc reset đúng phần mà test sở hữu.
+- **Coi fake là bằng chứng tích hợp thật.** Nêu ranh giới fake bỏ qua và thêm kiểm tra ranh giới thật khi cần.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Báo cáo đạt khi thời gian, dữ liệu thay đổi và cleanup đều rõ ràng, đồng thời test tập trung ổn định khi chạy lặp và đổi thứ tự. Chọn double để trả lời câu hỏi cụ thể, không phải để mọi test giả làm production.
+
+Chuyển giao: với kết quả gợi ý ngẫu nhiên, hãy chọn inject seed xác định hay inject hàm lựa chọn. Nêu hành vi test kiểm tra và thuộc tính ngẫu nhiên thật nào vẫn chưa được chứng minh.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể thêm sleep, đóng băng thời gian toàn cục mà không khôi phục hoặc gọi fake là test database thật. Yêu cầu liệt kê đầu vào không xác định, seam kiểm soát, bằng chứng cleanup và ranh giới còn chưa test.
+
+Mẫu yêu cầu:
+
+> Chẩn đoán tình huống trên giấy với dữ kiện thời gian và fixture đầy đủ. Đề xuất một seam kiểm soát, một kiểm tra cleanup và phần tích hợp riêng còn cần thiết. Không thêm sleep.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [Vitest: Timers](https://vitest.dev/guide/mocking/timers) và [Vitest `vi` API](https://vitest.dev/api/vi.html) — fake timer và thời gian hệ thống được mô phỏng. Phiên bản dự án: Vitest 5.1.2.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — lifecycle hook để cô lập và khôi phục fixture.

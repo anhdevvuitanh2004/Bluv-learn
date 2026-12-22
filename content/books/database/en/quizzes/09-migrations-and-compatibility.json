@@ -1,0 +1,138 @@
+{
+  "id": "database-09-migrations-and-compatibility",
+  "lessonId": "09-migrations-and-compatibility",
+  "questions": [
+    {
+      "id": "db09-q01",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "What is the main purpose of an expand, migrate, contract rollout?",
+      "options": [
+        { "id": "db09-q01-a", "text": "Run one destructive schema change before deploying any application code." },
+        {
+          "id": "db09-q01-b",
+          "text": "Keep each intermediate schema and application version compatible while data and behavior move."
+        },
+        { "id": "db09-q01-c", "text": "Guarantee zero downtime for every database and deployment model." },
+        { "id": "db09-q01-d", "text": "Use a down migration to restore every previous data value automatically." }
+      ],
+      "correctOptionId": "db09-q01-b",
+      "explanations": {
+        "db09-q01-a": "Starting with a destructive change can break old code that still runs or may be needed for rollback.",
+        "db09-q01-b": "The stages make compatibility explicit while schema, code, and data move through known intermediate states.",
+        "db09-q01-c": "This is a planning pattern, not a universal availability guarantee; locks and deployment behavior still matter.",
+        "db09-q01-d": "Reverting schema or code does not necessarily reverse a backfill or restore deleted data."
+      }
+    },
+    {
+      "id": "db09-q02",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "The supplied course rows have duplicate titles. Who should define a stable slug collision rule?",
+      "options": [
+        { "id": "db09-q02-a", "text": "The migration should invent a rule from whichever rows it visits first." },
+        { "id": "db09-q02-b", "text": "The database should silently append a random suffix." },
+        {
+          "id": "db09-q02-c",
+          "text": "The product owner should define the behavior; the migration should apply that deterministic rule."
+        },
+        { "id": "db09-q02-d", "text": "The old application version should choose a different rule on each retry." }
+      ],
+      "correctOptionId": "db09-q02-c",
+      "explanations": {
+        "db09-q02-a": "Order-dependent guesses can produce unstable values and encode an unapproved product decision.",
+        "db09-q02-b": "Random values do not communicate the intended product behavior or provide a reproducible mapping.",
+        "db09-q02-c": "Slug meaning and collision behavior are product decisions; once supplied, the migration can apply them consistently.",
+        "db09-q02-d": "A changing rule makes retries and validation unreliable and does not define stable identity."
+      }
+    },
+    {
+      "id": "db09-q03",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "State B1 has a nullable slug column. Version N still runs and can create rows without a slug; N+1 tolerates NULL. What is the safe conclusion?",
+      "options": [
+        { "id": "db09-q03-a", "text": "Contract immediately because the existing rows were backfilled once." },
+        {
+          "id": "db09-q03-b",
+          "text": "Keep the field nullable and defer contract until old writers stop and missing values are checked again."
+        },
+        { "id": "db09-q03-c", "text": "Make N+1 reject every read while any slug is NULL." },
+        { "id": "db09-q03-d", "text": "Assume the old version will infer the slug from the title." }
+      ],
+      "correctOptionId": "db09-q03-b",
+      "explanations": {
+        "db09-q03-a": "A still-active old writer can create new NULL rows after that one-time backfill.",
+        "db09-q03-b": "The compatibility state must account for old writes; stop those writers, complete the backfill, and verify before enforcing the invariant.",
+        "db09-q03-c": "N+1 is specifically designed to tolerate a missing slug during the intermediate state.",
+        "db09-q03-d": "Version N does not know about the new field, so the plan cannot assume it will populate it."
+      }
+    },
+    {
+      "id": "db09-q04",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "After moving from B1 to B2, the team rolls application code back to N. What does that rollback do to the completed slug backfill?",
+      "options": [
+        { "id": "db09-q04-a", "text": "It automatically removes the slug column and restores every previous row." },
+        {
+          "id": "db09-q04-b",
+          "text": "It leaves schema and backfilled data in place; code rollback and data recovery are separate decisions."
+        },
+        { "id": "db09-q04-c", "text": "It proves that state C is also compatible with N." },
+        { "id": "db09-q04-d", "text": "It reverses only rows whose titles were duplicated." }
+      ],
+      "correctOptionId": "db09-q04-b",
+      "explanations": {
+        "db09-q04-a": "Changing application code does not automatically run a schema rollback or reconstruct the old data state.",
+        "db09-q04-b": "At B, N can be a planned code rollback while the expanded schema and completed backfill remain; restoring data needs its own plan.",
+        "db09-q04-c": "C requires a slug and can reject N's inserts, so it is not compatible with old writes that omit the field.",
+        "db09-q04-d": "A code rollback does not selectively reverse data based on title collisions."
+      }
+    },
+    {
+      "id": "db09-q05",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "A reviewer says every PostgreSQL ALTER TABLE operation takes the same lock, so no per-command review is needed. What should the team do?",
+      "options": [
+        { "id": "db09-q05-a", "text": "Accept it because a migration tool hides lock behavior." },
+        {
+          "id": "db09-q05-b",
+          "text": "Check the exact PostgreSQL version and subform because lock requirements and work can vary."
+        },
+        { "id": "db09-q05-c", "text": "Assume every ALTER TABLE is lock-free if the column is nullable." },
+        { "id": "db09-q05-d", "text": "Replace the review with a successful application build." }
+      ],
+      "correctOptionId": "db09-q05-b",
+      "explanations": {
+        "db09-q05-a": "A migration runner does not remove PostgreSQL's operation-specific lock and scan behavior.",
+        "db09-q05-b": "PostgreSQL documents subform-specific behavior; ACCESS EXCLUSIVE is the default unless a form states otherwise.",
+        "db09-q05-c": "Nullability alone does not establish the lock or work required by every ALTER TABLE form.",
+        "db09-q05-d": "A build does not inspect database lock behavior or representative data effects."
+      }
+    },
+    {
+      "id": "db09-q06",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "When is it reasonable to enforce a new required slug?",
+      "options": [
+        {
+          "id": "db09-q06-a",
+          "text": "After every active and approved rollback writer supplies it, old writers are retired, and stored rows are validated."
+        },
+        { "id": "db09-q06-b", "text": "As soon as the nullable column is added." },
+        { "id": "db09-q06-c", "text": "Before defining how duplicate titles map to unique values." },
+        { "id": "db09-q06-d", "text": "Whenever the newest application version happens to be healthy." }
+      ],
+      "correctOptionId": "db09-q06-a",
+      "explanations": {
+        "db09-q06-a": "Contract only after the write paths and stored rows satisfy the invariant, including versions retained for rollback.",
+        "db09-q06-b": "The nullable expansion is an intermediate state; old writers may still omit the field.",
+        "db09-q06-c": "Without a defined deterministic mapping, backfill and uniqueness checks have no product rule to validate.",
+        "db09-q06-d": "One healthy version does not prove that overlapping writers or rollback candidates are compatible."
+      }
+    }
+  ]
+}

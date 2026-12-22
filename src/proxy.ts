@@ -5,6 +5,7 @@ import { routing } from './i18n';
 import { contentSecurityPolicy } from './shared';
 
 const localeMiddleware = createMiddleware(routing);
+const certificateDownloadContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
 
 export function proxy(request: NextRequest) {
   const nonce = randomBytes(18).toString('base64');
@@ -15,8 +16,9 @@ export function proxy(request: NextRequest) {
   const locale = request.nextUrl.pathname.split('/')[1];
   if (locale === 'en' || locale === 'vi') requestHeaders.set('x-locale', locale);
   const path = request.nextUrl.pathname;
+  const isLocalizedApi = /^\/(?:en|vi)\/api(?:\/|$)/.test(path);
   const response =
-    path === '/api' || path.startsWith('/api/')
+    path === '/api' || path.startsWith('/api/') || isLocalizedApi
       ? NextResponse.next({ request: { headers: requestHeaders } })
       : localeMiddleware(
           new NextRequest(request.url, {
@@ -25,9 +27,15 @@ export function proxy(request: NextRequest) {
           }),
         );
   response.headers.set('Content-Security-Policy', policy);
+  if (/^\/(?:en|vi)\/api\/certificates\/[^/]+\/download$/.test(path)) {
+    response.headers.set('Content-Security-Policy', certificateDownloadContentSecurityPolicy);
+  }
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'no-referrer');
   response.headers.set('Permissions-Policy', 'camera=(), geolocation=(), microphone=(), payment=(), usb=()');
+  if (/^\/(?:en|vi)\/verify\/[A-Za-z0-9_-]{43}$/.test(path)) {
+    response.headers.set('Cache-Control', 'no-store');
+  }
   return response;
 }
 

@@ -1,0 +1,208 @@
+---
+title: "Giao dịch và tính đồng thời"
+summary: "Phân biệt thay đổi tất cả-hoặc-không với khả năng quan sát khi chạy đồng thời, rồi bảo vệ một bất biến bằng quy tắc cơ sở dữ liệu có thể thực thi."
+level: "beginner"
+estimatedMinutes: 60
+prerequisites: ["05-normalization"]
+tags: ["database", "transactions", "concurrency", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/tutorial-transactions.html", "https://www.postgresql.org/docs/18/transaction-iso.html", "https://www.postgresql.org/docs/18/indexes-partial.html"]
+sourceHash: "c3d7543a810c085bc17d989c2f7c5bc5a8c7ee33ce04154f8ae9429d312b4e03"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài này, bạn có thể giải thích một giao dịch gom những gì và thao tác rollback hủy những thay đổi nào. Bạn phân biệt được tính nguyên tử—các lần ghi liên quan có cùng hiệu lực hay không—với tính cô lập—các giao dịch đồng thời quan sát nhau như thế nào. Bạn có thể lần theo cuộc đua đọc-rồi-chèn, dùng unique partial index của PostgreSQL để bảo vệ một bất biến đã nêu, và diễn giải kết quả xung đột duy nhất của lần chèn cạnh tranh mà không coi mọi lỗi đều có thể thử lại.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Giao dịch tạo ranh giới cho một nhóm việc liên quan trong cơ sở dữ liệu. Trong PostgreSQL, `BEGIN` mở khối giao dịch tường minh, `COMMIT` làm các thay đổi thành công được công bố như một đơn vị, còn `ROLLBACK` hủy các thay đổi của khối đó. Nếu một thao tác phải tạo cả hàng lượt làm bài lẫn các hàng câu trả lời, đặt các lần ghi vào cùng giao dịch giúp tránh xác nhận một kết quả nửa chừng. Đây là tính nguyên tử: các thay đổi thông thường trên bảng của giao dịch hoặc cùng commit, hoặc không thay đổi nào được commit.
+
+Tính nguyên tử không quyết định thao tác đồng thời nào được phép thắng. Tính cô lập mô tả công việc song song có thể quan sát nhau ra sao. Mức Read Committed mặc định của PostgreSQL cấp cho mỗi câu lệnh một snapshot gồm dữ liệu đã commit trước khi câu lệnh bắt đầu. Vì vậy, hai `SELECT` trong cùng một giao dịch vẫn có thể nhìn thấy dữ liệu đã commit khác nhau. Truy vấn không tìm thấy hàng nào không giữ chỗ cho sự vắng mặt ấy. Hai phiên có thể cùng thấy “chưa có gì” rồi cùng thử tạo một mục logic giống nhau.
+
+Với quy tắc chính xác là “mỗi người học và bài kiểm tra chỉ có tối đa một lượt đang hoạt động”, PostgreSQL có thể thực thi tính duy nhất chỉ trên các hàng active bằng unique partial index:
+
+```sql
+CREATE UNIQUE INDEX one_active_attempt_per_learner_quiz
+    ON quiz_attempt_demo (learner_id, quiz_id)
+    WHERE state = 'active';
+```
+
+Các cột của quy tắc đều là `NOT NULL`, nên giá trị null không thể lách qua danh tính dự kiến. Lượt đã nộp nằm ngoài predicate và có thể lặp cùng cặp người học/bài kiểm tra. Chỉ mục này là quy tắc toàn vẹn, không chỉ là gợi ý tăng tốc. Trong cuộc đua bên dưới, lần chèn thứ hai phải chờ giao dịch đầu kết thúc; nếu giao dịch đầu commit, lần chèn sau nhận SQLSTATE `23505` và giao dịch đó phải rollback. Nếu giao dịch đầu rollback, lần chèn sau có thể thành công. Xung đột duy nhất cần một quyết định xử lý, chẳng hạn “lượt active đã tồn tại”; thử lại nguyên thao tác chèn không giải quyết được xung đột.
+
+Quy tắc một lượt active trong bài này chỉ là bất biến tổng hợp để dạy học. Nó không phải chính sách nộp bài S3 của Bluv-learn, vốn có giới hạn và thời gian chờ riêng cho từng bài đánh giá. Mức cô lập và hành vi xung đột phụ thuộc cơ sở dữ liệu; hãy dùng tài liệu PostgreSQL 18 cho ví dụ PostgreSQL này, không xem đó là cam kết cho mọi máy chủ SQL.
+
+<h2 id="contextual-worked-example">Ví dụ có bối cảnh</h2>
+
+Hãy tưởng tượng hai yêu cầu trình duyệt cùng muốn tạo một lượt active cho U1 và bài kiểm tra Q7. Nếu chưa có quy tắc bảo vệ trong cơ sở dữ liệu, lịch chạy sau có thể xảy ra:
+
+| Bước | Phiên A | Phiên B | Số hàng active đã commit |
+| --- | --- | --- | ---: |
+| 1 | Đọc các hàng active: không có | — | 0 |
+| 2 | — | Đọc các hàng active: không có | 0 |
+| 3 | Chèn A1 | — | 0 cho đến khi A commit |
+| 4 | Commit A1 | — | 1 |
+| 5 | — | Chèn và commit B1 | 2 |
+
+Cả hai yêu cầu đều quyết định hợp lý dựa trên lần đọc trước đó của chúng. Lỗi nằm ở khoảng thời gian giữa kiểm tra và ghi, không phải câu lệnh SQL sai cú pháp. Đặt các câu lệnh của từng yêu cầu trong giao dịch giúp yêu cầu ấy có tính nguyên tử, nhưng không khiến hai giao dịch đọc-rồi-chèn độc lập tự loại trừ nhau.
+
+Khi có unique partial index, A có thể chèn trong lúc giao dịch còn mở. `SELECT` riêng của B theo Read Committed vẫn có thể trả 0 vì A chưa commit. Khi B thử chèn cùng khóa active, PostgreSQL chờ kết quả của A. Nếu A commit, B nhận lỗi unique thay vì tạo hàng active thứ hai. Cơ sở dữ liệu biến vi phạm âm thầm thành xung đột cụ thể để ứng dụng xử lý. Nếu A rollback, B có thể tiếp tục thành công. Hãy vẽ cả hai khả năng; “câu lệnh phải chờ” và “giao dịch đã commit” là hai sự kiện khác nhau.
+
+Cách bảo vệ này được giới hạn có chủ ý. Predicate xác định hàng nào được xem là active; các cột của chỉ mục xác định thế nào là hai hàng active trùng nhau. Hàng submitted sau đó được phép lặp vì không còn thỏa predicate. Với bất biến nghiệp vụ khác, hãy chọn quy tắc có thể thực thi phù hợp, đừng sao chép chỉ mục này theo cảm tính.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Chỉ dùng hàng tổng hợp trong container PostgreSQL 18.7 dùng một lần, không công bố cổng và không có mạng ngoài. Quy tắc được cung cấp chỉ để thực hành: “mỗi người học và bài kiểm tra có tối đa một lượt active.” Đây là fixture dạy học, không phải tuyên bố về chính sách làm bài của sản phẩm. Sản phẩm cần nộp là hai timeline phiên đã chú thích và số hàng cuối cùng.
+
+Khởi chạy image cục bộ đã ghim. Nếu tên này đang được dùng, hãy chọn hậu tố duy nhất rồi thay nhất quán trong mọi lệnh; không dừng container khác.
+
+```sh
+docker run --detach --rm --network none --name bluv-db06-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db06_lab postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+docker exec bluv-db06-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db06_lab
+docker exec --interactive --tty bluv-db06-lab psql --username=postgres --dbname=bluv_db06_lab
+```
+
+Xác minh tên cơ sở dữ liệu và máy chủ trước khi dùng fixture. `inet_server_addr()` dự kiến là NULL vì psql kết nối qua socket cục bộ của container. Nếu tên, phiên bản hoặc địa chỉ khác dự kiến, thoát psql rồi chỉ dừng `bluv-db06-lab`.
+
+```sql
+SELECT current_database() AS database_name,
+       version() AS server_version,
+       inet_server_addr() AS tcp_address;
+
+CREATE TABLE quiz_attempt_demo (
+    attempt_id text PRIMARY KEY,
+    learner_id text NOT NULL,
+    quiz_id text NOT NULL,
+    state text NOT NULL CHECK (state IN ('active', 'submitted'))
+);
+```
+
+Mở terminal thứ hai và chạy một phiên psql khác bằng cùng lệnh `docker exec`. Đừng nhập cả hai phiên vào một dấu nhắc psql; bài thực hành cần snapshot độc lập.
+
+**Lịch thứ nhất: quan sát cuộc đua khi chưa có quy tắc bảo vệ.** Ở phiên A, mở giao dịch rồi đọc trước khi ghi. Để giao dịch mở:
+
+```sql
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+```
+
+Kết quả dự kiến là 0. Ở phiên B, chạy cùng `BEGIN`, `SET TRANSACTION` và `SELECT`; phiên này cũng sẽ đọc 0. Sau đó chèn và commit ở phiên A:
+
+```sql
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('A1', 'U1', 'Q7', 'active');
+COMMIT;
+```
+
+Bây giờ chèn và commit hàng cạnh tranh ở phiên B:
+
+```sql
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('B1', 'U1', 'Q7', 'active');
+COMMIT;
+```
+
+Cả hai lần chèn thành công vì chưa có quy tắc nào thực thi bất biến tổng hợp. Xác nhận số hàng cuối là hai. Sau đó chỉ xóa fixture tạm này và thêm quy tắc:
+
+```sql
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+
+TRUNCATE quiz_attempt_demo;
+
+CREATE UNIQUE INDEX one_active_attempt_per_learner_quiz
+    ON quiz_attempt_demo (learner_id, quiz_id)
+    WHERE state = 'active';
+```
+
+**Lịch thứ hai: để cơ sở dữ liệu phát hiện xung đột.** Ở phiên A, chạy `BEGIN`, đặt Read Committed trước mọi truy vấn, đọc số hàng rồi chèn A2. Chưa commit:
+
+```sql
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('A2', 'U1', 'Q7', 'active');
+```
+
+Ở phiên B, mở một giao dịch Read Committed riêng, đọc cùng số hàng rồi thử chèn B2. Lần đọc vẫn có thể trả 0 khi A2 chưa commit. Lần chèn sẽ chờ giao dịch của A:
+
+```sql
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('B2', 'U1', 'Q7', 'active');
+```
+
+Trong khi lần chèn của B đang chờ, chuyển về phiên A và commit:
+
+```sql
+COMMIT;
+```
+
+Phiên B lúc này dự kiến báo lỗi khóa trùng với SQLSTATE `23505`. Giao dịch của B đã lỗi, hãy phục hồi bằng `ROLLBACK`; đừng lặp lại cùng thao tác chèn. Cuối cùng truy vấn hàng active:
+
+```sql
+ROLLBACK;
+
+SELECT attempt_id, learner_id, quiz_id, state
+FROM quiz_attempt_demo
+WHERE state = 'active';
+```
+
+Kết quả dự kiến: đúng một hàng A2. Nếu lần chèn của B không chờ, hãy kiểm tra A có còn chưa commit hay không. Nếu cả hai hàng xuất hiện, kiểm tra predicate và các cột của chỉ mục. Nếu có lỗi constraint, đọc mã lỗi rồi rollback giao dịch thất bại trước khi chạy thêm SQL.
+
+Khi xong, thoát cả hai phiên psql, dừng container tạm và kiểm tra đúng tên của nó. Bộ lọc tên có thể trả về tên dài hơn khớp một phần; hãy so sánh chính xác từng dòng.
+
+```sh
+docker stop bluv-db06-lab
+docker ps -a --filter name=bluv-db06-lab --format '{{.Names}}'
+```
+
+Kết quả dự kiến không có dòng nào đúng bằng `bluv-db06-lab`. Dừng container đã khởi chạy với `--rm` sẽ xóa nó. Nếu bị gián đoạn hoặc một bước kiểm tra thất bại, hãy thoát psql và chỉ dừng container tạm có tên đã chọn.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Nộp hai timeline. Ở lần chạy không có bảo vệ, cả hai phiên cùng đọc 0 và sau hai lần commit có hai hàng active. Ở lần chạy có bảo vệ, cả hai lần đọc vẫn có thể là 0, nhưng sau khi A commit, lần chèn xung đột của B trả SQLSTATE 23505; sau khi B rollback, bảng cuối chỉ còn A2. Kết quả này cho thấy ranh giới giao dịch khác với quy tắc toàn vẹn phân xử xung đột đồng thời. Đồng thời ghi rõ đây là hành vi đã quan sát trên PostgreSQL 18.7 ở Read Committed với chính lược đồ và lịch chạy này, không phải bảo đảm phổ quát cho mọi SQL.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Cho rằng `BEGIN` ngăn phiên khác nhìn thấy cùng một trạng thái chưa có hàng.** Mỗi câu lệnh Read Committed có snapshot riêng; truy vấn không thấy hàng không khóa một hàng chưa tồn tại. So sánh hai lần đọc rồi thực thi bất biến bằng constraint phù hợp hoặc cơ chế khác đã được tài liệu hóa.
+- **Nhầm tính nguyên tử với tính cô lập.** Giao dịch có thể rollback đáng tin cậy nhóm thay đổi riêng của nó, trong khi hai giao dịch vẫn chạy đua. Hãy nêu riêng phần nào phải cùng commit và kết quả đồng thời nào bị cấm.
+- **Coi lần chèn lỗi nào cũng an toàn để thử lại.** Lần chèn B2 có xung đột duy nhất cụ thể sau khi A commit. Hãy rollback, đọc lại trạng thái active và xử lý theo quy tắc sản phẩm; đừng lặp việc không đổi trong giao dịch đã lỗi.
+- **Tạo quy tắc duy nhất rộng hơn dự định.** Unique index đầy đủ sẽ cấm cả các lượt đã nộp về sau. Kiểm tra predicate và các cột khóa có đúng phạm vi quy tắc hay không, đồng thời chứng minh hàng không active vẫn được phép.
+- **Đổi mức cô lập mà không kiểm tra hợp đồng.** Các tên như Repeatable Read hoặc Serializable không có cùng bảo đảm ở mọi sản phẩm. Tra tài liệu chính xác của hệ quản trị đã chọn và chỉ thiết kế retry theo lỗi cụ thể được báo.
+- **Để sót lab sau khi chạy thành công hoặc thất bại.** Tên container tạm có thể chặn lần chạy tiếp theo. Thoát cả hai phiên psql, dừng đúng container lab và xác minh không còn dòng nào có tên chính xác đó.
+
+<h2 id="recap-reflection">Tóm tắt và suy ngẫm</h2>
+
+Tính nguyên tử gom các thay đổi liên quan; tính cô lập quyết định khả năng quan sát khi chạy đồng thời; không khái niệm nào tự xác định bất biến cụ thể của ứng dụng. Hãy viết bất biến trước, vẽ từng lần đọc/ghi/commit, chọn quy tắc cơ sở dữ liệu bảo vệ đúng tập hàng và thử cả hai kết quả có thể thắng. Hãy xem xung đột được phát hiện là thông tin cần xử lý, không phải tín hiệu để thử lại mọi thứ.
+
+Vận dụng: hai phiên cùng đặt chỗ cho ghế cuối của một buổi học. Bất biến chính xác là gì? Bản ghi hay constraint nào thực thi được nó? Hãy vẽ lịch đồng thời, nêu kết quả mong đợi của phiên thua và nói rõ bằng chứng của bạn bao phủ cơ sở dữ liệu cùng mức cô lập nào.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agents</h2>
+
+Agent có thể nói “bọc trong giao dịch” mà không phân tích lần đọc đồng thời, giả định hàng chưa tồn tại đã bị khóa hoặc đề xuất thử lại mọi lỗi cơ sở dữ liệu. Hãy yêu cầu agent chú thích timeline của cả hai phiên, phân biệt tính nguyên tử với khả năng quan sát, nêu chính xác bất biến và dẫn tài liệu PostgreSQL cùng phiên bản đã dùng. Khi duyệt đề xuất, kiểm tra predicate, cột khóa, SQLSTATE thực tế và việc phiên thua cần làm gì trước khi chấp nhận.
+
+Mẫu prompt/spec:
+
+> Với PostgreSQL 18 Read Committed, phân tích hai giao dịch cùng đọc 0 hàng active cho `(learner_id, quiz_id)` rồi chèn. So sánh trường hợp không có constraint với unique partial index trên các cột này khi state là active. Nêu khả năng quan sát, chờ, commit, SQLSTATE và rollback. Ghi rõ quy tắc nghiệp vụ là giả định tổng hợp; không tuyên bố BEGIN tự ngăn cuộc đua và không khuyên thử lại mọi lỗi.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [PostgreSQL 18 Tutorial: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html), §3.4 — khối giao dịch, commit, rollback và thay đổi tất cả-hoặc-không.
+- [PostgreSQL 18: Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html), §13.2 — bảo đảm cô lập riêng của PostgreSQL và snapshot từng câu lệnh ở Read Committed.
+- [PostgreSQL 18: Partial Indexes](https://www.postgresql.org/docs/18/indexes-partial.html), §11.8 — unique partial index thực thi tính duy nhất chỉ trên hàng thỏa predicate.
+
+Các trang này đã được mở và kiểm tra ngày 2026-12-16. SQL và xung đột quan sát được chỉ áp dụng cho PostgreSQL 18.7; không khẳng định mọi hệ quản trị SQL đều giống vậy.

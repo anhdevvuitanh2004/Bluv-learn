@@ -1,0 +1,68 @@
+{
+  "id": "testing-01-the-value-of-feedback",
+  "lessonId": "01-the-value-of-feedback",
+  "questions": [
+    {
+      "id": "testing-01-q01",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "knowledge",
+      "prompt": "What does a passing test establish?",
+      "options": [
+        {
+          "id": "testing-01-q01-a",
+          "text": "Every path in the feature is correct."
+        },
+        {
+          "id": "testing-01-q01-b",
+          "text": "Its setup, action, and assertion passed in that run."
+        },
+        {
+          "id": "testing-01-q01-c",
+          "text": "No defects remain in the application."
+        },
+        {
+          "id": "testing-01-q01-d",
+          "text": "The test environment matches production."
+        }
+      ],
+      "correctOptionId": "testing-01-q01-b",
+      "explanations": {
+        "testing-01-q01-a": "A passing case covers only the path it executed; it gives no evidence about feature paths the case never visited.",
+        "testing-01-q01-b": "A pass is evidence about the case actually checked, not every untested path.",
+        "testing-01-q01-c": "A pass confirms the asserted result in this run; it cannot establish that the application contains no other defects.",
+        "testing-01-q01-d": "Production parity is a separate environment claim; this test result contains no comparison between the two environments."
+      }
+    },
+    {
+      "id": "testing-01-q02",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "scenario",
+      "prompt": "A lesson must remain incomplete until the learner activates Mark complete. A seeded version marks it complete on page load. Which observation best catches that defect?",
+      "options": [
+        {
+          "id": "testing-01-q02-a",
+          "text": "Check only that the completion handler was called."
+        },
+        {
+          "id": "testing-01-q02-b",
+          "text": "Check the visible state before activation, then after activation."
+        },
+        {
+          "id": "testing-01-q02-c",
+          "text": "Check that the lesson URL contains the lesson ID."
+        },
+        {
+          "id": "testing-01-q02-d",
+          "text": "Check only the final state after activation."
+        }
+      ],
+      "correctOptionId": "testing-01-q02-b",
+      "explanations": {
+        "testing-01-q02-a": "Calling the handler does not check the visible state; the page could still mark the lesson complete before the learner acts.",
+        "testing-01-q02-b": "The before-action state distinguishes the seeded page-load defect; the later state checks the requested transition.",
+        "testing-01-q02-c": "A lesson ID in the URL identifies the route, but it does not reveal whether progress changed on page load.",
+        "testing-01-q02-d": "Checking only after activation misses the seeded defect, which already set the final state before the learner clicked."
+      }
+    }
+  ]
+}

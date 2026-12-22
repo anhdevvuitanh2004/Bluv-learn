@@ -1,0 +1,192 @@
+{
+  "id": "database-04-aggregation",
+  "lessonId": "04-aggregation",
+  "questions": [
+    {
+      "id": "db04-q01",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "What does GROUP BY produce before an aggregate is selected?",
+      "options": [
+        {
+          "id": "db04-q01-a",
+          "text": "One group for each distinct combination of grouping values."
+        },
+        {
+          "id": "db04-q01-b",
+          "text": "One row for every possible column value, including values absent from input."
+        },
+        {
+          "id": "db04-q01-c",
+          "text": "A sorted copy of the input table with no row reduction."
+        },
+        {
+          "id": "db04-q01-d",
+          "text": "A single total regardless of grouping expressions."
+        }
+      ],
+      "correctOptionId": "db04-q01-a",
+      "explanations": {
+        "db04-q01-a": "That is the grouping rule; aggregates then summarize rows inside each group.",
+        "db04-q01-b": "GROUP BY forms groups from input rows, not from every possible domain value.",
+        "db04-q01-c": "Grouping organizes input for aggregation; it does not promise sorted output.",
+        "db04-q01-d": "A single group is the behavior of an aggregate query without GROUP BY, not this case."
+      }
+    },
+    {
+      "id": "db04-q02",
+      "lessonId": "04-aggregation",
+      "type": "scenario",
+      "prompt": "B2 has one lesson and no U1 completion. After a LEFT JOIN, which expression returns zero completed lessons?",
+      "options": [
+        {
+          "id": "db04-q02-a",
+          "text": "COUNT(*), because it ignores preserved parent rows."
+        },
+        {
+          "id": "db04-q02-b",
+          "text": "COUNT(l.lesson_id), because a lesson exists."
+        },
+        {
+          "id": "db04-q02-c",
+          "text": "COUNT(c.lesson_id), because the child key is null when no completion matches."
+        },
+        {
+          "id": "db04-q02-d",
+          "text": "COUNT(b.book_id), because the book key is unique."
+        }
+      ],
+      "correctOptionId": "db04-q02-c",
+      "explanations": {
+        "db04-q02-a": "COUNT(*) counts the joined input row for the unmatched child.",
+        "db04-q02-b": "This reports the number of catalog lessons, which is one for B2.",
+        "db04-q02-c": "COUNT(expression) skips the null-extended completion key and returns zero.",
+        "db04-q02-d": "The preserved book row is counted once even when it has no completion."
+      }
+    },
+    {
+      "id": "db04-q03",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "What is the PostgreSQL difference between WHERE and HAVING?",
+      "options": [
+        {
+          "id": "db04-q03-a",
+          "text": "WHERE filters groups; HAVING filters individual rows."
+        },
+        {
+          "id": "db04-q03-b",
+          "text": "They are interchangeable for every condition."
+        },
+        {
+          "id": "db04-q03-c",
+          "text": "HAVING sorts the output and WHERE limits it."
+        },
+        {
+          "id": "db04-q03-d",
+          "text": "WHERE filters input rows before aggregation; HAVING filters completed groups."
+        }
+      ],
+      "correctOptionId": "db04-q03-d",
+      "explanations": {
+        "db04-q03-a": "Their roles are reversed in a grouped query.",
+        "db04-q03-b": "WHERE runs before grouping and HAVING after groups are calculated.",
+        "db04-q03-c": "Neither clause sorts or sets a row limit.",
+        "db04-q03-d": "That is the processing distinction for row conditions versus aggregate conditions."
+      }
+    },
+    {
+      "id": "db04-q04",
+      "lessonId": "04-aggregation",
+      "type": "scenario",
+      "prompt": "A report must show every book, including B2 with zero completions. Which query shape preserves B2?",
+      "options": [
+        {
+          "id": "db04-q04-a",
+          "text": "Start from completions, join books, then group by book."
+        },
+        {
+          "id": "db04-q04-b",
+          "text": "Start from books, LEFT JOIN lessons and completions, keep learner scope in ON, then group by book."
+        },
+        {
+          "id": "db04-q04-c",
+          "text": "Start from books, INNER JOIN completions, then group."
+        },
+        {
+          "id": "db04-q04-d",
+          "text": "Start from books and place c.user_id in WHERE after a LEFT JOIN."
+        }
+      ],
+      "correctOptionId": "db04-q04-b",
+      "explanations": {
+        "db04-q04-a": "B2 has no completion input row, so this query has no B2 group.",
+        "db04-q04-b": "Starting from the full book set preserves the zero group and the child scope does not remove it.",
+        "db04-q04-c": "An inner join removes B2 because it has no matching completion.",
+        "db04-q04-d": "The WHERE predicate rejects the null-extended B2 row."
+      }
+    },
+    {
+      "id": "db04-q05",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "Why can a count grow after adding another one-to-many join?",
+      "options": [
+        {
+          "id": "db04-q05-a",
+          "text": "The join may multiply input rows, so the aggregate measures the multiplied relation."
+        },
+        {
+          "id": "db04-q05-b",
+          "text": "GROUP BY always adds one to every count."
+        },
+        {
+          "id": "db04-q05-c",
+          "text": "COUNT(expression) counts null values as one."
+        },
+        {
+          "id": "db04-q05-d",
+          "text": "ORDER BY increases each group size."
+        }
+      ],
+      "correctOptionId": "db04-q05-a",
+      "explanations": {
+        "db04-q05-a": "Inspect the pre-group rows and count the intended identity or aggregate at the correct grain.",
+        "db04-q05-b": "Grouping does not invent an extra input row.",
+        "db04-q05-c": "PostgreSQL COUNT(expression) counts only non-null inputs.",
+        "db04-q05-d": "Sorting changes order, not group membership or row count."
+      }
+    },
+    {
+      "id": "db04-q06",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "When is HAVING appropriate?",
+      "options": [
+        {
+          "id": "db04-q06-a",
+          "text": "To choose which raw rows enter a group."
+        },
+        {
+          "id": "db04-q06-b",
+          "text": "To define the join key between two tables."
+        },
+        {
+          "id": "db04-q06-c",
+          "text": "To keep or remove groups based on an aggregate, such as groups with at least one completion."
+        },
+        {
+          "id": "db04-q06-d",
+          "text": "To make result rows deterministic."
+        }
+      ],
+      "correctOptionId": "db04-q06-c",
+      "explanations": {
+        "db04-q06-a": "Use WHERE or an ON condition for row-level input selection.",
+        "db04-q06-b": "Join keys belong in the join condition.",
+        "db04-q06-c": "HAVING runs after group aggregates are computed.",
+        "db04-q06-d": "Use a complete ORDER BY for result order."
+      }
+    }
+  ]
+}

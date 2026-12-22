@@ -1,0 +1,135 @@
+{
+  "id": "database-06-transactions-and-concurrency",
+  "lessonId": "06-transactions-and-concurrency",
+  "questions": [
+    {
+      "id": "db06-q01",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "In the lesson's PostgreSQL example, what does transaction atomicity guarantee for ordinary table writes?",
+      "options": [
+        { "id": "db06-q01-a", "text": "Every other transaction must wait until this one commits." },
+        { "id": "db06-q01-b", "text": "The transaction's writes commit together, or they are all canceled." },
+        { "id": "db06-q01-c", "text": "A transaction cannot receive a constraint error." },
+        { "id": "db06-q01-d", "text": "Each SELECT sees the same snapshot at every isolation level." }
+      ],
+      "correctOptionId": "db06-q01-b",
+      "explanations": {
+        "db06-q01-a": "Atomicity does not make every concurrent transaction wait; conflict and visibility behavior are separate.",
+        "db06-q01-b": "Commit makes the transaction's successful changes visible as a unit; rollback cancels its changes.",
+        "db06-q01-c": "Constraints can reject a statement inside a transaction; the application must handle the error and transaction state.",
+        "db06-q01-d": "Snapshot behavior depends on the isolation level; PostgreSQL Read Committed takes a snapshot for each statement."
+      }
+    },
+    {
+      "id": "db06-q02",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "Under PostgreSQL Read Committed, a transaction runs SELECT, another session commits a matching row, and the first transaction runs the same SELECT again. What can the second SELECT see?",
+      "options": [
+        { "id": "db06-q02-a", "text": "It must use the first SELECT's snapshot until COMMIT." },
+        {
+          "id": "db06-q02-b",
+          "text": "It can see the newly committed row because each statement takes a new snapshot."
+        },
+        { "id": "db06-q02-c", "text": "It sees uncommitted changes from the other session." },
+        { "id": "db06-q02-d", "text": "It cannot run until every other transaction ends." }
+      ],
+      "correctOptionId": "db06-q02-b",
+      "explanations": {
+        "db06-q02-a": "That is not PostgreSQL's default Read Committed snapshot rule; each statement gets a new snapshot.",
+        "db06-q02-b": "The second SELECT can include rows committed before that statement began.",
+        "db06-q02-c": "Read Committed does not show another transaction's uncommitted row changes.",
+        "db06-q02-d": "Read Committed permits concurrent statements; it does not impose a global transaction wait."
+      }
+    },
+    {
+      "id": "db06-q03",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "What does the lesson's unique partial index enforce?",
+      "options": [
+        { "id": "db06-q03-a", "text": "Uniqueness for every attempt, whether active or submitted." },
+        {
+          "id": "db06-q03-b",
+          "text": "At most one active row for each learner/quiz pair; submitted rows are outside its predicate."
+        },
+        { "id": "db06-q03-c", "text": "That all transactions run serially across the entire database." },
+        { "id": "db06-q03-d", "text": "That every learner has exactly one active attempt." }
+      ],
+      "correctOptionId": "db06-q03-b",
+      "explanations": {
+        "db06-q03-a": "The WHERE predicate restricts the index to active rows, so submitted rows are not made unique by this index.",
+        "db06-q03-b": "The indexed learner/quiz columns must be unique only among rows where state is active.",
+        "db06-q03-c": "The index enforces one data invariant; it does not serialize unrelated work across the database.",
+        "db06-q03-d": "The rule is at most one; zero active rows are valid."
+      }
+    },
+    {
+      "id": "db06-q04",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "Two Read Committed sessions both read zero active attempts for U1/Q7 before either writes. Why are two committed active rows still possible without a constraint?",
+      "options": [
+        { "id": "db06-q04-a", "text": "A read returning zero does not reserve or lock a row that does not exist." },
+        {
+          "id": "db06-q04-b",
+          "text": "PostgreSQL automatically turns every transaction into a serializable transaction."
+        },
+        { "id": "db06-q04-c", "text": "COMMIT deletes rows inserted by other sessions." },
+        { "id": "db06-q04-d", "text": "A primary key prevents any duplicate learner/quiz pair automatically." }
+      ],
+      "correctOptionId": "db06-q04-a",
+      "explanations": {
+        "db06-q04-a": "Both sessions can read the empty state; absent a constraint or other protection, both inserts may commit.",
+        "db06-q04-b": "PostgreSQL's default is Read Committed, not Serializable.",
+        "db06-q04-c": "COMMIT makes the transaction's own successful writes durable and visible; it does not delete another session's row.",
+        "db06-q04-d": "A primary key protects only its declared columns; the demo's primary key is attempt_id, not learner_id/quiz_id."
+      }
+    },
+    {
+      "id": "db06-q05",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "With the unique partial index, A inserts an active U1/Q7 row without committing. B also reads zero and attempts the same active key. A then commits. What should B observe?",
+      "options": [
+        {
+          "id": "db06-q05-a",
+          "text": "B's insert waits, then fails with SQLSTATE 23505; B rolls back and handles the existing active row."
+        },
+        { "id": "db06-q05-b", "text": "B's insert must also succeed because its SELECT returned zero." },
+        { "id": "db06-q05-c", "text": "B sees A's uncommitted row in its SELECT and never attempts an insert." },
+        { "id": "db06-q05-d", "text": "PostgreSQL retries B's entire application request automatically." }
+      ],
+      "correctOptionId": "db06-q05-a",
+      "explanations": {
+        "db06-q05-a": "The uniqueness rule arbitrates the conflict; once A commits, the competing key is rejected and the aborted transaction must be rolled back.",
+        "db06-q05-b": "The earlier SELECT does not override the unique index checked by the later INSERT.",
+        "db06-q05-c": "Read Committed does not expose A's uncommitted write to B.",
+        "db06-q05-d": "PostgreSQL reports the conflict; application retry policy is a separate decision."
+      }
+    },
+    {
+      "id": "db06-q06",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "After a unique violation aborts a psql transaction, what is the safe next step before more SQL?",
+      "options": [
+        { "id": "db06-q06-a", "text": "Repeat the same INSERT until it succeeds." },
+        {
+          "id": "db06-q06-b",
+          "text": "ROLLBACK the failed transaction, inspect the current state, and apply the stated conflict policy."
+        },
+        { "id": "db06-q06-c", "text": "Assume all prior transactions in the database were rolled back." },
+        { "id": "db06-q06-d", "text": "Change to a higher isolation level without examining the error." }
+      ],
+      "correctOptionId": "db06-q06-b",
+      "explanations": {
+        "db06-q06-a": "Repeating unchanged work does not resolve the unique conflict and the transaction is still aborted.",
+        "db06-q06-b": "ROLLBACK restores the session to a usable state; then inspect the persisted winner and follow the application rule.",
+        "db06-q06-c": "A's committed transaction remains committed; B's rollback affects only B's transaction.",
+        "db06-q06-d": "Changing isolation does not diagnose or undo the current constraint conflict."
+      }
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-03-quiz",
+  "lessonId": "03-plans-and-acceptance-criteria",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-03-q01",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "knowledge",
+      "prompt": "What makes an acceptance criterion checkable?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-03-q01-a",
+          "text": "It describes an observable result tied to a stated rule."
+        },
+        {
+          "id": "working-with-ai-agents-03-q01-b",
+          "text": "It says the feature should feel reliable."
+        },
+        {
+          "id": "working-with-ai-agents-03-q01-c",
+          "text": "It lists implementation files only."
+        },
+        {
+          "id": "working-with-ai-agents-03-q01-d",
+          "text": "It assumes the current implementation is the requirement."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-03-q01-a",
+      "explanations": {
+        "working-with-ai-agents-03-q01-a": "A reviewer needs an observable result and a source rule to decide pass or fail.",
+        "working-with-ai-agents-03-q01-b": "“Feels reliable” is subjective and gives no observable pass/fail result.",
+        "working-with-ai-agents-03-q01-c": "File names describe implementation scope, not the behavior that must be accepted.",
+        "working-with-ai-agents-03-q01-d": "Current code may be wrong; a criterion must trace to an authoritative requirement."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-03-q02",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "scenario",
+      "prompt": "An import plan depends on whether a duplicate is rejected or skipped, but the policy is not defined. What should happen before implementation of that branch?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-03-q02-a",
+          "text": "Choose whichever behavior takes fewer lines."
+        },
+        {
+          "id": "working-with-ai-agents-03-q02-b",
+          "text": "Add a decision or research gate; continue only independent work meanwhile."
+        },
+        {
+          "id": "working-with-ai-agents-03-q02-c",
+          "text": "Copy the current code and call it approved."
+        },
+        {
+          "id": "working-with-ai-agents-03-q02-d",
+          "text": "Write a test for both expectations and ship both."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-03-q02-b",
+      "explanations": {
+        "working-with-ai-agents-03-q02-a": "Fewer lines do not resolve which behavior the product requires.",
+        "working-with-ai-agents-03-q02-b": "A dependent behavior must wait for the product rule; unrelated safe work may proceed.",
+        "working-with-ai-agents-03-q02-c": "Existing code is evidence of current behavior, not approval of the missing policy.",
+        "working-with-ai-agents-03-q02-d": "Testing both alternatives cannot replace a decision about which behavior may ship."
+      }
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+---
+title: "Mô hình hóa, khóa và ràng buộc"
+summary: "Chuyển quy tắc đăng ký khóa học thành các khóa và ràng buộc cơ sở dữ liệu có thể thực thi."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["01-relational-foundations"]
+tags: ["database", "keys", "constraints", "postgresql"]
+lastVerified: "2026-12-15"
+sources: ["https://www.postgresql.org/docs/18/ddl-constraints.html", "https://www.postgresql.org/docs/18/tutorial-fk.html", "https://www.postgresql.org/docs/18/sql-createtable.html", "https://db-book.com/slides-dir/PDF-dir/ch2.pdf", "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html", "https://www.w3.org/WAI/tutorials/forms/notifications/"]
+sourceHash: "9f6c5e3dd0ae16def923ca56cf9ed06feb6cc9b33fa837e0d7fb1143b5503592"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài học này, bạn có thể chuyển một quy tắc dữ liệu thành ràng buộc cụ thể và giải thích phản ví dụ nào sẽ bị từ chối. Bạn sẽ phân biệt khóa ứng viên với khóa chính, chọn khóa ghép có căn cứ và phân biệt quy tắc duy nhất với quy tắc khóa ngoại. Bạn cũng sẽ nhận ra kiểm tra ở ứng dụng giúp người dùng sửa dữ liệu dễ hơn, còn ràng buộc cơ sở dữ liệu bảo vệ mọi thao tác ghi được lưu lại.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hãy bắt đầu bằng câu hỏi: điều gì khiến hai hàng biểu diễn cùng một sự việc ngoài đời? **Siêu khóa** là một tập cột có giá trị xác định tối đa một hàng. **Khóa ứng viên** là siêu khóa tối thiểu: bỏ bất kỳ một cột nào thì nó không còn xác định được hàng. Một bảng có thể có nhiều khóa ứng viên; khóa chính là khóa được chọn làm danh tính chính của bảng. Thuật ngữ lý thuyết cơ sở dữ liệu mô tả danh tính; quy tắc nghiệp vụ cho biết trường hợp của bạn nên dùng danh tính nào.
+
+Trong danh mục khóa học, `course_id` nhận diện một khóa học và `learner_id` nhận diện một người học. Tên người học và tiêu đề khóa học chỉ mô tả những đối tượng đó; các quy tắc trong bài không nói chúng bất biến hay duy nhất. Đừng tự biến giá trị hiển thị thành định danh. Với hàng đăng ký, quy tắc được cho là mỗi người học chỉ có tối đa một lượt đăng ký cho mỗi khóa. Theo đúng quy tắc này, cặp `(learner_id, course_id)` là khóa nhỏ nhất có căn cứ. Nếu sau này được phép học lại mỗi kỳ, cặp này sẽ từ chối dữ liệu hợp lệ; khi đó mô hình cần thêm phần định danh như đợt mở lớp hoặc kỳ học. Đây là thay đổi của quy tắc, không phải lý do để tự đoán ngay bây giờ.
+
+Ràng buộc giúp những quy tắc đã chọn được giữ vững qua mọi thao tác ghi. Khóa chính thực thi tính duy nhất và không-null cho một cột hoặc nhóm cột. `UNIQUE` thực thi một quy tắc duy nhất khác, chẳng hạn định danh thay thế. `NOT NULL` nói giá trị là bắt buộc. `CHECK` kiểm tra điều kiện dùng giá trị trong cùng một hàng, chẳng hạn trạng thái được phép. Khóa ngoại nói một tham chiếu phải khớp khóa ở bảng khác. Các quy tắc này giải quyết những vấn đề khác nhau: khóa duy nhất của lượt đăng ký không chứng minh khóa học có tồn tại, còn khóa ngoại không ngăn cùng cặp người học/khóa học xuất hiện hai lần.
+
+Hãy xem khóa ngoại như một hợp đồng tham chiếu được duy trì. Nếu `enrollments.course_id` tham chiếu `courses.course_id`, mỗi giá trị không-null của khóa học phải có hàng tương ứng trong `courses`. Nếu `course_id` đồng thời là `NOT NULL`, quy tắc của bài yêu cầu mọi lượt đăng ký phải nêu tên khóa học; nếu không có `NOT NULL`, null mang một ý nghĩa riêng và không trỏ đến khóa học nào. Tương tự, `CHECK` có thể từ chối trạng thái ngoài danh sách, nhưng không thay cho khóa ngoại tới bảng khác. Biểu thức `CHECK` cho kết quả null vẫn đạt, vì vậy hãy kết hợp `CHECK` với `NOT NULL` khi giá trị đó bắt buộc phải có.
+
+Kiểm tra trên biểu mẫu và ràng buộc trong cơ sở dữ liệu giải quyết những phần khác nhau của vấn đề. Biểu mẫu có thể phát hiện người học chưa chọn khóa học và chỉ cách sửa trước khi gửi. Kiểm tra ở trình duyệt có thể bị vượt qua, vì vậy máy chủ cũng phải xác thực yêu cầu. Cơ sở dữ liệu vẫn cần khóa và khóa ngoại vì dữ liệu còn có thể được ghi qua import, tác vụ nền, script, retry hoặc dịch vụ khác. Biểu mẫu và máy chủ giúp thông báo dễ hiểu; cơ sở dữ liệu giữ bất biến đã lưu được bền vững.
+
+<h2 id="contextual-worked-example">Ví dụ có ngữ cảnh</h2>
+
+Giả sử dịch vụ học tập lưu danh mục khóa học, người học và các lượt đăng ký. Trước tiên, tách các sự kiện: một khóa học có ID danh mục ổn định và tiêu đề; một người học có ID ổn định và tên hiển thị; một lượt đăng ký nối một người học với một khóa học và có trạng thái. Cách tách này tránh sao chép tiêu đề khóa học vào từng lượt đăng ký, nơi một lần đổi tên có thể khiến các hàng cũ không thống nhất.
+
+Tiếp theo, chuyển từng quy tắc thành cột hoặc ràng buộc:
+
+| Quy tắc | Quyết định schema | Phản ví dụ bị từ chối |
+| --- | --- | --- |
+| ID khóa học nhận diện một hàng danh mục. | `courses.course_id PRIMARY KEY` | Hàng thứ hai có cùng ID khóa học. |
+| ID người học nhận diện một người học. | `learners.learner_id PRIMARY KEY` | Hàng thứ hai có cùng ID người học. |
+| Mỗi người học chỉ đăng ký một lần cho mỗi khóa. | `PRIMARY KEY (learner_id, course_id)` trong `enrollments` | Cặp bị lặp như `(u01, c01)`. |
+| Mỗi lượt đăng ký tham chiếu tới các hàng đang tồn tại. | Hai khóa ngoại từ bảng đăng ký tới các bảng cha. | Hàng tham chiếu khóa học `c09` không tồn tại. |
+| Mỗi lượt đăng ký có trạng thái trong danh sách nhỏ. | `status NOT NULL CHECK (...)` | Trạng thái thiếu hoặc không được hỗ trợ. |
+
+Kiểm tra duy nhất và kiểm tra tham chiếu độc lập với nhau. Nếu hàng trùng lặp trỏ tới khóa học hợp lệ, khóa ngoại đạt nhưng khóa ghép từ chối hàng. Nếu hàng mới dùng khóa học không tồn tại, nó có thể không trùng nhưng khóa ngoại vẫn từ chối. Hãy kiểm tra hai trường hợp riêng; một ràng buộc đạt không có nghĩa quy tắc khác cũng được thỏa mãn.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Dùng lab PostgreSQL 18.7 dùng một lần bên dưới. Trước khi chạy schema, hãy ghi khóa chính của từng bảng và ghép từng quy tắc nghiệp vụ với một ràng buộc trong ma trận. Quy tắc của lab là mỗi cặp người học/khóa học có nhiều nhất một lượt đăng ký; người học cũng có thể chưa đăng ký khóa đó. Đừng thêm kỳ học hoặc tự đặt quy tắc đăng ký lần hai. Sau khi lưu các hàng hợp lệ ban đầu, hãy dự đoán lỗi nào sẽ xuất hiện cho từng hàng sai: `23505` (vi phạm duy nhất), `23503` (vi phạm khóa ngoại), `23514` (vi phạm check), hay `23502` (vi phạm not-null). Sau đó chạy lệnh và so sánh SQLSTATE thực tế.
+
+Khởi động container dùng một lần, không mở cổng ra máy chủ. Máy cần có Docker Desktop hoặc Docker Engine đang chạy:
+
+```sh
+docker run --detach --rm --name bluv-db02-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db02_lab postgres:18.7
+```
+
+Chờ tới khi server chấp nhận kết nối:
+
+```sh
+docker exec bluv-db02-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db02_lab
+```
+
+Nếu cần, chạy lại lệnh kiểm tra sẵn sàng. Sau đó mở client cục bộ:
+
+```sh
+docker exec --interactive --tty bluv-db02-lab psql --username=postgres --dbname=bluv_db02_lab
+```
+
+Tại dấu nhắc `psql`, xác minh đích trước khi thay đổi dữ liệu:
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version;
+```
+
+Chỉ tiếp tục khi database là `bluv_db02_lab` và phiên bản server bắt đầu bằng `PostgreSQL 18.7`. Nếu một trong hai giá trị sai, thoát bằng `\q` và chỉ dừng container dùng một lần có tên trên. Không tiếp tục nếu server không đúng dự kiến.
+
+Tạo schema. Trước khi chạy, hãy đánh dấu từng cột trong ma trận là định danh, giá trị bắt buộc, tham chiếu hoặc trạng thái có giới hạn.
+
+```sql
+CREATE TABLE courses (
+    course_id text PRIMARY KEY,
+    title text NOT NULL
+);
+
+CREATE TABLE learners (
+    learner_id text PRIMARY KEY,
+    display_name text NOT NULL
+);
+
+CREATE TABLE enrollments (
+    learner_id text NOT NULL REFERENCES learners (learner_id),
+    course_id text NOT NULL REFERENCES courses (course_id),
+    status text NOT NULL CHECK (status IN ('active', 'completed', 'withdrawn')),
+    PRIMARY KEY (learner_id, course_id)
+);
+```
+
+Kiểm tra những quy tắc PostgreSQL đã tạo thay vì chỉ tin vào SQL bạn vừa gõ:
+
+```text
+\d courses
+\d learners
+\d enrollments
+```
+
+Nạp danh mục và người học, sau đó thêm hai lượt đăng ký hợp lệ. Truy vấn cuối phải trả về hai hàng:
+
+```sql
+INSERT INTO courses (course_id, title) VALUES
+    ('c01', 'Database foundations'),
+    ('c02', 'Testing foundations');
+
+INSERT INTO learners (learner_id, display_name) VALUES
+    ('u01', 'An'),
+    ('u02', 'Bình');
+
+INSERT INTO enrollments (learner_id, course_id, status) VALUES
+    ('u01', 'c01', 'active'),
+    ('u02', 'c02', 'completed');
+
+SELECT learner_id, course_id, status
+FROM enrollments
+ORDER BY learner_id, course_id;
+```
+
+Bây giờ hãy dự đoán và kiểm tra từng lỗi. Vì cả bốn câu lệnh chạy trong cùng transaction, hãy tạo savepoint trước mỗi lỗi cố ý rồi rollback về savepoint sau khi xem lỗi. Trong `psql`, `\errverbose` hiển thị SQLSTATE của lỗi gần nhất.
+
+```sql
+BEGIN;
+
+SAVEPOINT before_duplicate;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u01', 'c01', 'active');
+\errverbose
+ROLLBACK TO SAVEPOINT before_duplicate;
+
+SAVEPOINT before_unknown_course;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u01', 'c09', 'active');
+\errverbose
+ROLLBACK TO SAVEPOINT before_unknown_course;
+
+SAVEPOINT before_unknown_status;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u01', 'c02', 'paused');
+\errverbose
+ROLLBACK TO SAVEPOINT before_unknown_status;
+
+SAVEPOINT before_missing_status;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u02', 'c01', NULL);
+\errverbose
+ROLLBACK TO SAVEPOINT before_missing_status;
+
+COMMIT;
+```
+
+Hàng trùng phải báo `23505`, khóa học không tồn tại báo `23503`, trạng thái ngoài danh sách báo `23514`, và trạng thái thiếu báo `23502`. Sau commit, xác minh các lệnh lỗi không làm thay đổi hai hàng hợp lệ:
+
+```sql
+SELECT count(*) AS valid_enrollments FROM enrollments;
+```
+
+**Quyết định thiết kế của bạn:** trên giấy, thay quy tắc để mỗi người học được học lại một khóa một lần mỗi kỳ, nhưng không được đăng ký hai lần trong cùng kỳ. Hãy ghi khóa ứng viên mới và cột nào cần `NOT NULL`. Đừng đổi lab đang chạy cho đến khi bạn giải thích vì sao `(learner_id, course_id)` hiện tại quá chặt với lượt học lại hợp lệ, còn `(learner_id, course_id, term_code)` khớp với quy tắc mới.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Sản phẩm của bạn là ma trận ràng buộc và transcript truy vấn. Bài đạt khi schema hiển thị ba khóa chính, hai khóa ngoại của bảng đăng ký, check trạng thái và các cột bắt buộc; truy vấn hợp lệ trả đúng hai hàng; bốn phép thử lỗi lần lượt tạo SQLSTATE `23505`, `23503`, `23514`, `23502`; và tổng số cuối vẫn là hai. Nếu kết quả khác, xem `\d enrollments`, so từng ràng buộc với bất biến tương ứng rồi chỉ chạy lại phép thử bị sai sau khi sửa schema. Khi xong, thoát `psql` bằng `\q` và chạy `docker stop bluv-db02-lab`; container dùng một lần và không ánh xạ cổng máy chủ.
+
+Kết quả kiểm chứng thực tế ngày 2026-12-15 dùng image cô lập `postgres:18.7` và báo phiên bản `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)`. Kiểm tra schema cho thấy đúng khóa chính ghép, hai khóa ngoại, check trạng thái và các cột bắt buộc. Truy vấn hợp lệ trả `(u01, c01, active)` và `(u02, c02, completed)`; bốn lỗi chủ ý lần lượt trả `23505`, `23503`, `23514`, `23502`; tổng `valid_enrollments` cuối là `2`. Transcript và việc dọn lab được ghi tại `docs/evidence/s3/database-modeling-keys-and-constraints-pg18.7.md`.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Có lượt đăng ký trùng.** Schema có thể đặt khóa chính riêng trên `learner_id` và `course_id` thay vì một khóa ghép, hoặc thiếu quy tắc duy nhất cho cặp. Xem `\d enrollments` và xác nhận khóa gồm cả hai cột. Khôi phục quy tắc cho cặp rồi thử lại hàng trùng.
+- **Hàng tham chiếu `c09` vẫn được chèn.** Cột có thể chỉ là text, chưa có khóa ngoại. Kiểm tra `course_id` có tham chiếu `courses(course_id)` hay không; thêm ràng buộc sau khi hàng cha hợp lệ, rồi lặp lại phép thử khóa học không tồn tại.
+- **Trạng thái `paused` được chấp nhận.** `CHECK` có thể đang thiếu hoặc liệt kê nhiều giá trị hơn quy tắc sản phẩm. So sánh danh sách trong constraint với thẻ quy tắc, sửa lại trong database dùng một lần rồi chạy cả trạng thái hợp lệ lẫn không hợp lệ.
+- **Giá trị thiếu lọt qua `CHECK`.** Biểu thức check cho ra null có thể vẫn được xem là đạt. Nếu giá trị là bắt buộc, cần cả `NOT NULL` lẫn check. Đừng coi null là một trạng thái được phép.
+- **Agent đề xuất dùng tên hiển thị làm khóa.** Quy tắc nghiệp vụ không nói tên bất biến hoặc duy nhất. Giữ các ID ổn định đã cho làm khóa; hãy hỏi lại khi thiếu bất biến thay vì tự thêm.
+- **Sau lỗi, transaction không chạy tiếp được.** PostgreSQL đánh dấu transaction hiện tại là lỗi sau khi một câu lệnh thất bại. Rollback về savepoint tạo trước câu lệnh đó; nếu không có savepoint, rollback toàn transaction. Sau đó truy vấn lại các hàng để xác minh đã khôi phục trước khi tiếp tục.
+
+<h2 id="recap-reflection">Ôn tập và suy ngẫm</h2>
+
+Khóa nhận diện hàng; ràng buộc mã hóa chính xác quy tắc cơ sở dữ liệu phải bảo toàn. Chỉ chọn khóa có căn cứ từ quy tắc được đưa ra. Khóa chính, `UNIQUE`, `NOT NULL`, `CHECK` và khóa ngoại không thể thay thế lẫn nhau: mỗi loại từ chối một phản ví dụ khác nhau. Kiểm tra ứng dụng giúp thông báo tốt hơn, nhưng bất biến của dữ liệu đã lưu cũng cần được đặt trong cơ sở dữ liệu.
+
+Suy ngẫm: nếu lượt đăng ký có thêm `term_code`, khóa cũ nào sẽ trở nên quá hạn chế? Chuyển cách làm sang bảng tùy chọn người dùng với quy tắc “mỗi tên thiết lập chỉ xuất hiện một lần cho mỗi người dùng”: nêu khóa, một quy tắc có thể được `CHECK` thực thi và một phản ví dụ mà khóa ngoại sẽ bắt được.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agent</h2>
+
+Agent có thể tự bịa tính duy nhất cho trường hiển thị, đặt khóa chính riêng cho từng cột khóa ngoại hoặc khẳng định `CHECK` kiểm tra được bảng khác. Hãy rà bằng cách chuyển từng yêu cầu thành một hàng phản ví dụ, kiểm tra ràng buộc PostgreSQL tương ứng và xác nhận tính tối thiểu của khóa theo quy tắc đã cho. Yêu cầu agent tách biệt ràng buộc cơ sở dữ liệu với kiểm tra đầu vào để hiển thị thông báo, đồng thời đánh dấu giả định nào chưa có trong thẻ quy tắc.
+
+Dùng prompt này để rà một đề xuất schema:
+
+> Chỉ dựa trên các quy tắc sau—ID khóa học và ID người học nhận diện các hàng tương ứng; mỗi người học chỉ đăng ký một lần cho mỗi khóa; mỗi lượt đăng ký cần người học và khóa học đang tồn tại; trạng thái phải là active, completed hoặc withdrawn—hãy đề xuất các câu lệnh `CREATE TABLE` cho PostgreSQL 18. Với mỗi khóa hoặc ràng buộc, hãy nêu bất biến mà nó thực thi và một hàng sai mà nó từ chối. Không tự suy tính duy nhất cho tên hoặc tiêu đề, không dùng `CHECK` cho quy tắc giữa nhiều bảng, và hãy nêu rõ giả định cần hỏi thay vì tự bịa.
+
+<h2 id="sources">Nguồn</h2>
+
+- [PostgreSQL 18: Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) — khóa chính, ràng buộc duy nhất, `NOT NULL`, check và ý nghĩa khóa ngoại.
+- [PostgreSQL 18: Foreign Keys Tutorial](https://www.postgresql.org/docs/18/tutorial-fk.html) — cơ sở dữ liệu từ chối hàng có khóa tham chiếu không tồn tại.
+- [PostgreSQL 18: CREATE TABLE](https://www.postgresql.org/docs/18/sql-createtable.html) — cú pháp bảng và ràng buộc dùng trong lab.
+- [Database System Concepts, 7th edition: Chapter 2 slides](https://db-book.com/slides-dir/PDF-dir/ch2.pdf) — thuật ngữ siêu khóa, khóa ứng viên, khóa chính, khóa ngoại (slide 2.8).
+- [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) — kiểm tra trên trình duyệt giúp phản hồi tức thời nhưng vẫn cần kiểm tra phía máy chủ.
+- [W3C WAI Forms: Notifications](https://www.w3.org/WAI/tutorials/forms/notifications/) — thông báo lỗi biểu mẫu nên nêu trường liên quan và hướng dẫn cách sửa.
+
+Các slide học thuật hỗ trợ thuật ngữ về khóa; chúng không đưa ra quy tắc phổ quát cho việc chọn khóa tự nhiên hay khóa thay thế. Tài liệu PostgreSQL hỗ trợ hành vi PostgreSQL được dạy ở đây. Lab dùng runtime PostgreSQL 18.7 đã được dự án ghim.

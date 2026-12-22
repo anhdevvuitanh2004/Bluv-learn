@@ -1,0 +1,355 @@
+---
+title: "Nền tảng quan hệ"
+summary: "Mô hình hóa dữ kiện có liên hệ bằng bảng, hàng, cột, khóa chính, khóa ngoại và ràng buộc."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["none"]
+tags: ["database", "relational-model", "postgresql"]
+lastVerified: "2026-12-17"
+sources: ["https://doi.org/10.1145/362384.362685", "https://www.postgresql.org/docs/18/tutorial-concepts.html", "https://www.postgresql.org/docs/18/ddl-basics.html", "https://www.postgresql.org/docs/18/ddl-constraints.html", "https://www.postgresql.org/docs/18/tutorial-fk.html", "https://www.postgresql.org/docs/18/sql-createtable.html", "https://www.postgresql.org/docs/18/tutorial-populate.html", "https://www.postgresql.org/docs/18/tutorial-select.html", "https://www.postgresql.org/docs/18/tutorial-join.html", "https://www.postgresql.org/docs/18/queries-order.html", "https://www.postgresql.org/docs/18/app-psql.html", "https://www.postgresql.org/docs/18/tutorial-transactions.html", "https://www.postgresql.org/docs/18/sql-rollback-to.html", "https://www.postgresql.org/docs/18/app-pg-isready.html", "https://www.postgresql.org/docs/18/functions-info.html", "https://www.postgresql.org/support/versioning/", "https://www.postgresql.org/docs/18/release-18-7.html", "https://hub.docker.com/_/postgres", "https://docs.docker.com/reference/cli/docker/container/run/"]
+sourceHash: "90080e44fe05f88c044d74a31e20c896c09334d12211c342e3a7f04293419f1d"
+---
+
+<h2 id="outcomes">Mục tiêu học tập</h2>
+
+Sau bài Database đầu tiên này, dù chưa từng học cơ sở dữ liệu, bạn có thể:
+
+- Giải thích một hàng và một cột trong bảng biểu diễn điều gì, và vì sao cột có kiểu dữ liệu.
+- Chọn khóa chính để nhận diện một thành viên, cuốn sách hoặc sự kiện mượn.
+- Lần theo khóa ngoại từ lượt mượn đến thành viên hoặc cuốn sách đã tồn tại, rồi mô tả quan hệ một-nhiều tạo ra.
+- Khôi phục sau câu lệnh khóa ngoại bị từ chối trong transaction bằng savepoint và nhận diện SQLSTATE `23503`.
+- Đọc kết quả JOIN và phân biệt quy tắc được schema thực thi với quy tắc chưa được thực thi.
+
+Đây là bước đầu của lộ trình Database. Bài học cung cấp từ vựng cần thiết cho các bài sau về mô hình hóa và truy vấn dữ liệu ứng dụng.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hãy hình dung cơ sở dữ liệu quan hệ như một tập hợp các danh sách dữ kiện có tên. Một bảng gom các dữ kiện cùng loại. Trong thư viện, một hàng trong `members` mô tả một thành viên; một hàng trong `books` mô tả một cuốn sách; một hàng trong `loans` mô tả một sự kiện mượn. Hàng là một bản ghi đầy đủ của bảng đó, không phải một ô nhỏ trong bảng tính.
+
+Ý tưởng toán học phía sau một quan hệ rất chặt chẽ: đó là một tập hợp các tuple, trong đó mỗi tuple lấy một giá trị từ miền của từng vị trí. Miền là tập giá trị được phép cho một vị trí; thuộc tính là tên gọi của đặc tính hoặc vị trí ấy trong mô hình cơ sở dữ liệu. Chẳng hạn, trong quan hệ thành viên của thư viện, `member_id` và `display_name` đặt tên cho các vị trí có miền giá trị phù hợp. Mỗi tuple cung cấp một giá trị cho từng vị trí, như một mã thành viên và một tên hiển thị.
+
+Bảng SQL là cách biểu diễn quen thuộc của ý tưởng này, nhưng hình thức của bảng không bảo đảm mọi phần trong định nghĩa toán học. SQL có thể giữ hai hàng giống hệt nhau nếu không có quy tắc duy nhất ngăn việc đó, trong khi một tập hợp không có phần tử trùng lặp. Thứ tự hàng trả về cũng không được bảo đảm nếu bạn không yêu cầu bằng `ORDER BY`. Khóa và ràng buộc giúp giữ ý nghĩa: khóa chính tạo định danh cho từng thành viên, cuốn sách hoặc lượt mượn trong thư viện; khóa ngoại bảo đảm lượt mượn tham chiếu đến thành viên và sách đã tồn tại. Thiếu các quy tắc này, dữ kiện lặp hoặc tham chiếu không có đích có thể khiến ta không rõ một hàng mô tả món nào ngoài đời hoặc lượt mượn nối những đối tượng nào.
+
+Cột đặt tên cho các thuộc tính được ghi lại ở mỗi hàng trong bảng. Chẳng hạn, `display_name` là thuộc tính của thành viên còn `loaned_on` là thuộc tính của lượt mượn. Mỗi cột có một kiểu dữ liệu như `integer`, `text` hoặc `date`. Kiểu giới hạn những giá trị phù hợp và cho chúng ý nghĩa: ngày có thể được so sánh như ngày tháng, còn tên là văn bản. Bảng có tập cột được đặt tên cố định, trong khi số hàng có thể tăng hoặc giảm.
+
+ID trả lời hai câu hỏi khác nhau. Khóa chính trả lời “Đây là hàng nào?”. Giá trị của nó, hoặc tổ hợp giá trị của nó, phải duy nhất và không được null. PostgreSQL thực thi các thuộc tính đó khi bạn khai báo khóa chính. PostgreSQL vẫn cho phép một bảng không có khóa chính, dù thông thường việc khai báo một khóa là hữu ích. Các ID dạng số trong bài chỉ dùng để nhận diện; cơ sở dữ liệu không tự suy ra ý nghĩa từ con số.
+
+Khóa ngoại trả lời “Dữ kiện này tham chiếu đến hàng nào đã tồn tại?”. Trong `loans`, `member_id` trỏ tới `members.member_id`, còn `book_id` trỏ tới `books.book_id`. Cơ sở dữ liệu kiểm tra mỗi giá trị tham chiếu khác null có hàng khớp. Hai cột này đồng thời có `NOT NULL`, vì vậy quy tắc của thư viện yêu cầu mỗi lượt mượn phải chỉ ra một thành viên và một cuốn sách. Vì hai cột khóa ngoại không bị đặt `UNIQUE`, cùng một thành viên hoặc cuốn sách có thể xuất hiện trong nhiều lượt mượn. Đây là quan hệ một-nhiều từ thành viên đến các lượt mượn và từ sách đến các lượt mượn; nhìn theo thời gian, các lượt mượn nối nhiều thành viên với nhiều cuốn sách.
+
+Ràng buộc giúp lưu bền một số quy tắc đã chọn. Khóa chính kiểm tra định danh, khóa ngoại kiểm tra tham chiếu, `NOT NULL` yêu cầu có giá trị, còn `CHECK` kiểm tra điều kiện trên các giá trị trong cùng một hàng. Không thể dùng `CHECK` thay khóa ngoại: PostgreSQL không dùng ràng buộc `CHECK` để bảo đảm quy tắc giữa nhiều bảng. Biểu thức `CHECK` cho ra null vẫn được xem là đạt, vì vậy hãy ghép `CHECK` với `NOT NULL` khi giá trị được kiểm tra là bắt buộc.
+
+SQL cũng có hai hành vi dễ bị bỏ sót. Nếu không có khóa hoặc quy tắc duy nhất khác, những hàng giống hệt nhau có thể cùng tồn tại. Nếu không có `ORDER BY`, cơ sở dữ liệu không cam kết thứ tự trả về các hàng. JOIN ghép các hàng có giá trị phù hợp theo điều kiện đã chọn; `JOIN` trong ví dụ là inner join, nên bỏ qua hàng không có dữ kiện liên quan khớp. Những điểm này khác với câu hỏi schema của bạn cần thực thi quy tắc nghiệp vụ nào.
+
+<h2 id="setup-disposable-session">Thiết lập phiên psql dùng một lần</h2>
+
+Lab này dùng Docker Official Image `postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`, bản minor PostgreSQL 18 được hỗ trợ theo PostgreSQL Versioning Policy tại ngày 2026-12-17. PostgreSQL Global Development Group công bố bản 18.7 vào ngày 2026-11-12. Docker Desktop hoặc Docker Engine cần được cài và đang chạy. Container dùng chế độ mạng `none` và không công bố cổng nào ra máy tính. Dữ liệu database nằm trên tmpfs dùng một lần bên trong container; `--rm` cũng xóa anonymous data volume của image khi container thoát. Đừng thêm ánh xạ cổng, bind mount hoặc named volume.
+
+Trong terminal, khởi động container lab:
+
+```sh
+docker run --detach --rm --name s1-relational-db --network none --tmpfs /tmp/s1-pgdata:rw,noexec,nosuid,size=536870912 --env POSTGRES_PASSWORD=s1_temp_only --env POSTGRES_DB=s1_relational_lab --env PGDATA=/tmp/s1-pgdata postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+```
+
+`s1_temp_only` là mật khẩu lab cục bộ tạm thời mà image chính thức yêu cầu để khởi tạo. Mật khẩu này được cố ý dùng một lần: tuyệt đối không thay bằng mật khẩu thật, dùng lại hoặc dùng cho production. Lab kết nối qua local socket bên trong container nên bạn sẽ không được yêu cầu nhập mật khẩu này.
+
+Chờ PostgreSQL sẵn sàng. Chạy lại lệnh này nếu kết quả báo server chưa chấp nhận kết nối; chỉ tiếp tục khi kết quả có dòng `accepting connections`:
+
+```sh
+docker exec s1-relational-db pg_isready --timeout=1 --username=postgres --dbname=s1_relational_lab
+```
+
+Xác nhận client trong container là PostgreSQL 18.7, sau đó mở phiên `psql` tương tác bên trong container:
+
+```sh
+docker exec s1-relational-db psql --version
+docker exec --interactive --tty s1-relational-db psql --username=postgres --dbname=s1_relational_lab
+```
+
+Tại dấu nhắc `psql`, xác minh đích trước khi chạy SQL của bài:
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version;
+```
+
+Chỉ tiếp tục khi tên database là `s1_relational_lab` và phiên bản server bắt đầu bằng `PostgreSQL 18.7`. Nếu một trong hai giá trị khác, thoát bằng `\q`, xóa container lab bằng `docker stop s1-relational-db` rồi khởi động lại theo lệnh ở trên. Không tiếp tục khi kết nối tới server ngoài dự kiến.
+
+Sau bước kiểm tra đích, chạy tất cả khối SQL của bài theo đúng thứ tự sau, trong cùng một phiên `psql` tương tác:
+
+1. Tạo ba bảng tạm.
+2. Kiểm tra các bảng bằng `\d` và truy vấn schema `SELECT` bên dưới; xác minh khóa chính, khóa ngoại, khả năng null và ràng buộc check mà PostgreSQL hiển thị.
+3. Chèn thành viên, sách và lượt mượn ban đầu, sau đó chạy JOIN đầu tiên và kiểm tra hai hàng.
+4. Chèn Sam, cuốn sách thứ hai và lượt mượn thứ ba, sau đó chạy lại JOIN và kiểm tra ba hàng.
+5. Bắt đầu transaction, tạo savepoint và thử hàng có khóa ngoại sai `504`. Dừng lại khi PostgreSQL báo lỗi như dự kiến.
+6. Kiểm tra lỗi tại dấu nhắc `psql` theo hướng dẫn bên dưới. Sau đó chạy khối SQL tiếp theo để rollback về savepoint, kiểm tra các lượt `501`–`503` vẫn còn, lượt `504` không tồn tại rồi commit.
+7. Thử ngày trả không hợp lệ trong câu lệnh riêng.
+8. Đếm lượt mượn, đổi tên Sam và chạy truy vấn cuối.
+
+Các bảng `TEMP` chỉ tồn tại trong phiên `psql` hiện tại. Muốn kết nối lại khi container vẫn chạy, hãy thoát bằng `\q` rồi chạy lại lệnh `docker exec --interactive --tty ... psql`; các bảng tạm sẽ biến mất, vì vậy hãy chạy lại các khối SQL từ đầu. Để đặt lại toàn bộ lab hoặc dọn dẹp khi làm xong, hãy thoát `psql`, rồi chạy `docker stop s1-relational-db`. Vì container được chạy với `--rm`, Docker sẽ xóa nó và anonymous volume. Để tạo lab mới, chạy lại lệnh `docker run`, chờ sẵn sàng rồi kết nối bằng lệnh `docker exec` tương tự. Không chạy lại khối tạo bảng trong cùng phiên `psql` đang mở.
+
+<h2 id="contextual-worked-example">Ví dụ có ngữ cảnh</h2>
+
+Hãy tưởng tượng một thư viện nhỏ cần trả lời: “Ai đã mượn cuốn nào, và lượt mượn còn mở hay không?”. Thư viện đã thống nhất rằng ngày `returned_on` bị thiếu có nghĩa là lượt mượn vẫn đang mở. Hãy lưu mỗi thành viên, mỗi cuốn sách và mỗi sự kiện mượn một lần trong bảng riêng. Hàng lượt mượn mang hai ID nối sự kiện với thành viên và sách; hàng đó cũng chứa ngày tháng mô tả sự kiện.
+
+Trước tiên, định nghĩa ba loại hàng. Khóa chính nhận diện các hàng. Hai khóa ngoại bắt buộc trong `loans` tham chiếu các bảng cha, còn điều kiện kiểm tra cho phép lượt mượn đang mở nhưng từ chối ngày trả sớm hơn ngày mượn. Phép kiểm tra so sánh các cột trong một hàng mượn; khóa ngoại thực thi tham chiếu giữa các bảng.
+
+Trước khi chạy `CREATE TEMP TABLE`, hãy dự đoán cấu trúc PostgreSQL sẽ tạo: sẽ có những bảng và cột nào, cột nào là khóa chính hoặc khóa ngoại, và cột nào có thể nhận giá trị null? Hãy giải thích khóa chính, khóa ngoại và ràng buộc kiểm tra sẽ thực thi điều gì. Sau khi dùng `\d` để xem các bảng bên dưới, hãy so sánh dự đoán với kết quả `psql` thực tế và giải thích mọi điểm khác nhau.
+
+```sql
+CREATE TEMP TABLE members (
+    member_id integer PRIMARY KEY,
+    display_name text NOT NULL
+);
+
+CREATE TEMP TABLE books (
+    book_id integer PRIMARY KEY,
+    title text NOT NULL
+);
+
+CREATE TEMP TABLE loans (
+    loan_id integer PRIMARY KEY,
+    member_id integer NOT NULL REFERENCES members (member_id),
+    book_id integer NOT NULL REFERENCES books (book_id),
+    loaned_on date NOT NULL,
+    returned_on date,
+    CONSTRAINT return_not_before_loan
+        CHECK (returned_on IS NULL OR returned_on >= loaned_on)
+);
+```
+
+Trước khi chèn dữ liệu, hãy kiểm tra những gì PostgreSQL thật sự đã tạo. Các lệnh `\d` là meta-command của `psql`, vì vậy hãy nhập từng lệnh tại dấu nhắc `psql`. Xác nhận mỗi bảng có khóa chính và các cột đã nêu; `loans` phải hiển thị cả hai khóa ngoại và ràng buộc check `return_not_before_loan`.
+
+```text
+\d members
+\d books
+\d loans
+```
+
+Tiếp theo, dùng `SELECT` trên schema catalog của PostgreSQL để xác minh tên cột, kiểu dữ liệu và khả năng null. Trước khi chạy, hãy dự đoán truy vấn trả về bao nhiêu hàng và cột nào có giá trị `YES` ở `is_nullable`; giải thích vì sao cột đó có thể nhận null còn các cột khác thì không. Sau khi chạy, so sánh dự đoán với kết quả `psql` thực tế và giải thích mọi điểm khác nhau:
+
+```sql
+SELECT table_name, column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = (
+    SELECT nspname FROM pg_namespace WHERE oid = pg_my_temp_schema()
+)
+  AND table_name IN ('members', 'books', 'loans')
+ORDER BY table_name, ordinal_position;
+```
+
+Kết quả phải có chín cột trong ba bảng. Tất cả cột trừ `loans.returned_on` phải có giá trị `NO` trong `is_nullable`; `returned_on` phải là `YES`. Hãy so sánh kết quả trực tiếp với định nghĩa bên trên thay vì chỉ dựa vào dự đoán.
+
+Đây là các bảng tạm chỉ tồn tại trong một phiên SQL, nên bài tập không tạo bảng lâu dài. Hãy thêm hàng cha trước hàng lượt mượn để mỗi tham chiếu đã có đích. Việc ghi tên cột trong mỗi `INSERT` làm rõ ý nghĩa và giúp câu lệnh không phụ thuộc thứ tự cột trong bảng.
+
+Trước khi chạy các lệnh chèn này, hãy dự đoán hai hàng mà truy vấn JOIN bên dưới sẽ trả về, gồm tên từng người mượn và trạng thái lượt mượn. Hãy giải thích ID liên kết mỗi lượt mượn với thành viên và cuốn sách ra sao, cũng như `returned_on` quyết định trạng thái thế nào. Sau khi chạy các lệnh chèn và truy vấn, hãy so sánh dự đoán với kết quả `psql` thực tế và giải thích mọi điểm khác nhau.
+
+```sql
+INSERT INTO members (member_id, display_name) VALUES
+    (101, 'Mina'),
+    (102, 'An');
+
+INSERT INTO books (book_id, title) VALUES
+    (201, 'Relational foundations');
+
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on) VALUES
+    (501, 101, 201, DATE '2026-03-01', NULL),
+    (502, 102, 201, DATE '2026-03-02', DATE '2026-03-08');
+```
+
+Bây giờ đọc kết quả theo từng sự kiện mượn. Điều kiện nối ghép mỗi lượt mượn với thành viên và sách có ID khớp; các cột được chọn hiển thị sự kiện, người mượn, tên sách và trạng thái dễ đọc. `ORDER BY loan_id` làm cho thứ tự hiển thị có thể dự đoán; đây không phải giả định về thứ tự vật lý của hàng trong bảng.
+
+```sql
+SELECT l.loan_id,
+       m.display_name AS borrower,
+       b.title,
+       CASE WHEN l.returned_on IS NULL THEN 'open' ELSE 'returned' END AS status
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+JOIN books AS b ON b.book_id = l.book_id
+ORDER BY l.loan_id;
+```
+
+Trên PostgreSQL 18.7, truy vấn cho thấy một lượt đang mở và một lượt đã trả:
+
+```text
+ loan_id | borrower |         title          |  status
+---------+----------+------------------------+----------
+     501 | Mina     | Relational foundations | open
+     502 | An       | Relational foundations | returned
+(2 rows)
+```
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Hãy dùng thẻ quy tắc mới cho bài thực hành này. Trước tiên, hãy lập ghi chú mô hình từ các thẻ quy tắc và dữ liệu bên dưới, trước khi xem định nghĩa schema. Sau đó bắt đầu một phiên mới chỉ kết nối tới cơ sở dữ liệu PostgreSQL dùng một lần của bài học; chạy các khối `CREATE TEMP TABLE` thiết lập và `INSERT` tạo dữ liệu mẫu ban đầu trong phần hướng dẫn mà không phân tích định nghĩa của chúng. Tiếp theo, kiểm tra schema đã tạo và so sánh với ghi chú trước khi chạy ba câu lệnh `INSERT` của bài thực hành.
+
+**Thẻ quy tắc:** Một sự kiện mượn ghi nhận một thành viên, một cuốn sách và ngày mượn; ngày trả có thể chưa biết khi sách vẫn đang được mượn. Mỗi lượt mượn phải tham chiếu đến đúng một thành viên và đúng một cuốn sách đã có trong thư viện. Một thành viên hoặc một cuốn sách có thể có từ không đến nhiều sự kiện mượn theo thời gian. Thẻ này không nói về bản sao vật lý hoặc việc hai lượt mượn có thể cùng đang mở hay không.
+
+**Thẻ dữ liệu:** Mã thành viên `103` nhận diện Sam, là duy nhất, gắn với thành viên đó và không bao giờ được cấp lại; tên hiển thị có thể thay đổi. Mã danh mục `202` nhận diện *Transactions*, là duy nhất và không bao giờ được cấp lại; nhan đề có thể thay đổi. Phiếu mượn `503` nhận diện một sự kiện mượn, là duy nhất và không bao giờ được cấp lại. Sự kiện đó có ngày `2026-03-09` và chưa được trả. Hãy xem đây là dữ kiện được cung cấp; tự quyết định dữ kiện nào mô tả các đối tượng hoặc sự kiện riêng biệt và trường nào có thể nhận diện các bản ghi đó.
+
+1. Trước khi xem định nghĩa các bảng, hãy lập ghi chú mô hình ngắn từ các thẻ. Nêu các loại đối tượng/sự kiện riêng biệt và ý nghĩa của một bản ghi thuộc mỗi loại. Chọn khóa chính ổn định cho từng loại và giải thích vì sao khóa vẫn nhận diện bản ghi khi tên hiển thị hoặc tên sách thay đổi. Nêu các tham chiếu của lượt mượn và lực lượng quan hệ theo cả hai chiều: một lượt mượn tham chiếu bao nhiêu bản ghi thành viên/sách, và một thành viên/sách có thể có bao nhiêu bản ghi lượt mượn. Đừng giả định quy tắc về bản sao hoặc các lượt mượn đang mở đồng thời.
+2. Giữ ghi chú đó làm phần đầu của sản phẩm. Trong phiên dùng một lần mới, chạy các khối `CREATE TEMP TABLE` thiết lập và `INSERT` tạo dữ liệu mẫu ban đầu của phần hướng dẫn theo đúng nội dung được cung cấp, không nghiên cứu định nghĩa của chúng. Sau đó dùng `\d members`, `\d books` và `\d loans` để kiểm tra schema đã tạo; so sánh khóa và tham chiếu với lựa chọn của bạn. Nếu tên hoặc quy tắc khác nhau, hãy ghi lại cách ánh xạ thay vì sửa fixture. Dừng trước ba câu lệnh chèn của bài thực hành nếu thiếu tham chiếu hoặc ràng buộc cần thiết.
+3. Thêm thành viên, sách và lượt mượn trên thẻ dữ liệu bằng danh sách cột tường minh. Các giá trị được cung cấp giúp bạn đối chiếu kết quả; giải thích các giá trị tham chiếu của lượt mượn nối nó với các bản ghi đã tồn tại như thế nào.
+
+```sql
+INSERT INTO members (member_id, display_name) VALUES (103, 'Sam');
+INSERT INTO books (book_id, title) VALUES (202, 'Transactions');
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on)
+VALUES (503, 103, 202, DATE '2026-03-09', NULL);
+```
+
+Chạy lại truy vấn trên và so sánh ba hàng với dự đoán. Truy vấn chỉ đọc này lần theo ID trong cả hai mối quan hệ và lúc này phải hiển thị Sam với cuốn sách thứ hai:
+
+```sql
+SELECT l.loan_id,
+       m.display_name AS borrower,
+       b.title,
+       CASE WHEN l.returned_on IS NULL THEN 'open' ELSE 'returned' END AS status
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+JOIN books AS b ON b.book_id = l.book_id
+ORDER BY l.loan_id;
+```
+
+Khi một câu lệnh gặp lỗi bên trong transaction tường minh, transaction đó chuyển sang trạng thái lỗi: PostgreSQL sẽ từ chối các câu SQL tiếp theo cho đến khi bạn rollback. Savepoint đánh dấu nơi có thể quay lại, nhờ đó bạn loại bỏ phần việc của câu lệnh lỗi và tiếp tục transaction. Nó không sửa hay chấp nhận hàng sai. Chỉ thực hành phần này với các bảng bài học dùng một lần; savepoint không bảo đảm thay đổi production an toàn.
+
+Bắt đầu transaction và tạo savepoint trước khi thử lượt mượn `504`, có thành viên `999` không tồn tại. Sau khi lỗi khóa ngoại như dự kiến xuất hiện, hãy nhập riêng `\errverbose` tại dấu nhắc `psql`. Lệnh meta-command này của `psql` in lại lỗi máy chủ gần nhất cùng SQLSTATE; hãy tìm mã `23503`, mã lỗi vi phạm khóa ngoại. Đây không phải SQL và không nên gửi tới trình soạn truy vấn SQL. Sau đó chạy khối SQL tiếp theo để rollback về savepoint, xóa trạng thái transaction lỗi rồi tiếp tục. Rollback không làm cho thành viên `999` trở nên hợp lệ; lượt mượn sai vẫn phải không tồn tại.
+
+```sql
+BEGIN;
+SAVEPOINT before_invalid_loan;
+
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on)
+VALUES (504, 999, 201, DATE '2026-03-10', NULL);
+```
+
+```sql
+ROLLBACK TO SAVEPOINT before_invalid_loan;
+
+SELECT l.loan_id, m.display_name AS borrower, b.title
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+JOIN books AS b ON b.book_id = l.book_id
+ORDER BY l.loan_id;
+
+SELECT loan_id FROM loans WHERE loan_id = 504;
+COMMIT;
+```
+
+Truy vấn đầu tiên phải vẫn hiển thị các lượt mượn hợp lệ `501`, `502` và `503`; truy vấn thứ hai phải trả về 0 hàng. Sản phẩm của bạn gồm ghi chú mô hình, phần so sánh schema và kết quả truy vấn/lỗi đã ghi lại. Đạt yêu cầu khi ghi chú nêu từng đối tượng/sự kiện, giải thích khóa ổn định, và nêu tham chiếu lượt mượn cùng lực lượng quan hệ theo cả hai chiều; lượt mượn hợp lệ `503` xuất hiện cùng Sam và *Transactions*; lượt chèn thành viên không tồn tại bị từ chối với SQLSTATE `23503`; sau rollback, truy vấn hiển thị các lượt `501`, `502`, `503` còn lượt `504` trả về 0 hàng. Chỉ sau bước kiểm tra này, hãy thử quy tắc ngày bằng một câu lệnh riêng: ngày trả sớm hơn ngày mượn nên ràng buộc `CHECK` cũng phải từ chối.
+
+Nếu lần chèn hợp lệ thất bại, hãy kiểm tra các hàng dữ liệu mẫu đã có chưa, mã có khớp thẻ dữ liệu không, và phiên hiện tại có đang ở trạng thái transaction lỗi không; đọc lỗi máy chủ trước khi sửa fixture dùng một lần. Nếu lần chèn sai vẫn thành công, dừng lại và kiểm tra `\d loans` cùng các hàng thành viên được tham chiếu; đừng kết luận quy tắc đã được thực thi hoặc xóa ràng buộc để bài chạy qua. Nếu câu lệnh lỗi trong transaction, dùng `ROLLBACK TO SAVEPOINT` như trên, xác minh ba lượt hợp lệ vẫn còn và `504` vắng mặt, rồi kết thúc bằng `COMMIT`. Tạo lại phiên dùng một lần từ phần thiết lập được cung cấp trước khi thử lại; không dùng dữ liệu production.
+
+Sau khi rollback, phần kết quả quan trọng cần tương tự như dưới đây. `\errverbose` báo SQLSTATE `23503` và ràng buộc khóa ngoại; truy vấn đầu tiên trả về ba lượt mượn hợp lệ, truy vấn thứ hai không trả về hàng nào:
+
+```text
+ERROR:  23503: insert or update on table "loans" violates foreign key constraint "loans_member_id_fkey"
+ loan_id | borrower |         title
+---------+----------+------------------------
+     501 | Mina     | Relational foundations
+     502 | An       | Relational foundations
+     503 | Sam      | Transactions
+(3 rows)
+
+ loan_id
+---------
+(0 rows)
+```
+
+`ROLLBACK TO SAVEPOINT` và `COMMIT` đều phải hoàn tất. Câu lệnh gặp lỗi vẫn không hợp lệ và không được chèn vào bảng.
+
+```sql
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on)
+VALUES (505, 103, 202, DATE '2026-03-10', DATE '2026-03-09');
+```
+
+Sau hai lần chèn bị từ chối, hãy đếm số hàng lượt mượn đã lưu. Lần chèn thất bại không được để lại một lượt mượn dở dang. Cuối cùng, đổi tên hiển thị của Sam rồi truy vấn lượt mượn: mối quan hệ vẫn còn vì nó dựa trên ID ổn định, không phải tên.
+
+```sql
+SELECT count(*) AS saved_loans_after_rejections FROM loans;
+
+UPDATE members
+SET display_name = 'Sam Lee'
+WHERE member_id = 103;
+
+SELECT l.loan_id, m.display_name AS borrower
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+WHERE l.loan_id = 503;
+```
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Sản phẩm của bạn gồm ghi chú mô hình, phần so sánh schema và kết quả truy vấn/lỗi đã ghi lại. Đạt yêu cầu khi ghi chú nêu từng đối tượng/sự kiện, giải thích khóa chính ổn định cho từng loại, và nêu mỗi lượt mượn tham chiếu đúng một thành viên cùng một cuốn sách đã tồn tại, còn mỗi thành viên hoặc sách có thể có từ không đến nhiều lượt mượn; phần so sánh schema giải thích được các khóa và tham chiếu đó; truy vấn lặp lại trả đúng ba sự kiện theo thứ tự dưới đây; lần chèn thành viên không tồn tại bị từ chối với SQLSTATE `23503` và sau khi phục hồi savepoint không còn lượt mượn sai; lần chèn ngày không hợp lệ riêng biệt bị ràng buộc `CHECK` từ chối; số hàng đã lưu vẫn là ba:
+
+```text
+ loan_id | borrower |         title          |  status
+---------+----------+------------------------+----------
+     501 | Mina     | Relational foundations | open
+     502 | An       | Relational foundations | returned
+     503 | Sam      | Transactions           | open
+(3 rows)
+
+ saved_loans_after_rejections
+------------------------------
+                            3
+(1 row)
+
+ loan_id | borrower
+---------+----------
+     503 | Sam Lee
+(1 row)
+```
+
+Để kiểm tra cách hiểu, hãy nói bằng lời của mình: `loans.member_id` phải khớp một thành viên đã tồn tại, nhưng cùng một ID thành viên có thể xuất hiện trên nhiều hàng lượt mượn vì cột đó không phải là duy nhất. Điều tương tự đúng với sách. Nếu hàng sai vẫn được chấp nhận, hãy kiểm tra ràng buộc đã khai báo cùng các ID hoặc ngày cụ thể; đừng xóa ràng buộc để làm bài chạy qua.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp và cách chẩn đoán</h2>
+
+- **JOIN trả về quá ít hàng.** Inner join bỏ lượt mượn nếu một trong các hàng cha bị thiếu. Kiểm tra ID trong `loans`, rồi kiểm tra từng hàng cha được tham chiếu có tồn tại không. Khắc phục bằng cách thêm hàng cha cần thiết trước hoặc sửa giá trị khóa ngoại.
+- **Đổi tên làm bạn nghĩ quan hệ bị hỏng.** Tên hiển thị là văn bản mô tả, không phải định danh mà schema dùng. So sánh `member_id` ở hai bảng và giữ phép nối trên khóa đó.
+- **Bạn nghĩ cơ sở dữ liệu sẽ cấm người hoặc sách mượn thêm lần nữa.** Khóa ngoại chỉ yêu cầu có hàng cha khớp; chúng không làm `member_id` hay `book_id` trong `loans` thành duy nhất. Hãy đọc schema để tìm quy tắc duy nhất tường minh trước khi khẳng định hành vi nghiệp vụ được thực thi.
+- **Các hàng hiện theo thứ tự khác.** Bảng không có thứ tự hiển thị mặc định. Thêm `ORDER BY` cho truy vấn và dùng khóa hoặc tiêu chí khác xử lý được trường hợp bằng nhau.
+- **Điều kiện ngày tháng không bắt buộc `returned_on`.** Cột này được phép null có chủ ý để biểu thị lượt mượn đang mở. `NOT NULL` trên `loaned_on` yêu cầu có ngày mượn; `NOT NULL` trên cả hai khóa ngoại yêu cầu có tham chiếu thành viên và sách. Nếu một giá trị là tùy chọn, hãy ghi rõ null có nghĩa gì trong miền nghiệp vụ.
+- **Cơ sở dữ liệu báo lỗi ràng buộc.** Xem ràng buộc nào thất bại, rồi kiểm tra dữ liệu đầu vào của quy tắc đó: ID được tham chiếu với khóa ngoại, hoặc ngày tháng với điều kiện kiểm tra. Sửa hàng và thử lại. Câu chữ lỗi có thể khác nhau; điều cần tìm là quy tắc bất biến.
+
+<h2 id="recap-reflection">Ôn tập và suy ngẫm</h2>
+
+Một bảng nhóm dữ kiện cùng loại thành các hàng với những cột có tên và kiểu dữ liệu. Khóa chính nhận diện một hàng; khóa ngoại nối hàng đó tới một hàng khác đã tồn tại; `NOT NULL` và `CHECK` thêm các quy tắc riêng. JOIN lần theo tham chiếu để trình bày một góc nhìn kết hợp hữu ích, còn `ORDER BY` quy định thứ tự kết quả.
+
+**Suy ngẫm:** Nếu thư viện không bao giờ được cho hai người mượn cùng một bản sách vật lý tại cùng thời điểm, mô hình đơn giản này còn thiếu cột hoặc bảng nào? Hãy nêu quy tắc nghiệp vụ cần thêm rồi cho biết các khóa ngoại hiện tại có thực thi nó không. Schema chưa theo dõi các bản sách hay lượt mượn đang mở đồng thời, nên mô hình hiện tại không thể bảo đảm tình trạng còn sách.
+
+**Bài chuyển giao:** Mô hình hóa danh sách lịch hẹn ở phòng khám với bệnh nhân, bác sĩ và lịch hẹn. Vẽ ba loại hàng, chọn khóa chính cho mỗi loại, đánh dấu khóa ngoại, viết một quy tắc được các khóa này thực thi và một quy tắc lịch mà chúng chưa thực thi. Câu trả lời đầy đủ không dùng tên người làm khóa nối và nêu rõ mọi giả định về lịch hẹn chồng lấn.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agent</h2>
+
+AI agent có thể gộp thành viên, sách và lượt mượn vào một bảng rộng, chọn tên hiển thị có thể thay đổi làm khóa, hoặc tuyên bố khóa ngoại ngăn các lượt mượn đang hoạt động bị trùng. Agent cũng có thể bỏ `NOT NULL` nhưng vẫn mô tả khóa ngoại tùy chọn là bắt buộc. Hãy rà soát ánh xạ quy tắc vào cột, khả năng nhận null và điều kiện nối; dùng các ví dụ bị từ chối để kiểm tra mỗi quy tắc được nêu có ràng buộc tương ứng. Yêu cầu agent liệt kê quy tắc nghiệp vụ chưa được hỗ trợ thay vì âm thầm tự thêm chúng.
+
+**Prompt mẫu/spec:**
+
+```text
+Chỉ mô hình hóa quy tắc thư viện sau: mỗi lượt mượn phải nêu một thành viên và một cuốn sách đã tồn tại, ngày trả được ghi nhận không thể sớm hơn ngày mượn. Giải thích mỗi hàng đại diện cho điều gì, chọn khóa chính và khóa ngoại, nêu tham chiếu nào là bắt buộc, và liệt kê một quy tắc schema này không thực thi. Không tự suy diễn tồn kho, tính duy nhất của lượt mượn đang mở hoặc hành vi chưa được nêu.
+```
+
+<h2 id="sources">Nguồn</h2>
+
+Các tài liệu PostgreSQL 18 chính thức này hỗ trợ thuật ngữ và hành vi SQL trong bài. Những mục và liên kết liên quan được mở lại ngày 2026-12-17. Versioning Policy liệt kê 18.7 là bản minor được hỗ trợ cho PostgreSQL 18; ghi chú phát hành PostgreSQL 18.7 ghi ngày 2026-11-12. Lần chạy đã làm mới được ghi trong `docs/evidence/s3/database-relational-foundations-pg18.7.md`; các bản ghi PostgreSQL 17.12 và 17.4 vẫn được giữ làm bằng chứng lịch sử.
+
+- E. F. Codd, [“A Relational Model of Data for Large Shared Data Banks”](https://doi.org/10.1145/362384.362685), *Communications of the ACM* 13, số 6 (1970) — mô hình hình thức của quan hệ như một tập hợp tuple trên các miền, cùng vai trò của thuộc tính và miền.
+
+- [PostgreSQL 18 Tutorial: Concepts](https://www.postgresql.org/docs/18/tutorial-concepts.html) — quan hệ như bảng, hàng và cột có tên, kiểu cột và thứ tự hàng không được bảo đảm.
+- [PostgreSQL 18: Table Basics](https://www.postgresql.org/docs/18/ddl-basics.html) — cấu trúc hàng/cột, kiểu dữ liệu, không có thứ tự hàng được cam kết và không có định danh hàng duy nhất tự động.
+- [PostgreSQL 18: Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) — hành vi của check, not-null, primary key và foreign key, gồm giới hạn của `CHECK`.
+- [PostgreSQL 18 Tutorial: Foreign Keys](https://www.postgresql.org/docs/18/tutorial-fk.html) — ví dụ nhập môn về toàn vẹn tham chiếu.
+- [PostgreSQL 18: CREATE TABLE](https://www.postgresql.org/docs/18/sql-createtable.html) — bảng tạm và các ràng buộc được hỗ trợ.
+- [PostgreSQL 18 Tutorial: Populating a Table With Rows](https://www.postgresql.org/docs/18/tutorial-populate.html) — danh sách cột tường minh trong lệnh insert.
+- [PostgreSQL 18 Tutorial: Querying a Table](https://www.postgresql.org/docs/18/tutorial-select.html) — chọn cột có tên và đọc kết quả truy vấn.
+- [PostgreSQL 18 Tutorial: Joins Between Tables](https://www.postgresql.org/docs/18/tutorial-join.html) — ghép hàng bằng điều kiện nối.
+- [PostgreSQL 18: Sorting Rows with ORDER BY](https://www.postgresql.org/docs/18/queries-order.html) — thứ tự kết quả không được xác định trừ khi sắp xếp tường minh.
+- [PostgreSQL 18: psql](https://www.postgresql.org/docs/18/app-psql.html) — `\errverbose` hiển thị lỗi máy chủ gần nhất ở mức chi tiết tối đa, bao gồm SQLSTATE.
+- [PostgreSQL 18 Tutorial: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) — khối transaction và cách tiếp tục sau lỗi.
+- [PostgreSQL 18: ROLLBACK TO SAVEPOINT](https://www.postgresql.org/docs/18/sql-rollback-to.html) — loại bỏ phần việc sau savepoint và khôi phục quyền điều khiển transaction.
+- [PostgreSQL 18: pg_isready](https://www.postgresql.org/docs/18/app-pg-isready.html) — kiểm tra server đã chấp nhận kết nối chưa.
+- [PostgreSQL 18: System Information Functions](https://www.postgresql.org/docs/18/functions-info.html) — `current_database()` và `version()` nhận diện database và server đang dùng.
+- [PostgreSQL Versioning Policy](https://www.postgresql.org/support/versioning/) — các major version được hỗ trợ và bản minor hiện tại của từng major.
+- [Ghi chú phát hành PostgreSQL 18.7](https://www.postgresql.org/docs/18/release-18-7.html) — bản phát hành ngày 2026-11-12.
+- [Postgres Docker Official Image](https://hub.docker.com/_/postgres) — image `postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`, biến khởi tạo, `PGDATA` và xác thực qua local socket.
+- [Docker Docs: docker container run](https://docs.docker.com/reference/cli/docker/container/run/) — container chạy nền, mặc định không công bố cổng và tự xóa với `--rm`.

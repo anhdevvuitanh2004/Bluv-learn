@@ -1,0 +1,2537 @@
+{
+  "status": "complete",
+  "error": null,
+  "routeInventory": [
+    {
+      "id": "overview-en",
+      "port": 3110,
+      "pathname": "/en/books/database",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "overview-vi",
+      "port": 3110,
+      "pathname": "/vi/books/database",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "lesson-en",
+      "port": 3110,
+      "pathname": "/en/books/database/lessons/01-relational-foundations",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "lesson-vi",
+      "port": 3110,
+      "pathname": "/vi/books/database/lessons/01-relational-foundations",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "lesson-vi-en-fallback",
+      "port": 3111,
+      "pathname": "/vi/books/database/lessons/01-relational-foundations",
+      "label": "english-only-fallback"
+    }
+  ],
+  "profiles": {
+    "desktop": {
+      "formFactor": "desktop",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "mobile": {
+      "formFactor": "mobile",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.56,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    }
+  },
+  "expectedReportCount": 30,
+  "runsPerRouteProfile": 3,
+  "performanceThreshold": 90,
+  "summary": [
+    {
+      "routeId": "overview-en",
+      "profile": "desktop",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "overview-en",
+      "profile": "mobile",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "overview-vi",
+      "profile": "desktop",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "overview-vi",
+      "profile": "mobile",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "lesson-en",
+      "profile": "desktop",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "lesson-en",
+      "profile": "mobile",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "lesson-vi",
+      "profile": "desktop",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "lesson-vi",
+      "profile": "mobile",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "profile": "desktop",
+      "scores": [
+        100,
+        100,
+        100
+      ],
+      "median": 100,
+      "threshold": 90,
+      "passed": true
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "profile": "mobile",
+      "scores": [
+        95,
+        97,
+        98
+      ],
+      "median": 97,
+      "threshold": 90,
+      "passed": true
+    }
+  ],
+  "versions": {
+    "node": "v24.24.0",
+    "nodeExecutable": "/private/tmp/bluv-s0-toolchain/node-v24.24.0-darwin-arm64/bin/node",
+    "pnpm": "12.28.0",
+    "pnpmVersionOutput": "12.28.0",
+    "pnpmExecutable": "/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm",
+    "lighthouse": "13.8.0",
+    "lighthouseVersionOutput": "13.8.0",
+    "next": "16.5.1",
+    "playwright": "1.65.2",
+    "chromiumRevision": "v1255",
+    "chromiumExecutable": "/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "chromiumVersion": "Google Chrome for Testing 159.0.8154.6"
+  },
+  "commands": [
+    {
+      "phase": "bilingual-build",
+      "command": "'/private/tmp/bluv-s0-toolchain/node-v24.24.0-darwin-arm64/bin/node' '/var/folders/6z/ts97c36951755ttyv7y67rdc0000gn/T/bluv-s1-performance-GkGL63/database-app/node_modules/next/dist/bin/next' 'build' '--webpack'",
+      "cwd": "/var/folders/6z/ts97c36951755ttyv7y67rdc0000gn/T/bluv-s1-performance-GkGL63/database-app"
+    },
+    {
+      "phase": "english-only-build",
+      "command": "'/private/tmp/bluv-s0-toolchain/node-v24.24.0-darwin-arm64/bin/node' '/var/folders/6z/ts97c36951755ttyv7y67rdc0000gn/T/bluv-s1-performance-GkGL63/database-english-only-app/node_modules/next/dist/bin/next' 'build' '--webpack'",
+      "cwd": "/var/folders/6z/ts97c36951755ttyv7y67rdc0000gn/T/bluv-s1-performance-GkGL63/database-english-only-app"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-en",
+      "profile": "desktop",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-en",
+      "profile": "desktop",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-en",
+      "profile": "desktop",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-en",
+      "profile": "mobile",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-en",
+      "profile": "mobile",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-en",
+      "profile": "mobile",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-vi",
+      "profile": "desktop",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-vi",
+      "profile": "desktop",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-vi",
+      "profile": "desktop",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-vi",
+      "profile": "mobile",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-vi",
+      "profile": "mobile",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "overview-vi",
+      "profile": "mobile",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-en",
+      "profile": "desktop",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-en",
+      "profile": "desktop",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-en",
+      "profile": "desktop",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-en",
+      "profile": "mobile",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-en",
+      "profile": "mobile",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-en",
+      "profile": "mobile",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi",
+      "profile": "desktop",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi",
+      "profile": "desktop",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi",
+      "profile": "desktop",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi",
+      "profile": "mobile",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi",
+      "profile": "mobile",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi",
+      "profile": "mobile",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi-en-fallback",
+      "profile": "desktop",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi-en-fallback",
+      "profile": "desktop",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi-en-fallback",
+      "profile": "desktop",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-desktop.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi-en-fallback",
+      "profile": "mobile",
+      "run": 1,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-1/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-1",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi-en-fallback",
+      "profile": "mobile",
+      "run": 2,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-2/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-2",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    },
+    {
+      "phase": "lighthouse",
+      "route": "lesson-vi-en-fallback",
+      "profile": "mobile",
+      "run": 3,
+      "command": "'/tmp/bluv-s1-pnpm-shim-codex-20261213/pnpm' 'dlx' 'lighthouse@13.8.0' 'http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations' '--chrome-path=/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing' '--config-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/config-mobile.json' '--only-categories=performance' '--output=json' '--output=html' '--output-path=/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-3/lighthouse'",
+      "outputDirectory": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-3",
+      "cwd": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation"
+    }
+  ],
+  "reports": [
+    {
+      "routeId": "overview-en",
+      "url": "http://127.0.0.1:3110/en/books/database",
+      "profile": "desktop",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-1/overview-en-desktop-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-1/overview-en-desktop-run-1.html"
+    },
+    {
+      "routeId": "overview-en",
+      "url": "http://127.0.0.1:3110/en/books/database",
+      "profile": "desktop",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-2/overview-en-desktop-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-2/overview-en-desktop-run-2.html"
+    },
+    {
+      "routeId": "overview-en",
+      "url": "http://127.0.0.1:3110/en/books/database",
+      "profile": "desktop",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-3/overview-en-desktop-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/desktop/run-3/overview-en-desktop-run-3.html"
+    },
+    {
+      "routeId": "overview-en",
+      "url": "http://127.0.0.1:3110/en/books/database",
+      "profile": "mobile",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-1/overview-en-mobile-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-1/overview-en-mobile-run-1.html"
+    },
+    {
+      "routeId": "overview-en",
+      "url": "http://127.0.0.1:3110/en/books/database",
+      "profile": "mobile",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-2/overview-en-mobile-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-2/overview-en-mobile-run-2.html"
+    },
+    {
+      "routeId": "overview-en",
+      "url": "http://127.0.0.1:3110/en/books/database",
+      "profile": "mobile",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-3/overview-en-mobile-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-en/mobile/run-3/overview-en-mobile-run-3.html"
+    },
+    {
+      "routeId": "overview-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database",
+      "profile": "desktop",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-1/overview-vi-desktop-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-1/overview-vi-desktop-run-1.html"
+    },
+    {
+      "routeId": "overview-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database",
+      "profile": "desktop",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-2/overview-vi-desktop-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-2/overview-vi-desktop-run-2.html"
+    },
+    {
+      "routeId": "overview-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database",
+      "profile": "desktop",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-3/overview-vi-desktop-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/desktop/run-3/overview-vi-desktop-run-3.html"
+    },
+    {
+      "routeId": "overview-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database",
+      "profile": "mobile",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-1/overview-vi-mobile-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-1/overview-vi-mobile-run-1.html"
+    },
+    {
+      "routeId": "overview-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database",
+      "profile": "mobile",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-2/overview-vi-mobile-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-2/overview-vi-mobile-run-2.html"
+    },
+    {
+      "routeId": "overview-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database",
+      "profile": "mobile",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-3/overview-vi-mobile-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/overview-vi/mobile/run-3/overview-vi-mobile-run-3.html"
+    },
+    {
+      "routeId": "lesson-en",
+      "url": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-1/lesson-en-desktop-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-1/lesson-en-desktop-run-1.html"
+    },
+    {
+      "routeId": "lesson-en",
+      "url": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-2/lesson-en-desktop-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-2/lesson-en-desktop-run-2.html"
+    },
+    {
+      "routeId": "lesson-en",
+      "url": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-3/lesson-en-desktop-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/desktop/run-3/lesson-en-desktop-run-3.html"
+    },
+    {
+      "routeId": "lesson-en",
+      "url": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-1/lesson-en-mobile-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-1/lesson-en-mobile-run-1.html"
+    },
+    {
+      "routeId": "lesson-en",
+      "url": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-2/lesson-en-mobile-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-2/lesson-en-mobile-run-2.html"
+    },
+    {
+      "routeId": "lesson-en",
+      "url": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/en/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-3/lesson-en-mobile-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-en/mobile/run-3/lesson-en-mobile-run-3.html"
+    },
+    {
+      "routeId": "lesson-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-1/lesson-vi-desktop-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-1/lesson-vi-desktop-run-1.html"
+    },
+    {
+      "routeId": "lesson-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-2/lesson-vi-desktop-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-2/lesson-vi-desktop-run-2.html"
+    },
+    {
+      "routeId": "lesson-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-3/lesson-vi-desktop-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/desktop/run-3/lesson-vi-desktop-run-3.html"
+    },
+    {
+      "routeId": "lesson-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-1/lesson-vi-mobile-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-1/lesson-vi-mobile-run-1.html"
+    },
+    {
+      "routeId": "lesson-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-2/lesson-vi-mobile-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-2/lesson-vi-mobile-run-2.html"
+    },
+    {
+      "routeId": "lesson-vi",
+      "url": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3110/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-3/lesson-vi-mobile-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi/mobile/run-3/lesson-vi-mobile-run-3.html"
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "url": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 1,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-1/lesson-vi-en-fallback-desktop-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-1/lesson-vi-en-fallback-desktop-run-1.html"
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "url": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 2,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-2/lesson-vi-en-fallback-desktop-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-2/lesson-vi-en-fallback-desktop-run-2.html"
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "url": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "profile": "desktop",
+      "run": 3,
+      "score": 100,
+      "requestedUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "desktop",
+        "throttling": {
+          "rttMs": 40,
+          "throughputKbps": 10240,
+          "requestLatencyMs": 0,
+          "downloadThroughputKbps": 0,
+          "uploadThroughputKbps": 0,
+          "cpuSlowdownMultiplier": 1
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": false,
+          "width": 1440,
+          "height": 900,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-3/lesson-vi-en-fallback-desktop-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/desktop/run-3/lesson-vi-en-fallback-desktop-run-3.html"
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "url": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 1,
+      "score": 98,
+      "requestedUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-1/lesson-vi-en-fallback-mobile-run-1.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-1/lesson-vi-en-fallback-mobile-run-1.html"
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "url": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 2,
+      "score": 95,
+      "requestedUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-2/lesson-vi-en-fallback-mobile-run-2.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-2/lesson-vi-en-fallback-mobile-run-2.html"
+    },
+    {
+      "routeId": "lesson-vi-en-fallback",
+      "url": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "profile": "mobile",
+      "run": 3,
+      "score": 97,
+      "requestedUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "finalUrl": "http://127.0.0.1:3111/vi/books/database/lessons/01-relational-foundations",
+      "lighthouseVersion": "13.8.0",
+      "configSettings": {
+        "output": [
+          "json",
+          "html"
+        ],
+        "maxWaitForFcp": 30000,
+        "maxWaitForLoad": 45000,
+        "pauseAfterFcpMs": 1000,
+        "pauseAfterLoadMs": 1000,
+        "networkQuietThresholdMs": 1000,
+        "cpuQuietThresholdMs": 1000,
+        "formFactor": "mobile",
+        "throttling": {
+          "rttMs": 150,
+          "throughputKbps": 1638.4,
+          "requestLatencyMs": 562.5,
+          "downloadThroughputKbps": 1474.56,
+          "uploadThroughputKbps": 675,
+          "cpuSlowdownMultiplier": 4
+        },
+        "throttlingMethod": "simulate",
+        "screenEmulation": {
+          "mobile": true,
+          "width": 390,
+          "height": 844,
+          "deviceScaleFactor": 1,
+          "disabled": false
+        },
+        "emulatedUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Mobile Safari/537.36",
+        "auditMode": false,
+        "gatherMode": false,
+        "clearStorageTypes": [
+          "file_systems",
+          "shader_cache",
+          "service_workers",
+          "cache_storage"
+        ],
+        "disableStorageReset": false,
+        "debugNavigation": false,
+        "channel": "cli",
+        "usePassiveGathering": false,
+        "disableFullPageScreenshot": false,
+        "skipAboutBlank": false,
+        "blankPage": "about:blank",
+        "ignoreStatusCode": false,
+        "locale": "en-US",
+        "blockedUrlPatterns": null,
+        "additionalTraceCategories": null,
+        "extraHeaders": null,
+        "precomputedLanternData": null,
+        "onlyAudits": null,
+        "onlyCategories": [
+          "performance"
+        ],
+        "skipAudits": null
+      },
+      "jsonReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-3/lesson-vi-en-fallback-mobile-run-3.json",
+      "htmlReport": "/Users/tb/orca/workspaces/Bluv-learn/s0-implementation/docs/evidence/s1/lighthouse/run-2026-12-13T13-23-52-766Z/reports/lesson-vi-en-fallback/mobile/run-3/lesson-vi-en-fallback-mobile-run-3.html"
+    }
+  ]
+}

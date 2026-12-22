@@ -1,23 +1,25 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { randomUUID } from 'node:crypto';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import type { ReactElement, ReactNode } from 'react';
-import { Client } from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { getEnv } from '../../src/shared';
+import { connectAndAssertLocalPostgresServer, createIntegrationDatabaseClient } from './database-safety';
 import { createContentQueries } from '../../src/modules/content';
 import { createContentRepository } from '../../src/modules/content/infrastructure/repository';
 import * as contentSchema from '../../src/modules/content/infrastructure/schema';
 
-const client = new Client({ connectionString: getEnv().DATABASE_URL, connectionTimeoutMillis: 1_000 });
+const databaseURL = getEnv().DATABASE_URL;
+const client = createIntegrationDatabaseClient(databaseURL);
 let connected = false;
 let fixtureParent = '';
 let fixtureContentRoot = '';
 
 beforeAll(async () => {
-  await client.connect();
+  await connectAndAssertLocalPostgresServer(client);
   connected = true;
   await migrate(drizzle(client), { migrationsFolder: './drizzle' });
   fixtureParent = await mkdtemp(join(tmpdir(), 'bluv-s0-content-read-path-'));
@@ -36,9 +38,9 @@ afterAll(async () => {
 });
 
 describe('initial content migration', () => {
-  it('creates only the two empty content tables with the documented keys', async () => {
+  it('creates the two empty content tables with their documented keys', async () => {
     const tables = await client.query<{ tablename: string }>(
-      "select tablename from pg_tables where schemaname = 'public' and tablename <> '__drizzle_migrations' order by tablename",
+      "select tablename from pg_tables where schemaname = 'public' and tablename in ('books', 'book_translations') order by tablename",
     );
     expect(tables.rows.map((row) => row.tablename)).toEqual(['book_translations', 'books']);
     const counts = await client.query<{ books: string; translations: string }>(
@@ -148,6 +150,60 @@ describe('initial content migration', () => {
     }
   });
 
+  it('excludes draft books from every public content reader query', async () => {
+    const draftBookId = `draft-reader-regression-${randomUUID()}`;
+    const draftBookSlug = `draft-reader-regression-${randomUUID()}`;
+    const draftFixtureRoot = join(fixtureContentRoot, draftBookSlug);
+    const draftManifestPath = join(draftFixtureRoot, 'book.json');
+    await cp(resolve('tests/fixtures/content/reader'), draftFixtureRoot, { recursive: true });
+    const manifest = JSON.parse(await readFile(draftManifestPath, 'utf8'));
+    await writeFile(
+      draftManifestPath,
+      JSON.stringify({ ...manifest, id: draftBookId, slug: draftBookSlug, status: 'published' }),
+    );
+
+    const repository = createContentRepository(
+      drizzle(client, { schema: contentSchema }),
+      fixtureContentRoot,
+      fixtureParent,
+    );
+    const content = createContentQueries(repository);
+
+    try {
+      await client.query('insert into books (id, slug, sort_order, level, status) values ($1, $2, 9999, $3, $4)', [
+        draftBookId,
+        draftBookSlug,
+        'beginner',
+        'draft',
+      ]);
+      await client.query(
+        'insert into book_translations (book_id, locale, title, description, roadmap) values ($1, $2, $3, $4, $5), ($1, $6, $7, $8, $9)',
+        [
+          draftBookId,
+          'en',
+          'Draft reader regression',
+          'English draft description',
+          'English draft roadmap',
+          'vi',
+          'Bản đọc nháp kiểm thử',
+          'Mô tả bản nháp tiếng Việt',
+          'Lộ trình bản nháp tiếng Việt',
+        ],
+      );
+
+      const englishBooks = await content.listPublishedBooks('en');
+      expect(englishBooks.map(({ id }) => id)).not.toContain(draftBookId);
+      const vietnameseBooks = await content.listPublishedBooks('vi');
+      expect(vietnameseBooks.map(({ id }) => id)).not.toContain(draftBookId);
+      await expect(content.getPublishedBook('en', draftBookSlug)).resolves.toBeNull();
+      await expect(content.getLesson('en', draftBookSlug, '01-introduction')).resolves.toBeNull();
+      const lessonPairs = await content.listPublishedLessonPairs();
+      expect(lessonPairs.some(({ bookId }) => bookId === draftBookId)).toBe(false);
+    } finally {
+      await client.query('delete from books where id = $1', [draftBookId]);
+    }
+  });
+
   it('serves a seeded lesson through the public content facade and app route', async () => {
     await client.query(
       "insert into books (id, slug, sort_order, level, status) values ('s0-fixture-book', 'e2e-sample-book', 1, 'beginner', 'published')",
@@ -162,8 +218,16 @@ describe('initial content migration', () => {
     );
     const content = createContentQueries(repository);
     const getLesson = vi.fn(content.getLesson);
+    const listPublishedLessonPairs = vi.fn(content.listPublishedLessonPairs);
+    const getCurrentPublishedLessonQuizId = vi.fn(async () => null);
+    const resolvePrerequisiteTitles = vi.fn(async () => []);
     try {
-      vi.doMock('../../src/modules/content', () => ({ getLesson }));
+      vi.doMock('../../src/modules/content', () => ({
+        getCurrentPublishedLessonQuizId,
+        getLesson,
+        listPublishedLessonPairs,
+        resolvePrerequisiteTitles,
+      }));
       vi.doMock('next-intl/server', () => ({ getTranslations: async () => (key: string) => key }));
       vi.doMock('next/navigation', () => ({
         notFound: () => {
@@ -176,13 +240,17 @@ describe('initial content migration', () => {
         params: Promise.resolve({ locale: 'en', slug: 'e2e-sample-book', lesson: '01-introduction' }),
       });
       const pageChildren = (page as ReactElement<{ children: ReactNode[] }>).props.children;
+      expect(JSON.stringify(pageChildren)).not.toContain('reader.quizHeading');
       const main = pageChildren[1] as ReactElement<{ children: ReactNode[] }>;
-      const article = main.props.children[1] as ReactElement<{ lang: string; children: ReactNode }>;
+      const article = main.props.children[2] as ReactElement<{ lang: string; children: ReactNode }>;
 
       expect(article.props.lang).toBe('en');
       expect(JSON.stringify(article.props.children)).toContain('## Read the lesson');
       expect(JSON.stringify(article.props.children)).toContain('Repository-owned **callout**');
       expect(getLesson).toHaveBeenCalledWith('en', 'e2e-sample-book', '01-introduction');
+      expect(listPublishedLessonPairs).toHaveBeenCalledOnce();
+      expect(getCurrentPublishedLessonQuizId).toHaveBeenCalledWith('e2e-sample-book', '01-introduction');
+      expect(resolvePrerequisiteTitles).toHaveBeenCalledWith('en', 'e2e-sample-book', []);
       await expect(content.getLesson('en', 'e2e-sample-book', '01-introduction')).resolves.toMatchObject({
         id: 's0-fixture-book',
         lessonId: '01-introduction',

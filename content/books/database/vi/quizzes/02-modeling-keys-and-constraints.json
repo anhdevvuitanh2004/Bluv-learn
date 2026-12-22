@@ -1,0 +1,101 @@
+{
+  "id": "database-02-modeling-keys-and-constraints",
+  "lessonId": "02-modeling-keys-and-constraints",
+  "questions": [
+    {
+      "id": "db02-q01",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "Quy tắc đã cho là mỗi người học chỉ đăng ký một lần cho mỗi khóa. Khóa nào thực thi trực tiếp quy tắc đó?",
+      "options": [
+        { "id": "db02-q01-a", "text": "PRIMARY KEY (learner_id, course_id)" },
+        { "id": "db02-q01-b", "text": "PRIMARY KEY (learner_id)" },
+        { "id": "db02-q01-c", "text": "CHECK course_id không phải chuỗi rỗng" },
+        { "id": "db02-q01-d", "text": "Khóa ngoại từ course_id tới learners" }
+      ],
+      "correctOptionId": "db02-q01-a",
+      "explanations": {
+        "db02-q01-a": "Khóa chính ghép làm mỗi cặp người học/khóa học là duy nhất, đồng thời cho phép người học đăng ký nhiều khóa khác nhau.",
+        "db02-q01-b": "Cách này chỉ cho mỗi người học có một lượt đăng ký tổng cộng, chặt hơn quy tắc đã cho.",
+        "db02-q01-c": "CHECK không ngăn một cặp bị lặp.",
+        "db02-q01-d": "Khóa này tham chiếu sai bảng cha và không thực thi tính duy nhất của cặp."
+      }
+    },
+    {
+      "id": "db02-q02",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "Khóa ngoại từ enrollments.course_id tới courses.course_id bảo đảm điều gì với giá trị không-null?",
+      "options": [
+        { "id": "db02-q02-a", "text": "Cặp lượt đăng ký là duy nhất." },
+        { "id": "db02-q02-b", "text": "Có hàng khóa học khớp tồn tại." },
+        { "id": "db02-q02-c", "text": "Tiêu đề khóa học không thể thay đổi." },
+        { "id": "db02-q02-d", "text": "course_id không thể là null." }
+      ],
+      "correctOptionId": "db02-q02-b",
+      "explanations": {
+        "db02-q02-a": "Muốn cặp duy nhất, cần ràng buộc duy nhất hoặc khóa chính trên cả hai cột lượt đăng ký.",
+        "db02-q02-b": "Giá trị tham chiếu phải khớp một khóa trong bảng courses được tham chiếu.",
+        "db02-q02-c": "Khóa ngoại không khiến tiêu đề bất biến.",
+        "db02-q02-d": "Tính nullability do NOT NULL kiểm soát riêng."
+      }
+    },
+    {
+      "id": "db02-q03",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "scenario",
+      "prompt": "Một hàng hợp lệ cho người học u01 và khóa c01 đã tồn tại. Hàng thứ hai dùng cùng cặp và cũng trỏ tới khóa học hợp lệ. Quy tắc nào nên từ chối hàng đó?",
+      "options": [
+        { "id": "db02-q03-a", "text": "Chỉ một khóa ngoại tới courses" },
+        { "id": "db02-q03-b", "text": "NOT NULL trên status" },
+        { "id": "db02-q03-c", "text": "Khóa duy nhất trên (learner_id, course_id)" },
+        { "id": "db02-q03-d", "text": "CHECK status chỉ là active" }
+      ],
+      "correctOptionId": "db02-q03-c",
+      "explanations": {
+        "db02-q03-a": "Khóa học tồn tại nên khóa ngoại đạt và không thể từ chối cặp bị lặp.",
+        "db02-q03-b": "Hàng có status nên quy tắc bắt buộc giá trị không xử lý lượt đăng ký trùng.",
+        "db02-q03-c": "Khóa ghép mã hóa bất biến mỗi cặp chỉ có một lượt đăng ký.",
+        "db02-q03-d": "Check trạng thái kiểm tra giá trị status chứ không xác định danh tính hàng."
+      }
+    },
+    {
+      "id": "db02-q04",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "scenario",
+      "prompt": "Người học đăng ký khóa c09, nhưng không có hàng courses nào mang course_id c09. Cặp người học/khóa học không bị trùng. Kết quả nào đúng?",
+      "options": [
+        { "id": "db02-q04-a", "text": "Lệnh chèn thất bại vì không có hàng khóa học khớp với khóa ngoại." },
+        { "id": "db02-q04-b", "text": "Lệnh chèn thất bại vì mọi text ID tự động là duy nhất." },
+        { "id": "db02-q04-c", "text": "Lệnh chèn thành công vì cặp là duy nhất." },
+        { "id": "db02-q04-d", "text": "Lệnh chèn chỉ thất bại nếu tiêu đề khóa học là null." }
+      ],
+      "correctOptionId": "db02-q04-a",
+      "explanations": {
+        "db02-q04-a": "Cặp duy nhất vẫn có thể trỏ tới bản ghi cha không tồn tại; khóa ngoại từ chối tham chiếu mồ côi.",
+        "db02-q04-b": "Giá trị text không tự duy nhất; phải khai báo ràng buộc duy nhất.",
+        "db02-q04-c": "Tính duy nhất không chứng minh khóa học được tham chiếu tồn tại.",
+        "db02-q04-d": "Vi phạm liên quan là khóa tham chiếu không có hàng khớp, không phải nullability của tiêu đề."
+      }
+    },
+    {
+      "id": "db02-q05",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "CHECK yêu cầu status IN ('active', 'completed') nhưng cột status cho phép null. Điều gì xảy ra khi INSERT gửi NULL?",
+      "options": [
+        { "id": "db02-q05-a", "text": "Bị từ chối vì NULL không nằm trong hai chuỗi đã liệt kê." },
+        { "id": "db02-q05-b", "text": "CHECK chấp nhận trừ khi cột cũng có NOT NULL." },
+        { "id": "db02-q05-c", "text": "NULL tự đổi thành 'active'." },
+        { "id": "db02-q05-d", "text": "Chỉ bị từ chối nếu có khóa ngoại." }
+      ],
+      "correctOptionId": "db02-q05-b",
+      "explanations": {
+        "db02-q05-a": "Biểu thức CHECK cho ra null vẫn đạt; dùng NOT NULL để bắt buộc có giá trị.",
+        "db02-q05-b": "CHECK và quy tắc bắt buộc là hai điều riêng, nên cần cả hai khi status bắt buộc.",
+        "db02-q05-c": "CHECK không tạo giá trị mặc định.",
+        "db02-q05-d": "Việc có khóa ngoại không thay đổi cách CHECK xử lý null."
+      }
+    }
+  ]
+}

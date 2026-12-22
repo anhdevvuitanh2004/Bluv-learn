@@ -1,0 +1,192 @@
+{
+  "id": "database-04-aggregation",
+  "lessonId": "04-aggregation",
+  "questions": [
+    {
+      "id": "db04-q01",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "GROUP BY tạo ra điều gì trước khi chọn phép tổng hợp?",
+      "options": [
+        {
+          "id": "db04-q01-a",
+          "text": "Một nhóm cho mỗi tổ hợp giá trị phân nhóm khác nhau."
+        },
+        {
+          "id": "db04-q01-b",
+          "text": "Một hàng cho mọi giá trị cột có thể có, kể cả giá trị không có trong đầu vào."
+        },
+        {
+          "id": "db04-q01-c",
+          "text": "Bản sao đầu vào được sắp xếp nhưng không giảm hàng."
+        },
+        {
+          "id": "db04-q01-d",
+          "text": "Một tổng duy nhất bất kể biểu thức phân nhóm."
+        }
+      ],
+      "correctOptionId": "db04-q01-a",
+      "explanations": {
+        "db04-q01-a": "Đó là quy tắc tạo nhóm; phép tổng hợp sau đó tóm tắt hàng trong từng nhóm.",
+        "db04-q01-b": "GROUP BY tạo nhóm từ hàng đầu vào, không tạo từ mọi giá trị có thể trong miền.",
+        "db04-q01-c": "Phân nhóm tổ chức đầu vào để tổng hợp; nó không bảo đảm đầu ra có thứ tự.",
+        "db04-q01-d": "Một nhóm duy nhất là hành vi của truy vấn tổng hợp không có GROUP BY, không phải trường hợp này."
+      }
+    },
+    {
+      "id": "db04-q02",
+      "lessonId": "04-aggregation",
+      "type": "scenario",
+      "prompt": "B2 có một bài nhưng U1 chưa hoàn thành. Sau LEFT JOIN, biểu thức nào trả số bài hoàn thành bằng không?",
+      "options": [
+        {
+          "id": "db04-q02-a",
+          "text": "COUNT(*) vì nó bỏ qua hàng cha được giữ lại."
+        },
+        {
+          "id": "db04-q02-b",
+          "text": "COUNT(l.lesson_id) vì có bài học."
+        },
+        {
+          "id": "db04-q02-c",
+          "text": "COUNT(c.lesson_id) vì khóa con là null khi không có lượt hoàn thành khớp."
+        },
+        {
+          "id": "db04-q02-d",
+          "text": "COUNT(b.book_id) vì khóa sách là duy nhất."
+        }
+      ],
+      "correctOptionId": "db04-q02-c",
+      "explanations": {
+        "db04-q02-a": "COUNT(*) đếm hàng đầu vào được giữ cho bảng con không khớp.",
+        "db04-q02-b": "Biểu thức này báo số bài trong danh mục, với B2 là một.",
+        "db04-q02-c": "COUNT(expression) bỏ qua khóa hoàn thành mở rộng bằng null và trả số không.",
+        "db04-q02-d": "Hàng sách được giữ và đếm một lần dù chưa có lượt hoàn thành."
+      }
+    },
+    {
+      "id": "db04-q03",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "WHERE và HAVING khác nhau thế nào trong PostgreSQL?",
+      "options": [
+        {
+          "id": "db04-q03-a",
+          "text": "WHERE lọc nhóm; HAVING lọc từng hàng."
+        },
+        {
+          "id": "db04-q03-b",
+          "text": "Chúng có thể thay thế nhau với mọi điều kiện."
+        },
+        {
+          "id": "db04-q03-c",
+          "text": "HAVING sắp xếp đầu ra còn WHERE giới hạn số hàng."
+        },
+        {
+          "id": "db04-q03-d",
+          "text": "WHERE lọc hàng đầu vào trước tổng hợp; HAVING lọc nhóm đã tính."
+        }
+      ],
+      "correctOptionId": "db04-q03-d",
+      "explanations": {
+        "db04-q03-a": "Vai trò của chúng bị đảo ngược trong truy vấn có nhóm.",
+        "db04-q03-b": "WHERE chạy trước khi nhóm còn HAVING chạy sau khi nhóm được tính.",
+        "db04-q03-c": "Không mệnh đề nào có chức năng sắp xếp hay đặt giới hạn số hàng.",
+        "db04-q03-d": "Đó là khác biệt xử lý giữa điều kiện hàng và điều kiện tổng hợp."
+      }
+    },
+    {
+      "id": "db04-q04",
+      "lessonId": "04-aggregation",
+      "type": "scenario",
+      "prompt": "Báo cáo phải hiện mọi sách, kể cả B2 có số lượt hoàn thành bằng không. Cấu trúc truy vấn nào giữ B2?",
+      "options": [
+        {
+          "id": "db04-q04-a",
+          "text": "Bắt đầu từ lượt hoàn thành, nối sách rồi nhóm theo sách."
+        },
+        {
+          "id": "db04-q04-b",
+          "text": "Bắt đầu từ books, LEFT JOIN lessons và completions, giữ phạm vi người dùng trong ON rồi nhóm theo sách."
+        },
+        {
+          "id": "db04-q04-c",
+          "text": "Bắt đầu từ books, INNER JOIN completions rồi nhóm."
+        },
+        {
+          "id": "db04-q04-d",
+          "text": "Bắt đầu từ books rồi đặt c.user_id trong WHERE sau LEFT JOIN."
+        }
+      ],
+      "correctOptionId": "db04-q04-b",
+      "explanations": {
+        "db04-q04-a": "B2 không có hàng lượt hoàn thành đầu vào nên truy vấn không tạo nhóm B2.",
+        "db04-q04-b": "Bắt đầu từ toàn bộ danh mục giữ nhóm bằng không; phạm vi bảng con không loại nhóm đó.",
+        "db04-q04-c": "Inner join loại B2 vì không có lượt hoàn thành khớp.",
+        "db04-q04-d": "Điều kiện WHERE loại hàng B2 được mở rộng bằng null."
+      }
+    },
+    {
+      "id": "db04-q05",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "Vì sao số đếm có thể tăng sau khi nối thêm quan hệ một-nhiều?",
+      "options": [
+        {
+          "id": "db04-q05-a",
+          "text": "Phép nối có thể nhân hàng đầu vào nên tổng hợp đo quan hệ đã bị nhân."
+        },
+        {
+          "id": "db04-q05-b",
+          "text": "GROUP BY luôn cộng thêm một vào mọi phép đếm."
+        },
+        {
+          "id": "db04-q05-c",
+          "text": "COUNT(expression) đếm giá trị null thành một."
+        },
+        {
+          "id": "db04-q05-d",
+          "text": "ORDER BY làm tăng kích thước từng nhóm."
+        }
+      ],
+      "correctOptionId": "db04-q05-a",
+      "explanations": {
+        "db04-q05-a": "Hãy kiểm tra hàng trước khi nhóm và đếm đúng danh tính hoặc tổng hợp ở đúng đơn vị.",
+        "db04-q05-b": "Phân nhóm không tự tạo thêm hàng đầu vào.",
+        "db04-q05-c": "PostgreSQL COUNT(expression) chỉ đếm đầu vào khác null.",
+        "db04-q05-d": "Sắp xếp chỉ đổi thứ tự, không đổi thành viên nhóm hay số hàng."
+      }
+    },
+    {
+      "id": "db04-q06",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "Khi nào nên dùng HAVING?",
+      "options": [
+        {
+          "id": "db04-q06-a",
+          "text": "Để chọn hàng thô nào đi vào nhóm."
+        },
+        {
+          "id": "db04-q06-b",
+          "text": "Để xác định khóa nối giữa hai bảng."
+        },
+        {
+          "id": "db04-q06-c",
+          "text": "Để giữ hoặc loại nhóm theo kết quả tổng hợp, chẳng hạn nhóm có ít nhất một lượt hoàn thành."
+        },
+        {
+          "id": "db04-q06-d",
+          "text": "Để làm thứ tự kết quả xác định."
+        }
+      ],
+      "correctOptionId": "db04-q06-c",
+      "explanations": {
+        "db04-q06-a": "Dùng WHERE hoặc điều kiện ON để chọn hàng đầu vào cấp hàng.",
+        "db04-q06-b": "Khóa nối thuộc về điều kiện nối.",
+        "db04-q06-c": "HAVING chạy sau khi phép tổng hợp của nhóm được tính.",
+        "db04-q06-d": "Dùng ORDER BY đầy đủ để quy định thứ tự kết quả."
+      }
+    }
+  ]
+}

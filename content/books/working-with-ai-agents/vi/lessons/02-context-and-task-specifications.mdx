@@ -1,0 +1,66 @@
+---
+title: "Ngữ cảnh và đặc tả nhiệm vụ"
+summary: "Viết hợp đồng nhiệm vụ có ngữ cảnh cần thiết, phạm vi giới hạn, sản phẩm bàn giao và bằng chứng kiểm tra được."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["01-capabilities-and-limits"]
+tags: ["ai-agents", "task-spec", "context"]
+lastVerified: "2026-12-17"
+sources: ["https://model-spec.openai.com/", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+sourceHash: "64df2d384820f3aa8cb6661c1c4c331863f6b0af560815f2cd33aea4dd6861b9"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể chuyển một yêu cầu mơ hồ thành hợp đồng nhiệm vụ để người khác hiểu nhất quán, tối thiểu hóa ngữ cảnh cung cấp và phát hiện placeholder nhạy cảm trước khi chia sẻ. Đây là bài 2/8, nối từ cách phân biệt claim–evidence ở bài 1.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hợp đồng nhiệm vụ hữu ích nêu năm điểm: **mục tiêu, ngữ cảnh liên quan, phạm vi được phép, sản phẩm bàn giao và bằng chứng nghiệm thu**. Mục tiêu nói vấn đề cần xử lý. Ngữ cảnh chỉ đưa dữ kiện cần để hành động. Phạm vi nêu tệp, công cụ và tác động được phép. Sản phẩm nói thứ cần trả về. Bằng chứng nghiệm thu cho biết người rà soát quyết định thế nào rằng kết quả tồn tại.
+
+Thêm ngữ cảnh không phải lúc nào cũng tốt hơn. Chi tiết không liên quan gây nhiễu; dữ liệu riêng tư tạo nguy cơ lộ; ràng buộc thiếu khiến tác nhân tự giả định. Hãy tối thiểu hóa ngữ cảnh bằng cách hỏi từng mục có cần cho nhiệm vụ không, có thể dùng dữ liệu tổng hợp hoặc đã che không. Chỉ dẫn không thể biến yêu cầu còn thiếu thành quyết định đã được phê duyệt.
+
+Một người đọc mới phải kiểm tra được đặc tả. Nếu hai người hiểu “sửa import” thành hai hành vi khác nhau thì nhiệm vụ còn thiếu quyết định hoặc bước tìm hiểu. Nếu yêu cầu “chỉ đổi các file này” nhưng điều kiện nghiệm thu phụ thuộc một file ngoài phạm vi, hãy xử lý xung đột trước khi bắt đầu.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Yêu cầu mơ hồ: “Sửa import tiến độ.” Thẻ nhiệm vụ làm rõ hành vi: chỉ nhận ID bài đã công bố, giữ nguyên dữ liệu cũ khi storage bị chặn và hiển thị thông báo không khả dụng theo ngôn ngữ. Cho phép sửa `guest-progress-panel.tsx`, catalog thông báo và test tập trung; cấm dùng storage production và mạng. Sản phẩm là diff cùng đầu ra lệnh. Kiểm tra nghiệm thu gồm import hợp lệ, từ chối ID chưa công bố và lỗi ghi vẫn bảo toàn payload cũ.
+
+Một thẻ ngữ cảnh riêng có `CUSTOMER_TOKEN=[fake-secret-marker]`, không liên quan. Bỏ thẻ đó trước khi chia sẻ. Nếu sản phẩm chưa định nghĩa cách xử lý bản ghi trùng, giữ lại dưới dạng câu hỏi, không nhờ tác nhân chọn chính sách.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Dùng yêu cầu mơ hồ, thẻ đường dẫn được phép, ghi chú nghiệm thu và placeholder bí mật tổng hợp không liên quan.
+
+1. Viết năm phần hợp đồng: mục tiêu, ngữ cảnh, phạm vi, sản phẩm, bằng chứng.
+2. Bỏ chi tiết không cần; thay dữ liệu riêng tư bằng ví dụ tổng hợp.
+3. Liệt kê quy tắc còn thiếu dưới dạng câu hỏi, không phải giả định.
+4. Đưa đặc tả cho người rà soát không xem thẻ ban đầu; yêu cầu họ diễn giải phạm vi và bằng chứng hoàn tất.
+
+**Sản phẩm:** đặc tả có ranh giới và checklist của người rà soát. Đạt khi người đó nêu đúng mục tiêu, đường dẫn, tác động bị cấm và kiểm tra mà không bịa thêm hành vi, đồng thời marker không còn.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Hai người hiểu mục tiêu khác nhau.** So phần diễn giải; thay động từ mơ hồ bằng kết quả cụ thể và assertion nghiệm thu.
+- **Còn ngữ cảnh riêng tư hoặc không liên quan.** Kiểm tra tính cần thiết và phân loại từng chi tiết; che hoặc dùng dữ liệu tổng hợp trước khi gửi.
+- **Quy tắc thiếu bị âm thầm quyết định.** Thêm cổng tìm hiểu hoặc hỏi chủ nhiệm vụ trước khi làm phần phụ thuộc.
+- **Phạm vi cấm mất một thay đổi cần thiết.** Nêu xung đột và cập nhật đường dẫn được phép trước khi giao tác nhân.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Đặc tả đạt khi người đọc mới biết cần làm gì, không được làm gì, cần bàn giao gì và bằng chứng nào chứng minh kết quả. Tối thiểu hóa ngữ cảnh giảm nhiễu và lộ lọt không cần thiết nhưng không được giấu dữ kiện cần cho nhiệm vụ.
+
+Chuyển giao: viết đặc tả cho thay đổi tài liệu chỉ trong một file. Nêu file đích, thay đổi bị cấm, nội dung đầu ra cụ thể và cách kiểm tra an toàn.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể tự suy ra phạm vi còn thiếu, lặp lại dữ liệu nhạy cảm hoặc báo hoàn tất mà không có bằng chứng. Nhờ người rà soát diễn giải ranh giới và tìm toàn bộ đầu ra để chắc marker đã bị loại. Điểm chưa rõ vẫn phải là câu hỏi.
+
+Mẫu yêu cầu:
+
+> Chỉ dùng ngữ cảnh đi kèm. Chỉ sửa các file được nêu, không truy cập mạng hoặc production, trả về sản phẩm và các kiểm tra chính xác. Nếu hành vi bắt buộc còn mơ hồ, dừng lại và hỏi thay vì tự chọn.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [OpenAI Model Spec](https://model-spec.openai.com/) — thứ bậc chỉ dẫn, bất định và xử lý tác động.
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — hoạt động phát triển phần mềm cần gắn với rủi ro và xác minh; đây là hướng dẫn quy trình, không phải API prompt cho tác nhân.

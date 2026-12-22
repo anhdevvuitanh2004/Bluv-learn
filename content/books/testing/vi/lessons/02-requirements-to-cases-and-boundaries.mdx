@@ -1,0 +1,80 @@
+---
+title: "Từ yêu cầu đến ca kiểm thử và ranh giới"
+summary: "Tách quy tắc thành các ca có thể quan sát, gồm trường hợp thông thường, ranh giới và từ chối có ý nghĩa."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["01-the-value-of-feedback"]
+tags: ["testing", "test-design", "boundaries"]
+lastVerified: "2026-12-17"
+sources: ["https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "https://vitest.dev/guide/learn/writing-tests"]
+sourceHash: "6e72f7331d23add8282ae11e9db6a127af5704f83dc58aa8a3342d31e4dbe6dd"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn sẽ chuyển một yêu cầu ngắn thành các ca gồm thiết lập, hành động và kết quả mong đợi; nhận diện ranh giới và tình huống từ chối có ý nghĩa; đồng thời đánh dấu phần còn thiếu thay vì tự suy đoán. Đây là bài 2/7, nối vòng phản hồi ở bài 1 với việc chọn ranh giới kiểm thử.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Yêu cầu mô tả hành vi được phép. Ca kiểm thử biến một phần của hành vi đó thành quan sát cụ thể. Hãy viết theo dạng **với trạng thái đã biết, khi có hành động, thì quan sát được kết quả**. Thiết lập phải tạo đủ dữ kiện để kỳ vọng có căn cứ; hành động phải đi qua quy tắc; kết quả phải rõ đến mức hai người có thể thống nhất là đã xảy ra hay chưa.
+
+Không gian đầu vào thường quá lớn để kiểm tra từng giá trị. Phân vùng tương đương nhóm các đầu vào được dự đoán có cùng cách xử lý theo một quy tắc; phân tích giá trị biên chọn các điểm sát nơi hành vi thay đổi. Đây là cách chọn mẫu có thông tin, không phải chứng minh mọi giá trị trong nhóm đều đúng và cũng không thay thế phán đoán sản phẩm.
+
+Ca âm có ích khi kiểm tra một quy tắc từ chối thật. “Lần thử được chấp nhận thứ sáu bị từ chối” kiểm tra giới hạn. Một chuỗi ký tự ngẫu nhiên sai định dạng có thể không liên quan nếu yêu cầu không nói cách xử lý nó. Hãy lần từng ca về đúng điều khoản. Nếu điều khoản chưa nói rõ kết quả, ghi câu hỏi thay vì biến phỏng đoán thành kỳ vọng.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Dùng thẻ chính sách đầy đủ của repository: “Người học có thể nộp năm lần được chấp nhận cho mỗi assessment và phiên bản nội dung bất biến trong một cửa sổ trượt 24 giờ. Sau một lần nộp được chấp nhận, chỉ cho nộp tiếp sau cooldown 60 giây. Lần nộp bị từ chối không tiêu tốn lượt.” Khóa bộ đếm là `(người học, assessment, phiên bản nội dung bất biến)`; assessment hoặc phiên bản khác có bộ đếm riêng. Tại đúng 60 giây, cooldown đã hết. Một timestamp đúng 24 giờ tuổi nằm ngoài cửa sổ vì repository chỉ đếm timestamp mới hơn cutoff.
+
+Ma trận ca cần cho thấy ranh giới chấp nhận và hết hạn, không biến giới hạn thành trần số lần thử trọn đời:
+
+| Số lần nộp được chấp nhận đang có cho khóa này | Lần nộp mới | Kết quả mong đợi |
+| --- | --- | --- |
+| 3, cooldown đã hết | Lần thứ 4 | Chấp nhận |
+| 4, cooldown đã hết | Lần thứ 5 | Chấp nhận |
+| 5 vẫn còn trong cửa sổ | Lần thứ 6 | Từ chối; số được chấp nhận vẫn là 5 |
+| Lần được chấp nhận gần nhất cách 59 giây; dưới 5 lần trong cửa sổ | Lần tiếp | Từ chối; bộ đếm không đổi |
+| Lần được chấp nhận gần nhất cách 60 hoặc 61 giây; dưới 5 lần trong cửa sổ | Lần tiếp | Chấp nhận |
+
+Để kiểm tra hết hạn, bắt đầu với năm lần được chấp nhận cho cùng khóa và không có lần nộp được chấp nhận nào sau đó. Khi lần cũ nhất đã qua `23:59:59.999`, cả năm vẫn được đếm và lần tiếp theo bị từ chối. Tại đúng 24 giờ kể từ lần cũ nhất (`24:00:00.000`), lần đó nằm ngoài cửa sổ; còn bốn lần và yêu cầu mới đủ điều kiện vì lần gần nhất cũng cách hơn 60 giây. Lần thứ sáu bị từ chối trước đó không tạo timestamp nên không đổi kết quả này.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: đầu vào chính sách đầy đủ, không cần môi trường
+
+Đây là bài giấy hoàn chỉnh; không cần tài khoản, dịch vụ assessment, fixture đồng hồ hay lệnh chạy.
+
+**Đầu vào đầy đủ:** thẻ chính sách và khóa bộ đếm như trên. Với ca hết hạn, năm timestamp được chấp nhận là `T-4m`, `T-3m`, `T-2m`, `T-1m` và `T`, tất cả thuộc assessment `A` và phiên bản `v1`; lần nộp thứ sáu lúc chạm giới hạn bị từ chối. Không có lần nào khác được chấp nhận trước khi kiểm tra hết hạn. Assessment `B` riêng và phiên bản `v2` có bộ đếm bằng không.
+
+1. Điền bảng cho lần nộp thứ 4, thứ 5, thứ 6, rồi các khoảng cooldown 59, 60 và 61 giây.
+2. Với khóa `(A, v1)`, tính lại khi lần cũ nhất đã qua `23:59:59.999` và đúng `24:00:00.000`.
+3. Ghi số lượt của `(A, v1)` trước/sau mỗi ca, giải thích vì sao `(B, v1)` và `(A, v2)` không dùng chung số lượt.
+4. Nêu các lần nộp bị từ chối nào không có bản ghi attempt nên không thể làm tăng số được chấp nhận.
+
+**Kết quả có thể kiểm tra:** lần thứ 4 và 5 được chấp nhận nếu cooldown cho phép; lần thứ 6 bị từ chối, bộ đếm vẫn là 5; tại 59 giây yêu cầu bị từ chối mà không tiêu tốn lượt, còn 60 và 61 giây đủ điều kiện nếu chưa chạm giới hạn. Khi đã qua `23:59:59.999`, cả năm timestamp được đếm và yêu cầu bị từ chối; tại đúng 24 giờ (`24:00:00.000`), timestamp cũ nhất không còn được tính nên yêu cầu đủ điều kiện với bộ đếm 4. Assessment/phiên bản khác đều bắt đầu từ 0. Bài đạt khi mọi kỳ vọng suy ra từ thẻ và ranh giới hết hạn được nêu rõ. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Chỉ kiểm tra giá trị thông thường.** Đối chiếu bảng với từng ngưỡng; thêm giá trị dưới, đúng tại và trên điểm hành vi đổi khác.
+- **Thêm dữ liệu sai không liên quan.** Hỏi ca đó phân biệt quy tắc nào. Nếu không có điều khoản hỗ trợ, bỏ ca hoặc ghi câu hỏi yêu cầu.
+- **Không biết kỳ vọng ở ranh giới.** Đọc lại câu chữ. Nếu không nói rõ bao gồm hay không, đừng suy từ mã; hỏi chủ yêu cầu rồi cập nhật ca.
+- **Có nhiều dòng nhưng ít thông tin.** Lần từng ca về điều khoản và bỏ các dòng trùng lặp không tạo thêm quan sát khác biệt.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Ma trận sẵn sàng khi người khác có thể suy ra kỳ vọng chỉ từ chính sách. Ca kiểm thử là các mẫu được chọn để tạo thông tin, không phải phép đếm số dòng mã.
+
+Chuyển giao: với giới hạn kích thước tải tệp, tạo ca dưới/tại/trên ngưỡng. Nếu sản phẩm chỉ nói “tối đa 10 MB”, hãy liệt kê đơn vị và câu hỏi bao gồm ranh giới cần được trả lời trước khi chốt kỳ vọng.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể tự đặt ranh giới bao gồm hay loại trừ, thêm dữ liệu sai tùy tiện hoặc khẳng định lời gọi nội bộ không liên quan yêu cầu. Hãy đối chiếu từng dòng với điều khoản nguồn, kiểm tra ca thường/biên/âm có phân biệt hành vi thật không và giữ nguyên mọi điểm chưa rõ.
+
+Mẫu yêu cầu:
+
+> Chỉ tạo ca từ thẻ chính sách này. Bao gồm ca thông thường, ranh giới và ca âm có ý nghĩa; ghi thiết lập/hành động/kết quả mong đợi. Nếu chính sách thiếu ngữ nghĩa ranh giới, hãy đặt câu hỏi thay vì chọn một cách hiểu.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [ISTQB CTFL Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf), chương 4 — phân vùng tương đương, phân tích giá trị biên và thuật ngữ thiết kế kiểm thử.
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — khai báo kiểm thử và khẳng định có thể chạy. Phiên bản dự án: Vitest 5.1.2.

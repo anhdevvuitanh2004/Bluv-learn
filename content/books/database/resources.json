@@ -1,0 +1,68 @@
+{
+  "resources": [
+    {
+      "title": "PostgreSQL 18 Tutorial: Concepts",
+      "url": "https://www.postgresql.org/docs/18/tutorial-concepts.html"
+    },
+    {
+      "title": "PostgreSQL 18: Table Basics",
+      "url": "https://www.postgresql.org/docs/18/ddl-basics.html"
+    },
+    {
+      "title": "PostgreSQL 18: Constraints",
+      "url": "https://www.postgresql.org/docs/18/ddl-constraints.html"
+    },
+    {
+      "title": "PostgreSQL 18 Tutorial: Foreign Keys",
+      "url": "https://www.postgresql.org/docs/18/tutorial-fk.html"
+    },
+    {
+      "title": "PostgreSQL 18: CREATE TABLE",
+      "url": "https://www.postgresql.org/docs/18/sql-createtable.html"
+    },
+    {
+      "title": "PostgreSQL 18 Tutorial: Populating a Table With Rows",
+      "url": "https://www.postgresql.org/docs/18/tutorial-populate.html"
+    },
+    {
+      "title": "PostgreSQL 18 Tutorial: Querying a Table",
+      "url": "https://www.postgresql.org/docs/18/tutorial-select.html"
+    },
+    {
+      "title": "PostgreSQL 18 Tutorial: Joins Between Tables",
+      "url": "https://www.postgresql.org/docs/18/tutorial-join.html"
+    },
+    {
+      "title": "PostgreSQL 18: Sorting Rows with ORDER BY",
+      "url": "https://www.postgresql.org/docs/18/queries-order.html"
+    },
+    {
+      "title": "PostgreSQL 18: psql",
+      "url": "https://www.postgresql.org/docs/18/app-psql.html"
+    },
+    {
+      "title": "PostgreSQL 18 Tutorial: Transactions",
+      "url": "https://www.postgresql.org/docs/18/tutorial-transactions.html"
+    },
+    {
+      "title": "PostgreSQL 18: ROLLBACK TO SAVEPOINT",
+      "url": "https://www.postgresql.org/docs/18/sql-rollback-to.html"
+    },
+    {
+      "title": "PostgreSQL 18: pg_isready",
+      "url": "https://www.postgresql.org/docs/18/app-pg-isready.html"
+    },
+    {
+      "title": "PostgreSQL 18: System Information Functions",
+      "url": "https://www.postgresql.org/docs/18/functions-info.html"
+    },
+    {
+      "title": "Postgres Docker Official Image",
+      "url": "https://hub.docker.com/_/postgres"
+    },
+    {
+      "title": "Docker Docs: docker container run",
+      "url": "https://docs.docker.com/reference/cli/docker/container/run/"
+    }
+  ]
+}

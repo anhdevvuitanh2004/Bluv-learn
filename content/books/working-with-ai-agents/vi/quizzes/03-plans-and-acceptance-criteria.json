@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-03-quiz",
+  "lessonId": "03-plans-and-acceptance-criteria",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-03-q01",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "knowledge",
+      "prompt": "Điều gì khiến tiêu chí nghiệm thu có thể kiểm tra?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-03-q01-a",
+          "text": "Nó mô tả kết quả quan sát được gắn với quy tắc đã nêu."
+        },
+        {
+          "id": "working-with-ai-agents-03-q01-b",
+          "text": "Nó nói tính năng nên tạo cảm giác đáng tin."
+        },
+        {
+          "id": "working-with-ai-agents-03-q01-c",
+          "text": "Nó chỉ liệt kê file triển khai."
+        },
+        {
+          "id": "working-with-ai-agents-03-q01-d",
+          "text": "Nó coi mã hiện tại là yêu cầu."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-03-q01-a",
+      "explanations": {
+        "working-with-ai-agents-03-q01-a": "Người rà cần kết quả quan sát được và quy tắc nguồn để quyết định đạt hay không.",
+        "working-with-ai-agents-03-q01-b": "“Cảm giác đáng tin” là chủ quan, không tạo ra kết quả đạt/trượt quan sát được.",
+        "working-with-ai-agents-03-q01-c": "Tên file chỉ mô tả phạm vi triển khai, không mô tả hành vi cần nghiệm thu.",
+        "working-with-ai-agents-03-q01-d": "Mã hiện tại có thể sai; tiêu chí phải dựa trên yêu cầu có thẩm quyền."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-03-q02",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "scenario",
+      "prompt": "Kế hoạch import phụ thuộc việc từ chối hay bỏ qua bản ghi trùng, nhưng chính sách chưa định nghĩa. Điều gì cần làm trước khi triển khai nhánh đó?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-03-q02-a",
+          "text": "Chọn hành vi cần ít dòng mã hơn."
+        },
+        {
+          "id": "working-with-ai-agents-03-q02-b",
+          "text": "Thêm cổng quyết định hoặc tìm hiểu; trong lúc chờ chỉ làm phần độc lập."
+        },
+        {
+          "id": "working-with-ai-agents-03-q02-c",
+          "text": "Sao chép mã hiện tại rồi coi như đã duyệt."
+        },
+        {
+          "id": "working-with-ai-agents-03-q02-d",
+          "text": "Viết test cho cả hai kỳ vọng rồi phát hành cả hai."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-03-q02-b",
+      "explanations": {
+        "working-with-ai-agents-03-q02-a": "Ít dòng mã hơn không giải quyết được sản phẩm yêu cầu hành vi nào.",
+        "working-with-ai-agents-03-q02-b": "Hành vi phụ thuộc phải chờ quy tắc sản phẩm; phần an toàn không liên quan vẫn có thể làm.",
+        "working-with-ai-agents-03-q02-c": "Mã hiện tại cho biết hành vi đang có, không chứng minh chính sách còn thiếu đã được duyệt.",
+        "working-with-ai-agents-03-q02-d": "Kiểm thử cả hai phương án không thay thế quyết định hành vi nào được phép phát hành."
+      }
+    }
+  ]
+}

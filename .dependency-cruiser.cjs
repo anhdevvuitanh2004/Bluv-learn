@@ -21,7 +21,7 @@ module.exports = {
       name: 'app-module-public-api-only',
       severity: 'error',
       from: { path: '^src/app/' },
-      to: { path: '^src/modules/[^/]+/(?!index\\.ts$)' },
+      to: { path: '^src/modules/(?![^/]+/index\\.ts$)' },
     },
     {
       name: 'app-shared-public-api-only',
@@ -39,7 +39,7 @@ module.exports = {
       name: 'presentation-components-use-module-public-api',
       severity: 'error',
       from: { path: '^src/components/' },
-      to: { path: '^src/modules/[^/]+/(?!index\\.ts$)' },
+      to: { path: '^src/modules/(?![^/]+/index\\.ts$)(?!content/client\\.ts$)(?!learning/client\\.ts$)' },
     },
     {
       name: 'presentation-components-use-shared-public-api',
@@ -58,7 +58,7 @@ module.exports = {
       severity: 'error',
       from: { path: '^src/modules/[^/]+/domain/' },
       to: {
-        path: '(^src/(app|platform|shared|i18n)/|^src/modules/[^/]+/(index\\.ts$|application/|infrastructure/|schemas(?:\\.ts$|/))|^next($|/)|^drizzle-orm($|/)|^pg$|^redis$|^(node:)?fs(/|$)|^(node:)?(http|https|net|tls|dgram|dns)(/|$)|^(undici|axios|got|node-fetch|ws)$)',
+        path: '(^src/(app|platform|shared|i18n)/|^src/modules/[^/]+/(index\\.ts$|client\\.ts$|application/|infrastructure/|schemas(?:\\.ts$|/))|^next($|/)|^drizzle-orm($|/)|^pg$|^redis$|^(node:)?fs(/|$)|^(node:)?(http|https|net|tls|dgram|dns)(/|$)|^(undici|axios|got|node-fetch|ws)$)',
       },
     },
     ...domainImportRules,

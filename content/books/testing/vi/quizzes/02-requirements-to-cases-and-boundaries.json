@@ -1,0 +1,68 @@
+{
+  "id": "testing-02-requirements-to-cases-and-boundaries",
+  "lessonId": "02-requirements-to-cases-and-boundaries",
+  "questions": [
+    {
+      "id": "testing-02-q01",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "knowledge",
+      "prompt": "Vì sao chọn giá trị quanh một giới hạn đã nêu?",
+      "options": [
+        {
+          "id": "testing-02-q01-a",
+          "text": "Chúng chứng minh mọi đầu vào đều đúng."
+        },
+        {
+          "id": "testing-02-q01-b",
+          "text": "Chúng lấy mẫu tại nơi hành vi được dự kiến thay đổi."
+        },
+        {
+          "id": "testing-02-q01-c",
+          "text": "Chúng thay thế việc đọc yêu cầu."
+        },
+        {
+          "id": "testing-02-q01-d",
+          "text": "Chúng khiến dữ liệu sai không liên quan trở nên có ý nghĩa."
+        }
+      ],
+      "correctOptionId": "testing-02-q01-b",
+      "explanations": {
+        "testing-02-q01-a": "Một vài mẫu quanh ranh giới không bao phủ mọi đầu vào; chúng chỉ kiểm tra các giá trị đã chọn gần điểm chuyển đổi.",
+        "testing-02-q01-b": "Ca biên tập trung bằng chứng gần điểm chuyển đổi nhưng không tuyên bố bao phủ toàn bộ.",
+        "testing-02-q01-c": "Không đọc yêu cầu thì người test không biết cần lấy mẫu quanh giới hạn hoặc thay đổi hành vi nào.",
+        "testing-02-q01-d": "Giá trị sai không liên quan kiểm tra quy tắc khác, nên không cho biết đầu vào sát giới hạn này được xử lý ra sao."
+      }
+    },
+    {
+      "id": "testing-02-q02",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "scenario",
+      "prompt": "Chính sách chỉ cho thử tiếp khi đã qua ít nhất 60 giây. Kết quả nào đúng tại chính xác 60 giây?",
+      "options": [
+        {
+          "id": "testing-02-q02-a",
+          "text": "Từ chối vì phải nhiều hơn 60 giây mới đủ."
+        },
+        {
+          "id": "testing-02-q02-b",
+          "text": "Cho phép vì ngưỡng đã nêu bao gồm thời điểm đủ 60 giây."
+        },
+        {
+          "id": "testing-02-q02-c",
+          "text": "Ghi kết quả chưa biết vì không thể kiểm tra ranh giới."
+        },
+        {
+          "id": "testing-02-q02-d",
+          "text": "Chỉ cho phép nếu test chờ thật một phút."
+        }
+      ],
+      "correctOptionId": "testing-02-q02-b",
+      "explanations": {
+        "testing-02-q02-a": "Cụm “ít nhất 60 giây” bao gồm đúng ngưỡng; từ chối tại giây thứ 60 sẽ tự thêm một giây không có trong quy tắc.",
+        "testing-02-q02-b": "“Ít nhất 60 giây” bao gồm đúng 60 giây; đồng hồ kiểm soát tránh phải sleep thật.",
+        "testing-02-q02-c": "Chính sách đã nêu kết quả mong đợi tại ngưỡng, nên đúng 60 giây là ca kiểm tra được chứ không phải chưa biết.",
+        "testing-02-q02-d": "Fake clock có thể đặt timestamp trực tiếp; chờ thật một phút chỉ làm test chậm và thêm nhiễu thời gian."
+      }
+    }
+  ]
+}

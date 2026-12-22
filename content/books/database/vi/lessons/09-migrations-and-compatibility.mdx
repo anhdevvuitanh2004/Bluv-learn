@@ -1,0 +1,123 @@
+---
+title: "Migration và tính tương thích"
+summary: "Lập kế hoạch thay đổi schema và dữ liệu khi nhiều phiên bản ứng dụng cùng hoạt động, kiểm tra từng trạng thái trung gian và chọn điểm rollback thực tế."
+level: "beginner"
+estimatedMinutes: 55
+prerequisites: ["02-modeling-keys-and-constraints", "06-transactions-and-concurrency"]
+tags: ["database", "migrations", "compatibility", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/sql-altertable.html", "https://www.postgresql.org/docs/18/explicit-locking.html", "https://orm.drizzle.team/docs/migrations", "https://docs.gitlab.com/development/multi_version_compatibility/"]
+sourceHash: "60b9ed5d0d4958862f3f3bae0faca7dcfd64c9eca405dc55bc4a9659d55b2e52"
+---
+
+<h2 id="outcomes">Mục tiêu học tập</h2>
+
+Sau bài học, bạn có thể lập kế hoạch thêm một thay đổi tương thích vào schema khi phiên bản cũ và mới của ứng dụng có thể cùng chạy. Bạn sẽ phân biệt việc mở rộng schema, chuyển mã ứng dụng, backfill dữ liệu, kiểm tra và thu hẹp schema; lập ma trận tương thích cho từng trạng thái trung gian; xác định điểm dừng hoặc rollback mã an toàn; và giải thích vì sao rollback mã không tự hoàn tác thay đổi database.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Migration là một thay đổi có phiên bản đối với hợp đồng schema hoặc dữ liệu mà ứng dụng sử dụng. Hãy xem đây là chuỗi phối hợp giữa schema, hành vi ứng dụng, việc chuyển dữ liệu và các bước kiểm tra, thay vì một tệp SQL đơn lẻ cứ chạy xong là an toàn. Trong rollout theo từng nhóm, phiên bản cũ có thể vẫn đọc hoặc ghi trong lúc phiên bản mới bắt đầu chạy. Kế hoạch cần bao quát đúng những tổ hợp phiên bản và trạng thái dữ liệu có thể cùng tồn tại.
+
+Mô hình **expand, migrate, contract** (mở rộng, chuyển đổi, thu hẹp) giúp suy nghĩ về giai đoạn chồng lấn đó:
+
+- **Expand — mở rộng:** thêm cấu trúc hoặc hành vi tương thích để mã hiện tại vẫn hoạt động. Ví dụ, thêm cột `slug` cho phép NULL trong khi ứng dụng cũ vẫn đọc và ghi tiêu đề khóa học.
+- **Migrate — chuyển đổi:** triển khai mã có thể dùng schema mới, chuyển hoặc backfill dữ liệu hiện có, rồi kiểm tra kết quả. Mã mới phải tương thích với phiên bản cũ còn hoạt động. Nếu writer cũ vẫn tạo hàng thiếu giá trị mới, chưa thể xem backfill là hoàn tất.
+- **Contract — thu hẹp:** bỏ đường tương thích cũ hoặc áp đặt invariant chặt hơn chỉ sau khi không còn phiên bản đang hoạt động hay phiên bản rollback đã duyệt nào phụ thuộc schema cũ. Chẳng hạn, đặt trường mới thành NOT NULL có thể làm hỏng mã cũ vốn thêm hàng mà không gửi trường đó.
+
+Đây là mô hình lập kế hoạch, không phải lời hứa rằng mọi lần rollout đều không gián đoạn. GitLab dùng expand, migrate và contract làm hướng dẫn cho mô hình triển khai nhiều phiên bản của chính họ. Trình tự an toàn ở hệ thống khác còn tùy cách triển khai, đường mã, dữ liệu và hành vi của từng thao tác database. Hãy nêu rõ các phiên bản và trạng thái trung gian được hỗ trợ thay vì tuyên bố luôn có zero downtime.
+
+Giữ riêng từng mối quan tâm. Thêm cột chưa quyết định các hàng cũ nhận giá trị gì. Backfill có thể điền dữ liệu hiện tại nhưng không chứng minh writer cũ đã ngừng tạo hàng thiếu giá trị. Mã ứng dụng có thể chấp nhận giá trị NULL, nhưng điều đó không chứng minh mọi response và đường ghi đã được chuyển đổi. Mỗi giai đoạn cần một phép kiểm tra phù hợp với điều bạn muốn khẳng định.
+
+Các dạng `ALTER TABLE` của PostgreSQL không có cùng mức khóa. PostgreSQL 18 nêu `ACCESS EXCLUSIVE` là mặc định, trừ khi một dạng cụ thể ghi rõ khác; mức khóa và phần việc thực hiện có thể thay đổi theo subcommand. Thêm hoặc kiểm tra constraint, đổi cột và xóa cột không phải những thao tác có thể đánh đồng. Trước khi lên lịch migration thật, hãy kiểm tra đúng thao tác và phiên bản server, đánh giá việc quét bảng cùng mức khóa trên dữ liệu đại diện, và xác định cách quan sát hoặc dừng an toàn. Công cụ migration không loại bỏ những đặc tính này của database.
+
+Dự án hiện khóa phiên bản `drizzle-orm` 0.45.4 và `drizzle-kit` 0.31.11. Hướng dẫn migration Drizzle trực tuyến hiện tại chưa gắn phiên bản và mô tả quy trình code-first có thể tạo rồi áp dụng SQL migration. Khi thay đổi dự án thật, hãy kiểm tra CLI đang khóa, cấu hình dự án và SQL được sinh ra; đừng coi tài liệu trực tuyến hiện tại là đặc tả cho mọi phiên bản đã khóa. Bài tập trên giấy này không chạy lệnh migration và không dùng database dùng chung.
+
+Rollback có nhiều lớp. Có thể rollback mã ứng dụng trong khi database vẫn giữ trạng thái mở rộng tương thích ngược. Việc rollback mã đó không hoàn tác backfill đã hoàn tất, cũng không khôi phục dữ liệu đã xóa. Sau bước contract, ứng dụng cũ có thể không còn tương thích. Hãy lập riêng đường khôi phục database, lưu giữ dữ liệu và rollback ứng dụng; đừng gọi một thay đổi phá hủy là có thể hoàn tác chỉ vì có thể viết down migration.
+
+<h2 id="contextual-worked-example">Ví dụ có ngữ cảnh: thêm slug ổn định cho khóa học</h2>
+
+Bảng khóa học hiện có ID và tiêu đề. Phiên bản N đọc và ghi tiêu đề, chưa biết đến slug. Sản phẩm muốn có slug ổn định cho liên kết. Các hàng được cung cấp:
+
+| ID khóa học | Tiêu đề | Slug trước thay đổi |
+| --- | --- | --- |
+| C1 | Intro to SQL | chưa có |
+| C2 | Intro to SQL | chưa có |
+| C3 | Backup basics | chưa có |
+
+Hai tiêu đề trùng nhau cho thấy quy tắc “viết thường rồi thay dấu cách bằng dấu gạch ngang” chưa đủ để backfill. Với bài tập này, sản phẩm cung cấp cách xử lý va chạm xác định theo ID khóa học: C1 nhận `intro-to-sql`, C2 nhận `intro-to-sql-2`, C3 nhận `backup-basics`. Trong sản phẩm thật, ý nghĩa của slug, tính duy nhất và cách xử lý khi tiêu đề đổi là quyết định của sản phẩm; migration không được tự bịa ra quy tắc đó.
+
+Phiên bản N+1 được viết để xử lý slug có thể NULL trong lúc rollout. Khi slug chưa có, nó vẫn hiển thị tiêu đề; khi slug đã có, nó sử dụng slug ổn định và ghi slug cho khóa học mới. Phiên bản N có thể còn chạy trong trạng thái mở rộng đầu tiên, nhưng nó vẫn tạo được hàng không có slug. Chỉ contract sau khi writer cũ đã ngừng và dữ liệu thiếu đã được backfill, kiểm tra.
+
+| Trạng thái database | Phiên bản N | Phiên bản N+1 | Ý nghĩa |
+| --- | --- | --- | --- |
+| A: chưa có cột slug | được hỗ trợ | chưa triển khai | Schema và mã ban đầu khớp nhau. |
+| B1: slug cho phép NULL, hàng cũ chưa chuyển đổi hết | được hỗ trợ; bỏ qua cột mới | được hỗ trợ; chấp nhận slug NULL | Hai phiên bản cùng hoạt động được, nhưng writer cũ vẫn có thể tạo hàng thiếu slug. |
+| B2: slug vẫn cho phép NULL, cả ba hàng có slug duy nhất đã kiểm tra, writer cũ đã nghỉ | có thể đọc, nhưng không dựa vào N để tạo hàng mới đầy đủ | được hỗ trợ | Đã kiểm tra backfill và tập writer còn hoạt động. |
+| C: slug bắt buộc phải có | không tương thích nếu N thêm hàng mà không có slug | được hỗ trợ nếu mọi đường ghi đều cung cấp slug hợp lệ | Đây là trạng thái contract; không vào C khi writer cũ hoặc phiên bản rollback vẫn phụ thuộc trạng thái B. |
+
+Ma trận cho thấy trình tự. Trước tiên thêm cột cho phép NULL. Chỉ triển khai N+1 sau khi schema nó cần đã tồn tại. Giữ trường này cho phép NULL trong lúc N còn có thể ghi. Ngừng N, hoàn tất backfill và kiểm tra quy tắc rồi mới siết invariant. Nếu cần quay lại N khi database vẫn ở B, đó là đường tương thích đã được dự tính. Sau C, quay lại N không an toàn nếu thiếu bước khôi phục schema hoặc mã riêng.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Đây là bài tập trên giấy. Không kết nối hoặc thay đổi database dùng chung. Dùng ba hàng khóa học phía trên và hai thẻ phiên bản:
+
+- **Phiên bản N:** đọc và ghi tiêu đề; không biết về slug.
+- **Phiên bản N+1:** khi slug NULL thì đọc tiêu đề, khi có slug thì dùng slug ổn định, và luôn ghi slug cho khóa học mới.
+
+Tạo kế hoạch rollout một trang và một ma trận tương thích. Hoàn thành các bước sau:
+
+1. **Xác định quy tắc giá trị.** Gán slug được cung cấp cho C1, C2 và C3. Giải thích vì sao tiêu đề trùng nhau cần quy tắc va chạm xác định và ai sở hữu quyết định sản phẩm đó.
+2. **Liệt kê trạng thái schema trung gian.** Có A chưa có slug, B1 có slug NULL và dữ liệu chưa hoàn tất, B2 có đủ slug đã kiểm tra cho mọi hàng hiện tại, và C áp đặt yêu cầu giá trị mới.
+3. **Đánh dấu từng phiên bản ứng dụng ở mỗi trạng thái.** Với từng ô, ghi được hỗ trợ, không được hỗ trợ hoặc chỉ được hỗ trợ khi có điều kiện đã nêu. Giải thích vì sao N+1 phải chịu được NULL trong B1 và vì sao N vẫn có thể tạo hàng NULL tại đó.
+4. **Sắp xếp rollout.** Xếp theo thứ tự: mở rộng schema, triển khai N+1, ngừng writer N, backfill, kiểm tra uniqueness/non-null, rồi contract. Không backfill một lần rồi tuyên bố xong trong khi N vẫn có thể tạo hàng thiếu dữ liệu.
+5. **Chọn điểm dừng và khôi phục.** Đánh dấu trạng thái cuối cùng mà mã ứng dụng có thể an toàn quay về N. Giải thích vì sao thao tác đó không đảo ngược backfill database và vì sao trạng thái C cần một kế hoạch khôi phục khác.
+6. **Kiểm tra thao tác database.** Nêu đúng thao tác PostgreSQL cho bước contract cuối cùng, `ALTER TABLE course ALTER COLUMN slug SET NOT NULL;`, đồng thời ghi rằng phải xác minh mức khóa và việc quét dữ liệu theo phiên bản PostgreSQL cùng dữ liệu thực tế trước khi lên lịch. Bài trên giấy không yêu cầu bạn chạy thao tác này.
+
+**Sản phẩm cần nộp:** trình tự chuyển trạng thái, ma trận tương thích bốn hàng, ánh xạ hàng sang slug và một ghi chú về điểm dừng/khôi phục.
+
+**Điều kiện đạt:** cả ba hàng có slug không rỗng và duy nhất theo quy tắc đã cho; không còn writer cũ đang hoạt động có thể tạo giá trị thiếu khi invariant được áp dụng; mỗi cặp phiên bản/schema trung gian có quyết định tương thích rõ ràng; ghi chú rollback không tuyên bố hoàn tác dữ liệu đã backfill.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Một kế hoạch hợp lệ:
+
+| Giai đoạn | Schema và dữ liệu | Phiên bản ứng dụng đang chạy | Kiểm tra trước khi tiếp tục |
+| --- | --- | --- | --- |
+| Bắt đầu | A: chưa có cột slug | N | Xác nhận hành vi tiêu đề hiện tại và tổng số ba hàng. |
+| Mở rộng | B1: slug cho phép NULL | N, sau đó N và N+1 cùng rollout | N+1 chấp nhận NULL; xác nhận N vẫn đọc và ghi được. |
+| Chuyển đổi | B1 thành B2 sau khi writer N đã dừng và ba slug được backfill | N+1 ghi hàng mới | Xác nhận đúng ba hàng, slug đều có giá trị và không trùng theo quy tắc sản phẩm. |
+| Contract | C: slug bắt buộc | chỉ N+1 | Xác nhận mọi phiên bản đang chạy và mọi phiên bản dự kiến rollback đều cung cấp slug trước khi áp invariant. |
+
+Ánh xạ mong đợi: C1 → `intro-to-sql`; C2 → `intro-to-sql-2`; C3 → `backup-basics`. Rollback từ B1 hoặc B2 về N chỉ tương thích khi schema vẫn cho phép cách ghi của N. Rollback đó giữ nguyên schema và dữ liệu backfill đã hoàn tất. Trạng thái C không tương thích với cách thêm hàng cũ của N.
+
+Thao tác contract là `ALTER TABLE course ALTER COLUMN slug SET NOT NULL;`. Trước khi lên lịch, hãy ghi phiên bản PostgreSQL mục tiêu và đánh giá mức khóa, việc quét dữ liệu trên dữ liệu đại diện. Cổng contract chỉ đạt nếu, sau khi writer N đã ngừng, `SELECT count(*) FROM course WHERE slug IS NULL;` trả về `0`, đồng thời mọi phiên bản đang hoạt động hoặc dự kiến rollback đều cung cấp slug. Đây vẫn là kế hoạch trên giấy; không chạy SQL tại đây. Bằng chứng phải cho thấy mỗi lần chuyển tiếp giữ được hành vi đã hứa cho các phiên bản đang hoạt động và contract chỉ bắt đầu sau khi đường ghi cũ đã biến mất.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục an toàn</h2>
+
+- **Triệu chứng:** thao tác thêm hàng của ứng dụng cũ thất bại sau khi triển khai. **Nguyên nhân có thể:** trường mới bị bắt buộc trước khi writer cũ ngừng chạy. **Chẩn đoán:** xác định phiên bản đang hoạt động và schema ở thời điểm lỗi. **Khôi phục:** giữ hoặc quay về trạng thái mở rộng cho phép NULL, khôi phục đường ứng dụng tương thích và trì hoãn contract đến khi kiểm kê xong writer.
+- **Triệu chứng:** vẫn còn hàng thiếu giá trị sau khi “backfill thành công”. **Nguyên nhân có thể:** writer cũ còn chạy hoặc backfill chưa bao phủ tất cả hàng. **Chẩn đoán:** so sánh tổng số hàng, số hàng thiếu giá trị và các lần ghi trong cửa sổ migration. **Khôi phục:** dừng hoặc tính đến writer cũ, chạy lại kế hoạch backfill idempotent và lặp lại toàn bộ bước kiểm tra trước contract.
+- **Triệu chứng:** hai hàng nhận cùng slug. **Nguyên nhân có thể:** quy tắc ánh xạ không nêu cách xử lý va chạm. **Chẩn đoán:** nhóm theo slug dự kiến và kiểm tra các nhóm trùng. **Khôi phục:** yêu cầu chủ sản phẩm chọn quy tắc duy nhất ổn định; không âm thầm đổi identity khi migration.
+- **Triệu chứng:** migration chặn đọc hoặc ghi lâu hơn dự kiến. **Nguyên nhân có thể:** dạng ALTER TABLE được chọn lấy khóa mạnh hơn hoặc quét nhiều dữ liệu hơn giả định. **Chẩn đoán:** kiểm tra phiên bản PostgreSQL, subcommand, plan, kích thước bảng và các khóa đang hoạt động. **Khôi phục:** dừng các bước rollout tiếp theo, dùng quy trình hủy thao tác đã thống nhất và thiết kế lại dựa trên mức khóa/validation đã đo.
+- **Triệu chứng:** rollback mã thành công nhưng dữ liệu không trở về trạng thái cũ. **Nguyên nhân có thể:** nhầm rollback ứng dụng với rollback database. **Chẩn đoán:** liệt kê riêng thay đổi schema/dữ liệu và phiên bản mã. **Khôi phục:** giữ trạng thái mở rộng tương thích, dùng kế hoạch khôi phục dữ liệu đã review nếu cần và không xóa trường mới chỉ để giả vờ đã rollback hoàn toàn.
+- **Triệu chứng:** nhóm nói expand-and-contract bảo đảm zero downtime. **Nguyên nhân có thể:** xem cách triển khai của một tổ chức như thuộc tính chung của mọi hệ thống. **Chẩn đoán:** lập bản đồ các phiên bản cùng hoạt động, khóa database, migration dữ liệu và cách xử lý lỗi thực tế. **Khôi phục:** chỉ nêu những trường hợp tương thích đã thiết kế và kiểm tra; ghi rõ cửa sổ bảo trì hoặc rủi ro gián đoạn còn lại.
+
+<h2 id="recap-reflection">Tổng kết và mở rộng</h2>
+
+Tiến hóa schema là chuỗi trạng thái tương thích, không chỉ là một tệp migration. Mở rộng để hành vi cũ tiếp tục chạy; chuyển mã và dữ liệu trong khi kiểm tra từng trạng thái; chỉ contract khi writer cũ và các phiên bản rollback không còn cần hình dạng trước đó. Hãy tách quyết định về khóa schema, khôi phục dữ liệu và rollback mã.
+
+Mở rộng: chọn một trường mà ứng dụng của bạn có thể cần thêm. Viết ra phiên bản cũ/mới, mọi schema trung gian, kiểm tra backfill và thời điểm đầu tiên phiên bản cũ không còn an toàn. Nếu còn ô nào trong ma trận chưa rõ, kế hoạch chưa sẵn sàng để contract.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agent</h2>
+
+**Lỗi agent dễ mắc:** đề xuất rename hoặc drop ngay từ đầu, bỏ sót writer cũ trong ma trận, cho rằng down migration khôi phục dữ liệu, xem ví dụ GitLab là bảo đảm phổ quát, hoặc nói `ALTER TABLE` không khóa mà chưa kiểm tra đúng dạng PostgreSQL.
+
+**Cách review:** yêu cầu agent liệt kê N và N+1 tại từng trạng thái schema/dữ liệu; xác định lúc các lần ghi của phiên bản cũ dừng; nêu quy tắc backfill ổn định và cách kiểm tra; trích đúng subform PostgreSQL cùng phiên bản; phân biệt rollback mã, rollback schema và khôi phục dữ liệu. Hãy chất vấn mọi tuyên bố “zero downtime” thiếu bằng chứng theo mô hình triển khai.
+
+**Prompt/spec mẫu:** “Lập kế hoạch thay đổi slug khóa học đã cho qua các phiên bản N và N+1. Trả về trạng thái schema A/B/C, ma trận tương thích, ánh xạ xác định cho cả ba hàng, các bước backfill và kiểm tra, điểm cuối cùng có thể rollback mã an toàn, và điều kiện contract. Dẫn đúng thao tác PostgreSQL có mức khóa cần review. Không tuyên bố rollback ứng dụng sẽ hoàn tác dữ liệu database hoặc mô hình này luôn bảo đảm zero downtime.”
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- PostgreSQL 18, [ALTER TABLE](https://www.postgresql.org/docs/18/sql-altertable.html): mức khóa và công việc phụ thuộc subform; `ACCESS EXCLUSIVE` là mặc định trừ khi một form ghi rõ khác.
+- PostgreSQL 18, [Explicit Locking](https://www.postgresql.org/docs/18/explicit-locking.html): các mức khóa và xung đột giữa chúng.
+- Drizzle ORM, [Migration Guide](https://orm.drizzle.team/docs/migrations): hướng dẫn hiện tại chưa gắn phiên bản mô tả quy trình tạo và áp dụng SQL migration. Dự án khóa `drizzle-orm` 0.45.4 và `drizzle-kit` 0.31.11; khi thay đổi dự án thật, hãy kiểm tra phiên bản CLI đã khóa.
+- GitLab, [Backwards compatibility across updates](https://docs.gitlab.com/development/multi_version_compatibility/): ví dụ vận hành expand, migrate và contract trong mô hình triển khai nhiều phiên bản của GitLab, không phải bảo đảm phổ quát.

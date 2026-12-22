@@ -1,0 +1,129 @@
+{
+  "id": "database-06-transactions-and-concurrency",
+  "lessonId": "06-transactions-and-concurrency",
+  "questions": [
+    {
+      "id": "db06-q01",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "Trong ví dụ PostgreSQL của bài, tính nguyên tử của giao dịch bảo đảm điều gì cho các lần ghi thông thường trên bảng?",
+      "options": [
+        { "id": "db06-q01-a", "text": "Mọi giao dịch khác phải chờ đến khi giao dịch này commit." },
+        { "id": "db06-q01-b", "text": "Các lần ghi của giao dịch hoặc cùng commit, hoặc đều bị hủy." },
+        { "id": "db06-q01-c", "text": "Giao dịch không thể nhận lỗi constraint." },
+        { "id": "db06-q01-d", "text": "Mọi SELECT đều dùng cùng một snapshot ở tất cả mức cô lập." }
+      ],
+      "correctOptionId": "db06-q01-b",
+      "explanations": {
+        "db06-q01-a": "Tính nguyên tử không khiến mọi giao dịch đồng thời phải chờ; xung đột và khả năng quan sát là vấn đề riêng.",
+        "db06-q01-b": "Commit làm các thay đổi thành công của giao dịch cùng có hiệu lực; rollback hủy các thay đổi đó.",
+        "db06-q01-c": "Constraint vẫn có thể từ chối câu lệnh trong giao dịch; ứng dụng phải xử lý lỗi và trạng thái giao dịch.",
+        "db06-q01-d": "Snapshot phụ thuộc mức cô lập; Read Committed của PostgreSQL lấy snapshot cho từng câu lệnh."
+      }
+    },
+    {
+      "id": "db06-q02",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "Ở mức Read Committed của PostgreSQL, một giao dịch chạy SELECT, phiên khác commit một hàng khớp, rồi giao dịch đầu chạy lại SELECT đó. Lần SELECT thứ hai có thể thấy gì?",
+      "options": [
+        { "id": "db06-q02-a", "text": "Bắt buộc dùng snapshot của SELECT đầu đến khi COMMIT." },
+        { "id": "db06-q02-b", "text": "Có thể thấy hàng vừa commit vì mỗi câu lệnh lấy snapshot mới." },
+        { "id": "db06-q02-c", "text": "Thấy các thay đổi chưa commit từ phiên kia." },
+        { "id": "db06-q02-d", "text": "Không thể chạy cho đến khi mọi giao dịch khác kết thúc." }
+      ],
+      "correctOptionId": "db06-q02-b",
+      "explanations": {
+        "db06-q02-a": "Đó không phải quy tắc snapshot mặc định của PostgreSQL Read Committed; mỗi câu lệnh có snapshot mới.",
+        "db06-q02-b": "SELECT thứ hai có thể bao gồm hàng đã commit trước khi chính câu lệnh đó bắt đầu.",
+        "db06-q02-c": "Read Committed không cho thấy hàng chưa commit của giao dịch khác.",
+        "db06-q02-d": "Read Committed cho phép câu lệnh chạy đồng thời; nó không bắt mọi giao dịch phải chờ toàn cục."
+      }
+    },
+    {
+      "id": "db06-q03",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "Unique partial index trong bài thực thi điều gì?",
+      "options": [
+        { "id": "db06-q03-a", "text": "Tính duy nhất cho mọi lượt làm bài, dù đang active hay đã nộp." },
+        {
+          "id": "db06-q03-b",
+          "text": "Mỗi cặp người học/bài kiểm tra có tối đa một hàng active; hàng đã nộp nằm ngoài predicate."
+        },
+        { "id": "db06-q03-c", "text": "Mọi giao dịch trên toàn cơ sở dữ liệu đều chạy tuần tự." },
+        { "id": "db06-q03-d", "text": "Mỗi người học bắt buộc phải có đúng một lượt active." }
+      ],
+      "correctOptionId": "db06-q03-b",
+      "explanations": {
+        "db06-q03-a": "Predicate WHERE giới hạn chỉ mục ở hàng active, nên chỉ mục này không áp tính duy nhất cho hàng đã nộp.",
+        "db06-q03-b": "Các cột người học/bài kiểm tra chỉ cần duy nhất trong những hàng có state là active.",
+        "db06-q03-c": "Chỉ mục bảo vệ một bất biến dữ liệu, không tuần tự hóa công việc không liên quan.",
+        "db06-q03-d": "Quy tắc là tối đa một; không có lượt active nào vẫn hợp lệ."
+      }
+    },
+    {
+      "id": "db06-q04",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "Hai phiên Read Committed đều đọc được 0 lượt active cho U1/Q7 trước khi phiên nào ghi. Vì sao vẫn có thể commit hai hàng active nếu không có constraint?",
+      "options": [
+        { "id": "db06-q04-a", "text": "Lần đọc trả 0 không giữ chỗ hay khóa một hàng chưa tồn tại." },
+        { "id": "db06-q04-b", "text": "PostgreSQL tự biến mọi giao dịch thành Serializable." },
+        { "id": "db06-q04-c", "text": "COMMIT xóa các hàng do phiên khác chèn." },
+        { "id": "db06-q04-d", "text": "Primary key tự động cấm mọi cặp người học/bài kiểm tra bị lặp." }
+      ],
+      "correctOptionId": "db06-q04-a",
+      "explanations": {
+        "db06-q04-a": "Cả hai phiên có thể cùng thấy trạng thái rỗng; nếu không có constraint hay cơ chế bảo vệ khác, cả hai lần chèn đều có thể commit.",
+        "db06-q04-b": "Mức mặc định của PostgreSQL là Read Committed, không phải Serializable.",
+        "db06-q04-c": "COMMIT làm các lần ghi thành công của giao dịch đó có hiệu lực; nó không xóa hàng của phiên khác.",
+        "db06-q04-d": "Primary key chỉ bảo vệ những cột đã khai báo; khóa chính của ví dụ là attempt_id, không phải learner_id/quiz_id."
+      }
+    },
+    {
+      "id": "db06-q05",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "Có unique partial index; A chèn một hàng active U1/Q7 nhưng chưa commit. B cũng đọc được 0 rồi thử chèn cùng khóa active. A commit. B dự kiến thấy gì?",
+      "options": [
+        {
+          "id": "db06-q05-a",
+          "text": "Lần chèn B chờ, rồi lỗi SQLSTATE 23505; B rollback và xử lý hàng active đã tồn tại."
+        },
+        { "id": "db06-q05-b", "text": "Lần chèn B bắt buộc thành công vì SELECT trước đó trả 0." },
+        { "id": "db06-q05-c", "text": "B thấy hàng chưa commit của A trong SELECT và không thử chèn." },
+        { "id": "db06-q05-d", "text": "PostgreSQL tự chạy lại toàn bộ yêu cầu ứng dụng của B." }
+      ],
+      "correctOptionId": "db06-q05-a",
+      "explanations": {
+        "db06-q05-a": "Quy tắc duy nhất phân xử xung đột; khi A commit, khóa cạnh tranh bị từ chối và giao dịch lỗi phải rollback.",
+        "db06-q05-b": "SELECT trước đó không thể bỏ qua unique index mà INSERT sau kiểm tra.",
+        "db06-q05-c": "Read Committed không để B thấy lần ghi chưa commit của A.",
+        "db06-q05-d": "PostgreSQL báo xung đột; chính sách retry của ứng dụng là quyết định riêng."
+      }
+    },
+    {
+      "id": "db06-q06",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "Sau khi unique violation làm giao dịch psql thất bại, bước an toàn tiếp theo trước khi chạy SQL khác là gì?",
+      "options": [
+        { "id": "db06-q06-a", "text": "Lặp lại cùng INSERT cho đến khi thành công." },
+        {
+          "id": "db06-q06-b",
+          "text": "ROLLBACK giao dịch lỗi, kiểm tra trạng thái hiện tại rồi áp dụng quy tắc xử lý xung đột."
+        },
+        { "id": "db06-q06-c", "text": "Cho rằng mọi giao dịch khác trong cơ sở dữ liệu cũng đã rollback." },
+        { "id": "db06-q06-d", "text": "Tăng mức cô lập mà không xem lỗi cụ thể." }
+      ],
+      "correctOptionId": "db06-q06-b",
+      "explanations": {
+        "db06-q06-a": "Lặp lại thao tác không đổi không giải quyết xung đột duy nhất; giao dịch hiện tại vẫn đang ở trạng thái lỗi.",
+        "db06-q06-b": "ROLLBACK đưa phiên về trạng thái dùng tiếp được; sau đó kiểm tra kết quả đã commit và theo quy tắc nghiệp vụ.",
+        "db06-q06-c": "Giao dịch A đã commit vẫn giữ nguyên; rollback của B chỉ tác động đến giao dịch B.",
+        "db06-q06-d": "Đổi mức cô lập không chẩn đoán hoặc hủy xung đột constraint hiện tại."
+      }
+    }
+  ]
+}

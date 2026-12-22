@@ -1,0 +1,164 @@
+---
+title: "Filtering, sorting, and joins"
+summary: "Write scoped queries that keep the intended rows and make result order repeatable."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["02-modeling-keys-and-constraints"]
+tags: ["database", "sql", "filtering", "joins", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/queries-table-expressions.html", "https://www.postgresql.org/docs/18/queries-order.html", "https://www.postgresql.org/docs/18/tutorial-join.html"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can write a PostgreSQL query that returns the intended kind of row, filters it to the intended learner, and combines lesson data with progress without exposing another learner’s records. You can explain when an inner join removes an unmatched row, when a left join preserves it, why a predicate in ON can differ from the same predicate in WHERE, and how to make ordering repeatable when sort values tie.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Plan a query in three layers: **What does one result row represent? Which rows qualify? Which related facts must be attached?** A filter answers the second question; a join answers the third. Neither chooses the meaning of the first question for you. Before writing SQL, state the result unit. Here it is one lesson in the selected learner’s learning path.
+
+A predicate is a condition that decides whether a row qualifies. In PostgreSQL, WHERE filters the virtual table produced by FROM and its joins. A query that joins progress to lessons by lesson_id may still include several learners’ progress rows. If the request is “U1’s progress,” the user scope is part of the data meaning: include p.user_id = U1, not only the lesson match. In an application route, derive that value from the authenticated session; never let a browser choose another user’s identity.
+
+An inner join emits a row for each matching pair. If one lesson has two matching progress rows, that lesson can appear twice. If a lesson has no match, an inner join omits it. A left join first returns the matches, then adds a row with nulls on the right for each left-side row with no match. This is useful when a list must retain lessons that have no progress.
+
+For a left join, predicate placement matters. The ON condition decides which right-side rows count as matches. A condition in WHERE is applied after the joined rows exist. With LEFT JOIN, writing WHERE p.user_id = U1 rejects the null-extended row because the comparison is not true; the result can behave like an inner join. Put the user condition in ON when the goal is to keep every lesson while attaching only U1’s progress. PostgreSQL’s table-expression documentation describes this processing order and its effect on outer joins.
+
+Output order is unspecified unless the query has ORDER BY. Sorting on a non-unique value is incomplete: rows tied on that value may appear in either order. Add a stable unique tie-breaker, such as lesson_id, after the intended display position. This gives the current result a total order; it does not promise that display positions will never change.
+
+Use explicit columns and qualified names in a join. SELECT * can return duplicate column names and makes it harder to see which table supplied a value. NATURAL JOIN silently uses every same-named column, so a later schema change can change its meaning. For a learner-facing query, state the join keys and user scope directly.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Suppose the learning catalog has three lessons. U1 completed L1 and started L2; U2 has progress on L1 and completed L3. The product asks for two views:
+
+1. “Show only U1’s completed lessons.” The result unit is one qualifying U1 lesson, so use an inner join between progress and lessons, filter both the user and completed state, then sort by display position plus lesson ID.
+2. “Show every lesson in the path, with U1’s state when one exists.” The result unit is one catalog lesson, so start from the catalog and left-join only U1’s progress. Keep the U1 condition in ON so the unmatched L3 row remains visible.
+
+A query that joins only on lesson_id can attach U2’s progress too. A query that uses LEFT JOIN and then filters p.user_id in WHERE can drop L3. The complete query is the written rule translated into match conditions and row filters.
+
+The catalog intentionally gives L2 and L3 the same display position. That tie makes the need for a unique second sort expression observable. The position is a display hint, not an identity.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use the PostgreSQL 18.7 lab below with synthetic data only. Before running queries, write down the result unit for each view, mark the condition that protects learner scope, and predict which lesson rows each join will retain. The schema has three lesson rows and four progress rows, including progress from two users for one lesson.
+
+Start a disposable PostgreSQL container without a published port or external network:
+
+```sh
+docker run --detach --rm --network none --name bluv-db03-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db03_lab postgres:18.7
+```
+
+Wait for readiness and open the client inside the container:
+
+```sh
+docker exec bluv-db03-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db03_lab
+docker exec --interactive --tty bluv-db03-lab psql --username=postgres --dbname=bluv_db03_lab
+```
+
+Confirm the target before creating data. Continue only if the database is bluv_db03_lab and version() begins with PostgreSQL 18.7; otherwise quit with \q and stop only bluv-db03-lab.
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version;
+```
+
+Create a deliberately small catalog. L2 and L3 share display position 20 so the second ordering key can be tested.
+
+```sql
+CREATE TABLE lesson_catalog (
+    lesson_id text PRIMARY KEY,
+    title text NOT NULL,
+    display_position integer NOT NULL
+);
+
+CREATE TABLE lesson_progress (
+    user_id text NOT NULL,
+    lesson_id text NOT NULL REFERENCES lesson_catalog (lesson_id),
+    state text NOT NULL CHECK (state IN ($$complete$$, $$in_progress$$)),
+    PRIMARY KEY (user_id, lesson_id)
+);
+
+INSERT INTO lesson_catalog (lesson_id, title, display_position) VALUES
+    ($$L1$$, $$Relational foundations$$, 10),
+    ($$L2$$, $$Keys and constraints$$, 20),
+    ($$L3$$, $$Filtering and joins$$, 20);
+
+INSERT INTO lesson_progress (user_id, lesson_id, state) VALUES
+    ($$U1$$, $$L1$$, $$complete$$),
+    ($$U1$$, $$L2$$, $$in_progress$$),
+    ($$U2$$, $$L1$$, $$in_progress$$),
+    ($$U2$$, $$L3$$, $$complete$$);
+```
+
+First return only U1’s completed lessons. Predict the result before execution. It should contain L1 and no U2 row:
+
+```sql
+SELECT l.lesson_id, l.title, p.state
+FROM lesson_progress AS p
+JOIN lesson_catalog AS l ON l.lesson_id = p.lesson_id
+WHERE p.user_id = $$U1$$
+  AND p.state = $$complete$$
+ORDER BY l.display_position, l.lesson_id;
+```
+
+Next keep all catalog lessons and attach only U1’s state. The result should contain L1/complete, L2/in_progress, and L3/NULL, in that order:
+
+```sql
+SELECT l.lesson_id, l.title, p.state
+FROM lesson_catalog AS l
+LEFT JOIN lesson_progress AS p
+  ON p.lesson_id = l.lesson_id
+ AND p.user_id = $$U1$$
+ORDER BY l.display_position, l.lesson_id;
+```
+
+Now move p.user_id = U1 from ON to WHERE and rerun. L3 disappears because its joined progress columns are null. Then remove the user predicate and inspect the rows: L1 appears twice and U2’s row is present. Restore the correct query before continuing.
+
+Inspect a simple plan for the first query:
+
+```sql
+EXPLAIN (COSTS OFF)
+SELECT l.lesson_id, l.title, p.state
+FROM lesson_progress AS p
+JOIN lesson_catalog AS l ON l.lesson_id = p.lesson_id
+WHERE p.user_id = $$U1$$
+  AND p.state = $$complete$$
+ORDER BY l.display_position, l.lesson_id;
+```
+
+Write down the plan nodes PostgreSQL actually reports. A tiny fixture may use sequential scans; that is a valid observation and says nothing by itself about a production-size workload. Do not force an index or change the data to obtain a preferred plan.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Your artifact is two result tables plus a short plan note. It passes when the completed view contains exactly U1/L1; the all-lessons view contains exactly three rows in order L1, L2, L3, with states complete, in_progress, and null; and no result includes U2’s progress. Explain why putting the left-join predicate in WHERE removes L3 and why omitting user scope creates duplicate or cross-user rows. Record the plan nodes you observed without claiming a speedup.
+
+If L3 is missing, inspect whether the user predicate was placed in WHERE. If U2 appears or L1 is duplicated, check that the join includes the session/user scope as well as the lesson key. If L2 and L3 switch between executions, inspect the full ORDER BY; display_position alone has a tie. When done, quit psql with \q and stop only bluv-db03-lab.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Another user’s progress appears.** The join used only a lesson key. Compare each output row to the fixture user and add the required user predicate before returning data.
+- **One lesson appears more than once.** More than one right-side row matched, or a join key was too broad. Count matches per lesson and verify each join key against the stated relationship; do not hide duplicates with DISTINCT before understanding them.
+- **A lesson without progress disappears.** An inner join was used, or a right-side predicate in WHERE rejected the null-extended row. Start from the lesson catalog and move the match condition into ON when the requirement is to retain lessons without progress.
+- **The result order changes for tied positions.** The sort key is incomplete. Add a stable unique tie-breaker and verify that it distinguishes every row.
+- **A plan is treated as a performance guarantee.** The fixture is tiny and the plan is an observation, not a promise. Keep the query and data fixed, report the node names, and do not extrapolate to a different workload.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+State the row unit first. Join on the relationship keys, apply the learner scope, choose inner or left behavior to match the requirement, and order by enough expressions to break ties. A left join preserves left rows only when later predicates do not filter away the null-extended matches.
+
+Transfer: list books that have no loans as well as books that do. Which table is on the left? Which loan predicates belong in ON? What unique sort value will complete the order?
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may join progress only by lesson ID and expose another learner’s row, place a right-side condition in WHERE and accidentally remove unmatched lessons, or claim ORDER BY display_position is deterministic even though positions tie. Review the intended result unit, join keys, user scope, null-retention requirement, and complete sort key separately. Reconcile every output row with the synthetic fixture.
+
+Sample prompt/spec:
+
+> Given the lesson and progress fixture in this lesson, write one query for U1’s completed lessons and one query that keeps every catalog lesson while attaching only U1’s progress. Explain each result row, the difference between a right-side condition in ON and WHERE, how another user is excluded, and why a unique tie-breaker is required. Do not use DISTINCT to conceal unexpected multiplicity.
+
+<h2 id="sources">Sources</h2>
+
+- [PostgreSQL 18: Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html), §§7.2.1.1–7.2.2 — joined-table match multiplicity, left-join null extension, and different processing positions for ON and WHERE.
+- [PostgreSQL 18: Sorting Rows](https://www.postgresql.org/docs/18/queries-order.html), §7.5 — output order is unspecified without ORDER BY; later expressions break ties from earlier ones.
+- [PostgreSQL 18 Tutorial: Joins Between Tables](https://www.postgresql.org/docs/18/tutorial-join.html), §2.6 — matched rows, unmatched inner-join behavior, and left-join preservation.
+
+Sources were opened and checked on 2026-12-16. The lab uses the project’s PostgreSQL 18.7 runtime. These sources establish PostgreSQL behavior only; no SQL-standard portability claim is made.

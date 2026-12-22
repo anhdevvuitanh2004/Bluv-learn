@@ -1,0 +1,68 @@
+{
+  "id": "testing-02-requirements-to-cases-and-boundaries",
+  "lessonId": "02-requirements-to-cases-and-boundaries",
+  "questions": [
+    {
+      "id": "testing-02-q01",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "knowledge",
+      "prompt": "Why select boundary values around a stated limit?",
+      "options": [
+        {
+          "id": "testing-02-q01-a",
+          "text": "They prove every possible input is correct."
+        },
+        {
+          "id": "testing-02-q01-b",
+          "text": "They sample where behavior is expected to change."
+        },
+        {
+          "id": "testing-02-q01-c",
+          "text": "They replace the need to read the requirement."
+        },
+        {
+          "id": "testing-02-q01-d",
+          "text": "They make unrelated invalid inputs relevant."
+        }
+      ],
+      "correctOptionId": "testing-02-q01-b",
+      "explanations": {
+        "testing-02-q01-a": "A few boundary samples cannot cover every possible input; they test selected values around the expected transition.",
+        "testing-02-q01-b": "Boundary cases focus evidence near a transition without claiming exhaustive coverage.",
+        "testing-02-q01-c": "Without reading the requirement, the tester cannot know which limit or behavior change the samples should surround.",
+        "testing-02-q01-d": "An unrelated invalid value tests a different rule, so it does not show how inputs near this limit behave."
+      }
+    },
+    {
+      "id": "testing-02-q02",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "scenario",
+      "prompt": "A policy permits another attempt only after at least 60 seconds. Which expected result follows at exactly 60 seconds?",
+      "options": [
+        {
+          "id": "testing-02-q02-a",
+          "text": "Reject it because only more than 60 seconds qualifies."
+        },
+        {
+          "id": "testing-02-q02-b",
+          "text": "Allow it because the stated inclusive threshold has elapsed."
+        },
+        {
+          "id": "testing-02-q02-c",
+          "text": "Record an unknown result because boundaries cannot be tested."
+        },
+        {
+          "id": "testing-02-q02-d",
+          "text": "Allow it only if the test uses a real one-minute sleep."
+        }
+      ],
+      "correctOptionId": "testing-02-q02-b",
+      "explanations": {
+        "testing-02-q02-a": "The phrase “at least 60 seconds” includes the exact threshold; rejecting at 60 would add an unstated extra second.",
+        "testing-02-q02-b": "“At least 60 seconds” includes exactly 60 seconds; a controlled clock avoids a real sleep.",
+        "testing-02-q02-c": "The policy defines an expected result at the threshold, so exactly 60 seconds is a testable case, not an unknown.",
+        "testing-02-q02-d": "A fake clock can set the timestamp directly; sleeping for a minute only slows the test and adds timing noise."
+      }
+    }
+  ]
+}

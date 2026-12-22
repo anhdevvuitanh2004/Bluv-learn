@@ -1,0 +1,224 @@
+---
+title: "Chuẩn hóa"
+summary: "Đặt mỗi sự kiện tại nơi được yếu tố xác định nó chi phối để cập nhật luôn nhất quán và giữ nguyên các quan hệ thực."
+level: "beginner"
+estimatedMinutes: 50
+prerequisites: ["04-aggregation"]
+tags: ["database", "relational-design", "functional-dependencies", "normalization", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://db-book.com/slides-dir/PDF-dir/ch7.pdf", "https://www.postgresql.org/docs/18/ddl-constraints.html"]
+sourceHash: "ddb48da73f659a60f40073badce04683b38af2b31bbd0d1e89633e2662621420"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài học này, bạn có thể diễn đạt một phụ thuộc hàm như quy tắc áp dụng cho mọi trạng thái hợp lệ của quan hệ; nhận diện bất thường khi cập nhật, chèn và xóa do lưu sự kiện khóa học trên từng lượt đăng ký; và đặt sự kiện đó vào quan hệ có khóa là yếu tố xác định nó. Bạn giải thích được vì sao phép phân rã phải giữ nguyên các mối liên hệ ban đầu sau khi nối lại, phân biệt khả năng tái dựng không mất mát với khả năng bảo toàn phụ thuộc, và kiểm chứng một thiết kế nhỏ bằng hàng dữ liệu cùng constraint trong PostgreSQL.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Quan hệ không chỉ là bảng tính có các cột. Mỗi hàng là một khẳng định về sự kiện; lược đồ mô tả ý nghĩa của một hàng. Trước khi tách bảng, hãy viết ý nghĩa ấy thành một câu: “một hàng ghi nhận một người học đăng ký một khóa học, kèm tên khóa học”. Sau đó hỏi thuộc tính nào xác định từng sự kiện.
+
+Phụ thuộc hàm, viết X → Y, có nghĩa là trong mọi trạng thái hợp lệ của quan hệ, bất kỳ hai hàng nào giống nhau ở tất cả thuộc tính trong X cũng phải giống nhau ở các thuộc tính trong Y. X là yếu tố xác định; Y là phần được xác định. Đây là quy tắc về những dữ liệu hợp lệ có thể có, không phải sự trùng hợp trong mẫu hiện tại. Nếu mẫu chỉ có một hàng cho mỗi giảng viên, điều đó không chứng minh instructor_id → room; một trạng thái hợp lệ sau này có thể gán cho họ hai phòng.
+
+Khóa là một yếu tố xác định đặc biệt: nó xác định mọi thuộc tính trong quan hệ. Trong EnrollmentCourse(learner_id, course_id, course_title), cặp (learner_id, course_id) có thể định danh một lượt đăng ký. Nhưng quy tắc nghiệp vụ “mỗi mã khóa học có đúng một tên” cho ta course_id → course_title. Một course_id không định danh lượt đăng ký vì nhiều người học có thể học cùng một khóa. Tên khóa học thuộc về sự kiện khóa học, không thuộc riêng từng mối liên hệ người học-khóa học.
+
+Khi cùng một sự kiện bị sao chép vào nhiều hàng, ba dạng bất thường có thể xuất hiện. Bất thường cập nhật làm các bản sao mâu thuẫn khi chỉ một số hàng được đổi. Bất thường chèn khiến ta không thể lưu một loại sự kiện nếu không bịa thêm một sự kiện khác. Bất thường xóa làm mất một sự kiện đáng lẽ còn tồn tại sau khi xóa hàng không liên quan. Đây là dấu hiệu cho thấy một quan hệ đang chứa sự kiện có các yếu tố xác định khác nhau.
+
+Chuẩn hóa là tách các sự kiện ấy một cách có chủ đích. Giữ mối liên hệ trong Enrollment(learner_id, course_id); giữ sự kiện khóa học trong Course(course_id, course_title); và giữ danh tính người học trong Learner(learner_id). Khóa và khóa ngoại biểu diễn các mối liên hệ thực sự tồn tại. Đừng tạo lượt đăng ký chỉ để nhét vừa một hàng khóa học, cũng đừng dùng NULL như cách thay thế chung cho mối quan hệ chưa xảy ra.
+
+Hai phép kiểm trả lời hai câu hỏi khác nhau về phép phân rã:
+
+- Phân rã không mất mát khi nối các hình chiếu của nó sẽ tái dựng chính xác quan hệ ban đầu, không làm rơi mối liên hệ thật hoặc tạo thêm mối liên hệ giả. Trong ví dụ này, nối Enrollment với Course bằng course_id sẽ khôi phục từng lượt đăng ký cùng một tên khóa học vì course_id xác định hàng đó trong Course. Có thể nối thêm Learner bằng learner_id để kiểm tra người học tồn tại.
+- Phân rã bảo toàn phụ thuộc khi có thể kiểm tra các phụ thuộc bắt buộc ngay trong các quan hệ kết quả, không cần dựng lại toàn bộ phép nối. Quy tắc course_id → course_title đã nêu nằm hoàn toàn trong Course và được khóa chính tại đó thực thi. Điều này không chứng minh mọi phụ thuộc có thể có của mọi thiết kế đều được bảo toàn.
+
+Một quan hệ vi phạm dạng chuẩn thường cho thấy sự kiện bị đặt sai chỗ, nhưng chỉ nêu tên dạng chuẩn không thay thế việc làm rõ quy tắc nghiệp vụ. Với quy tắc và khóa đã cho, course_id không phải siêu khóa của EnrollmentCourse, nên thiết kế lặp tên khóa học vi phạm BCNF; vì course_title không thuộc khóa ứng viên nào nên nó cũng vi phạm 3NF. Trong thực tế, hãy suy ra khóa ứng viên và phụ thuộc từ các quy tắc đã xác nhận trước. Đừng suy luận chúng chỉ từ vài hàng mẫu hay tuyên bố có một công thức “chuẩn hóa mọi bảng” áp dụng được cho mọi trường hợp.
+
+<h2 id="contextual-worked-example">Ví dụ có bối cảnh</h2>
+
+Bắt đầu từ quan hệ sau:
+
+    EnrollmentCourse(learner_id NOT NULL, course_id NOT NULL, course_title NOT NULL)
+    PRIMARY KEY (learner_id, course_id)
+
+Hiện có (U1, C1, “Cơ sở dữ liệu”) và (U2, C1, “Cơ sở dữ liệu”). Cặp learner_id + course_id xác định từng lượt đăng ký. Quy tắc nghiệp vụ được cung cấp là C1 có một tên duy nhất, vì vậy course_id → course_title.
+
+Nếu tên đổi thành “Hệ quản trị cơ sở dữ liệu”, phải sửa cả hai hàng. Chỉ sửa hàng của U1 tạo ra hai tên cạnh tranh cho C1. Muốn ghi C2 = “Hệ thống phân tán” trước khi có người đăng ký, quan hệ phẳng đòi learner_id vì cột này có NOT NULL. Gán NULL sẽ thất bại; bịa ra một người học sẽ tạo khẳng định sai. Nếu xóa cả hai hàng đăng ký C1, những bản sao duy nhất của tên khóa học cũng biến mất.
+
+Hãy tách các sự kiện:
+
+- Learner(learner_id), gồm U1 và U2.
+- Course(course_id, course_title), gồm C1 = “Cơ sở dữ liệu” và C2 = “Hệ thống phân tán”.
+- Enrollment(learner_id, course_id), chỉ gồm (U1, C1) và (U2, C1).
+
+Giờ một lần cập nhật đổi hàng Course duy nhất. C2 có thể tồn tại mà chưa có hàng Enrollment. Xóa đăng ký C1 vẫn giữ hàng khóa học C1 và hàng người học. Nối Enrollment với Course bằng course_id trả đúng hai mối liên hệ C1 có thật cùng một tên; nó không ghép mọi người học với mọi khóa học. Khóa và điều kiện nối bảo toàn mối liên hệ thay vì suy ra chúng từ các tên giống nhau.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Chỉ dùng dữ liệu tổng hợp trong lab PostgreSQL 18.7 cô lập. Sản phẩm cần nộp là sơ đồ phụ thuộc/khóa và kết quả truy vấn trước/sau. Trước tiên hãy dự đoán từng thao tác, sau đó so sánh với PostgreSQL.
+
+Khởi chạy container tạm thời, không công bố cổng và không có mạng ngoài:
+
+    docker run --detach --rm --network none --name bluv-db05-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db05_lab postgres:18.7
+
+Đợi sẵn sàng rồi mở psql bên trong container:
+
+    docker exec bluv-db05-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db05_lab
+    docker exec --interactive --tty bluv-db05-lab psql --username=postgres --dbname=bluv_db05_lab
+
+Xác minh tên cơ sở dữ liệu và phiên bản máy chủ trước khi tiếp tục. Cơ sở dữ liệu dự kiến là bluv_db05_lab, phiên bản bắt đầu bằng PostgreSQL 18.7, còn inet_server_addr() là NULL vì lab dùng socket cục bộ trong container. Nếu khác, thoát bằng \q và chỉ dừng bluv-db05-lab.
+
+    SELECT current_database() AS database_name,
+           version() AS server_version,
+           inet_server_addr() AS tcp_address;
+
+Tạo quan hệ trộn có chủ ý và hai sự kiện đăng ký:
+
+    CREATE TABLE enrollment_course_flat (
+        learner_id text NOT NULL,
+        course_id text NOT NULL,
+        course_title text NOT NULL,
+        PRIMARY KEY (learner_id, course_id)
+    );
+
+    INSERT INTO enrollment_course_flat (learner_id, course_id, course_title) VALUES
+        ('U1', 'C1', 'Cơ sở dữ liệu'),
+        ('U2', 'C1', 'Cơ sở dữ liệu');
+
+Minh họa bất thường cập nhật bằng cách đổi một bản sao rồi so sánh tên của C1:
+
+    UPDATE enrollment_course_flat
+    SET course_title = 'Hệ quản trị cơ sở dữ liệu'
+    WHERE learner_id = 'U1' AND course_id = 'C1';
+
+    SELECT course_id, array_agg(DISTINCT course_title ORDER BY course_title) AS titles
+    FROM enrollment_course_flat
+    GROUP BY course_id
+    ORDER BY course_id;
+
+Kết quả dự kiến: C1 có cả “Cơ sở dữ liệu” và “Hệ quản trị cơ sở dữ liệu”. Cơ sở dữ liệu chấp nhận cả hai vì khóa chính chỉ ngăn hai hàng có cùng cặp người học-khóa học; nó không khai báo course_id → course_title.
+
+Minh họa bất thường chèn. Câu lệnh cố ý này phải thất bại với SQLSTATE 23502 vì quan hệ yêu cầu người học đã đăng ký:
+
+    INSERT INTO enrollment_course_flat (learner_id, course_id, course_title)
+    VALUES (NULL, 'C2', 'Hệ thống phân tán');
+
+Đừng thay NULL bằng người học giả. Sự kiện hợp lệ ở đây là một khóa học mới, không phải lượt đăng ký mới. Tiếp đó minh họa bất thường xóa:
+
+    DELETE FROM enrollment_course_flat WHERE course_id = 'C1';
+
+    SELECT course_id, course_title
+    FROM enrollment_course_flat
+    ORDER BY course_id;
+
+Kết quả dự kiến: không có hàng; tên biến mất cùng lượt đăng ký cuối cùng từng lưu nó.
+
+Bây giờ tạo các quan hệ có khóa khớp với những sự kiện đã nêu:
+
+    CREATE TABLE learner (
+        learner_id text PRIMARY KEY
+    );
+
+    CREATE TABLE course (
+        course_id text PRIMARY KEY,
+        course_title text NOT NULL
+    );
+
+    CREATE TABLE enrollment (
+        learner_id text NOT NULL REFERENCES learner (learner_id),
+        course_id text NOT NULL REFERENCES course (course_id),
+        PRIMARY KEY (learner_id, course_id)
+    );
+
+    INSERT INTO learner (learner_id) VALUES ('U1'), ('U2');
+
+    INSERT INTO course (course_id, course_title) VALUES
+        ('C1', 'Cơ sở dữ liệu'),
+        ('C2', 'Hệ thống phân tán');
+
+    INSERT INTO enrollment (learner_id, course_id) VALUES
+        ('U1', 'C1'),
+        ('U2', 'C1');
+
+Cập nhật một sự kiện khóa học và tái dựng dạng xem đăng ký bằng khóa:
+
+    UPDATE course
+    SET course_title = 'Hệ quản trị cơ sở dữ liệu'
+    WHERE course_id = 'C1';
+
+    SELECT e.learner_id, e.course_id, c.course_title
+    FROM enrollment AS e
+    JOIN course AS c USING (course_id)
+    JOIN learner AS l USING (learner_id)
+    ORDER BY e.learner_id, e.course_id;
+
+Hai hàng dự kiến: (U1, C1, Hệ quản trị cơ sở dữ liệu) và (U2, C1, Hệ quản trị cơ sở dữ liệu). Phép nối khôi phục cả hai mối liên hệ ban đầu mà không sao chép tên vào mỗi lượt đăng ký. Kiểm tra khóa học không có người học:
+
+    SELECT c.course_id, c.course_title, count(e.learner_id) AS enrollments
+    FROM course AS c
+    LEFT JOIN enrollment AS e USING (course_id)
+    GROUP BY c.course_id, c.course_title
+    ORDER BY c.course_id;
+
+Kết quả dự kiến: C1 có 2 lượt đăng ký, C2 có 0. C2 được biểu diễn là một khóa học không có mối liên hệ giả.
+
+Cuối cùng xóa các mối liên hệ C1 và so sánh các sự kiện độc lập:
+
+    DELETE FROM enrollment WHERE course_id = 'C1';
+
+    SELECT course_id, course_title FROM course ORDER BY course_id;
+    SELECT learner_id FROM learner ORDER BY learner_id;
+    SELECT learner_id, course_id FROM enrollment ORDER BY learner_id, course_id;
+
+Dự kiến: Course vẫn có C1 và C2; Learner vẫn có U1 và U2; Enrollment không có hàng. Đây là hành vi an toàn khi yêu cầu là xóa lượt đăng ký thay vì xóa khóa học hoặc người học.
+
+Khi kết quả khớp, thoát psql rồi dừng container tạm để lần chạy sau có thể dùng lại tên này:
+
+    \q
+    docker stop bluv-db05-lab
+
+Vì container được khởi chạy với `--rm`, thao tác dừng sẽ xóa nó. Xác minh không còn container có tên này:
+
+    docker ps -a --filter name=bluv-db05-lab --format '{{.Names}}'
+
+Kết quả dự kiến: không có dòng nào bằng chính xác `bluv-db05-lab`; bộ lọc tên cũng có thể trả về container khác có tên dài hơn và gần giống. Nếu còn dòng trùng chính xác, hoặc nếu phiên bị gián đoạn hay một bước kiểm tra thất bại, hãy thoát psql rồi chỉ dừng `bluv-db05-lab` trước khi thử lại.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Quan hệ phẳng phải hiện hai tên C1 khác nhau sau lần cập nhật một hàng, từ chối thao tác chèn C2 không có người học bằng mã 23502 và mất tên C1 duy nhất sau khi các hàng đăng ký bị xóa. Trong thiết kế đã tách, tên khóa học chỉ lưu một lần, C2 tồn tại với 0 lượt đăng ký, dạng xem đã nối trả đúng U1/C1 và U2/C1 cùng một tên, và xóa lượt đăng ký không xóa sự kiện khóa học hay người học.
+
+Trong sơ đồ, ghi “course_id → course_title” bên cạnh Course và “(learner_id, course_id) là khóa đăng ký” bên cạnh Enrollment. Giải thích vì sao nối Enrollment với Course theo course_id không mất thông tin theo quy tắc đã cho và vì sao phụ thuộc được kiểm tra ngay trong Course. Những khẳng định này phụ thuộc vào quy tắc và khóa đã nêu; kết quả mẫu tự nó không chứng minh các quy tắc đúng trong mọi trạng thái thực tế.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Coi mẫu dữ liệu là bằng chứng của phụ thuộc.** Một tên lặp lại có thể chỉ trùng hợp. Hãy hỏi chủ sở hữu miền dữ liệu quy tắc nào phải đúng với mọi trạng thái hợp lệ; thử một giá trị xung đột làm phản ví dụ.
+- **Chỉ cập nhật một bản sao sự kiện.** Nhóm theo yếu tố xác định rồi so sánh các giá trị phụ thuộc khác nhau. Nếu có nhiều hơn một giá trị, các bản sao đã lệch. Chuyển sự kiện sang một hàng được định danh bằng yếu tố đó rồi cập nhật tại đó.
+- **Sửa trường hợp chèn bằng người học bịa.** Việc đó tạo đăng ký giả. Tách Course khỏi Enrollment để có thể lưu khóa học trước khi tồn tại mối liên hệ.
+- **Xóa mối quan hệ rồi làm mất sự kiện thực thể.** Xác định bảng nào sở hữu từng sự kiện. Xóa hàng Enrollment khi quan hệ kết thúc; chỉ xóa Course khi bản thân khóa học không còn nữa.
+- **Cho rằng phép phân rã nào cũng không mất mát.** Xác định khóa nối chung và chứng minh nó xác định một phía, rồi so sánh các mối liên hệ tái dựng với nguồn. Nối bằng thuộc tính không phải khóa như tên có thể ghép nhầm các cặp.
+- **Nhầm không mất mát với bảo toàn phụ thuộc.** Tái dựng hàng ban đầu là một thuộc tính; có thể kiểm tra cục bộ từng phụ thuộc là thuộc tính khác. Liệt kê các phụ thuộc và đánh dấu quan hệ kết quả nào thực thi từng quy tắc.
+- **Mong CHECK thực thi phụ thuộc bất kỳ giữa các hàng.** Tài liệu PostgreSQL 18 mô tả CHECK cho hàng được chèn/cập nhật và cảnh báo không dùng nó để tham chiếu hàng khác. Hãy dùng khóa duy nhất/constraint phù hợp khi quy tắc cho phép, hoặc thiết kế cách thực thi có kiểm soát cho quy tắc phức tạp hơn.
+
+<h2 id="recap-reflection">Tóm tắt và suy ngẫm</h2>
+
+Bắt đầu từ ý nghĩa của một hàng. Nêu phụ thuộc như quy tắc trên trạng thái hợp lệ, tìm khóa ứng viên rồi giữ mỗi sự kiện lặp lại tại nơi được yếu tố xác định nó chi phối. Sau đó kiểm tra hai thuộc tính riêng: nối các quan hệ đã tách có khôi phục đúng mối liên hệ mà không tạo hàng thừa hay không, và vẫn có thể kiểm tra các phụ thuộc bắt buộc hay không. Thiết kế nên cho phép lưu và xóa độc lập những sự kiện mà quy tắc nghiệp vụ xác nhận là độc lập.
+
+Vận dụng: với đăng ký sự kiện, địa chỉ đường phố của địa điểm có thể phụ thuộc vào venue_id, còn lượt tham dự phụ thuộc vào attendee_id + event_id. Quan hệ nào nên sở hữu địa chỉ? Khóa nào tái dựng các hàng tham dự? Phản ví dụ nào cho thấy giả định về venue của bạn sai?
+
+<h2 id="working-with-ai-agents">Làm việc với AI agents</h2>
+
+Agent có thể suy ra phụ thuộc từ mẫu hiện tại, tách thuộc tính theo trực giác, bịa quy tắc duy nhất hoặc tạo phép nối làm mất/nhân mối liên hệ. Hãy yêu cầu agent nêu ý nghĩa từng hàng, liệt kê quy tắc nghiệp vụ riêng với dữ liệu quan sát, suy ra khóa ứng viên và trình bày phép tái dựng không mất mát bằng hàng thật. Kiểm tra xem mọi phụ thuộc có còn được thực thi sau khi tách không; đừng chấp nhận tên dạng chuẩn nếu thiếu lập luận.
+
+Mẫu prompt/spec:
+
+    Chỉ dựa trên các quy tắc trạng thái hợp lệ sau:
+    - (learner_id, course_id) xác định một lượt đăng ký.
+    - mỗi course_id có một course_title.
+    Phân tích EnrollmentCourse(learner_id, course_id, course_title).
+    Nêu các phụ thuộc hàm và giả định về khóa ứng viên. Minh họa bất thường cập nhật, chèn và xóa với U1/C1 và U2/C1. Đề xuất các quan hệ Learner, Course và Enrollment. Chứng minh phép nối tái dựng đúng các mối liên hệ ban đầu, xác định quan hệ nào bảo toàn từng phụ thuộc đã nêu và liệt kê giả định nào chưa được quy tắc cung cấp chứng minh. Không tự bịa quy tắc duy nhất mới.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [Database System Concepts, ấn bản 7, Chương 7: Relational Database Design](https://db-book.com/slides-dir/PDF-dir/ch7.pdf), slides 7.11–7.21 và 7.23–7.29 — phụ thuộc hàm, khóa, phép nối không mất mát, bảo toàn phụ thuộc, BCNF và 3NF.
+- [PostgreSQL 18: Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html), §§5.5.3–5.5.5 — khóa chính, duy nhất và khóa ngoại để biểu diễn khóa/tham chiếu đã nêu; §5.5 cảnh báo CHECK không thực thi quy tắc tổng quát giữa nhiều hàng.
+
+Nguồn đã được mở và kiểm tra ngày 2026-12-16. Hãy chạy kết quả SQL trên PostgreSQL 18.7 theo hướng dẫn; ví dụ và chi tiết constraint đặc thù PostgreSQL, không phải khẳng định về mọi hệ quản trị SQL.

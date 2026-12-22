@@ -1,0 +1,192 @@
+{
+  "id": "database-03-filtering-sorting-and-joins",
+  "lessonId": "03-filtering-sorting-and-joins",
+  "questions": [
+    {
+      "id": "db03-q01",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Trong PostgreSQL, bạn có thể dựa vào điều gì khi truy vấn không có ORDER BY?",
+      "options": [
+        {
+          "id": "db03-q01-a",
+          "text": "Không có thứ tự hàng cụ thể nào được bảo đảm."
+        },
+        {
+          "id": "db03-q01-b",
+          "text": "Các hàng tự động theo thứ tự khóa chính."
+        },
+        {
+          "id": "db03-q01-c",
+          "text": "Thứ tự lưu trữ ổn định cho đến khi có thao tác ghi."
+        },
+        {
+          "id": "db03-q01-d",
+          "text": "Planner luôn sắp xếp theo cột đầu tiên."
+        }
+      ],
+      "correctOptionId": "db03-q01-a",
+      "explanations": {
+        "db03-q01-a": "Chỉ A đúng: PostgreSQL không bảo đảm thứ tự nếu thiếu ORDER BY.",
+        "db03-q01-b": "Khóa chính thực thi danh tính, không quy định thứ tự kết quả.",
+        "db03-q01-c": "Cách lưu trữ vật lý không phải cam kết về thứ tự truy vấn.",
+        "db03-q01-d": "Planner có thể chọn kế hoạch không cần sắp xếp."
+      }
+    },
+    {
+      "id": "db03-q02",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "scenario",
+      "prompt": "U1 đã hoàn thành L1 và U2 đã hoàn thành L3. Truy vấn nào chỉ trả các hàng bài học đã hoàn thành của U1?",
+      "options": [
+        {
+          "id": "db03-q02-a",
+          "text": "Nối theo lesson_id rồi chỉ lọc state = complete."
+        },
+        {
+          "id": "db03-q02-b",
+          "text": "Nối theo lesson_id, lọc state = complete nhưng bỏ phạm vi người dùng."
+        },
+        {
+          "id": "db03-q02-c",
+          "text": "Nối theo lesson_id rồi lọc p.user_id = U1 và p.state = complete."
+        },
+        {
+          "id": "db03-q02-d",
+          "text": "Bắt đầu từ lesson_catalog và lọc tiêu đề có U1."
+        }
+      ],
+      "correctOptionId": "db03-q02-c",
+      "explanations": {
+        "db03-q02-a": "Điều kiện này có thể gồm hàng hoàn thành của U2.",
+        "db03-q02-b": "Khớp bài và trạng thái không xác định tiến độ thuộc về ai.",
+        "db03-q02-c": "Cả phạm vi chủ sở hữu và trạng thái cần tìm đều được nêu rõ.",
+        "db03-q02-d": "Mã người dùng không phải tiêu đề bài, còn danh mục không chứa tiến độ."
+      }
+    },
+    {
+      "id": "db03-q03",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "scenario",
+      "prompt": "Lộ trình phải hiện mọi bài, kể cả L3 chưa có tiến độ U1. Trong LEFT JOIN, nên đặt điều kiện U1 ở đâu?",
+      "options": [
+        {
+          "id": "db03-q03-a",
+          "text": "Trong WHERE sau phép nối vì WHERE giữ hàng null."
+        },
+        {
+          "id": "db03-q03-b",
+          "text": "Bỏ phạm vi người dùng để người học bất kỳ có thể tạo kết quả khớp."
+        },
+        {
+          "id": "db03-q03-c",
+          "text": "Trong ON cùng khóa bài để người khác không khớp và bài chưa có tiến độ vẫn được giữ."
+        },
+        {
+          "id": "db03-q03-d",
+          "text": "Dùng INNER JOIN rồi thêm bài thiếu ở phía client."
+        }
+      ],
+      "correctOptionId": "db03-q03-c",
+      "explanations": {
+        "db03-q03-a": "So sánh trên hàng có null không cho kết quả true nên WHERE loại hàng đó.",
+        "db03-q03-b": "Cách này có thể gắn tiến độ của người khác và không an toàn.",
+        "db03-q03-c": "ON giới hạn hàng khớp bên phải và giữ hàng bên trái không khớp.",
+        "db03-q03-d": "Inner join đã loại các hàng thiếu khỏi kết quả truy vấn."
+      }
+    },
+    {
+      "id": "db03-q04",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Vì sao một phép nối có thể trả hai hàng cho cùng một bài?",
+      "options": [
+        {
+          "id": "db03-q04-a",
+          "text": "Có hai hàng bên phải khớp với bài theo điều kiện nối."
+        },
+        {
+          "id": "db03-q04-b",
+          "text": "PostgreSQL luôn nhân đôi mọi hàng sau phép nối."
+        },
+        {
+          "id": "db03-q04-c",
+          "text": "Khóa chính bài học đổi trong lúc truy vấn chạy."
+        },
+        {
+          "id": "db03-q04-d",
+          "text": "ORDER BY tạo hàng mới khi giá trị bị trùng."
+        }
+      ],
+      "correctOptionId": "db03-q04-a",
+      "explanations": {
+        "db03-q04-a": "Phép nối tạo kết quả cho từng cặp hàng khớp.",
+        "db03-q04-b": "Phép nối không tự nhân đôi nếu không có các cặp đầu vào khớp.",
+        "db03-q04-c": "Việc đánh giá truy vấn không đổi khóa chính đã lưu.",
+        "db03-q04-d": "Sắp xếp chỉ đổi thứ tự, không tăng số hàng."
+      }
+    },
+    {
+      "id": "db03-q05",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Nhiều bài có cùng display_position. Điều gì hoàn thiện thứ tự lặp lại được?",
+      "options": [
+        {
+          "id": "db03-q05-a",
+          "text": "Bộ lọc theo tiêu đề."
+        },
+        {
+          "id": "db03-q05-b",
+          "text": "Giá trị LIMIT lớn hơn."
+        },
+        {
+          "id": "db03-q05-c",
+          "text": "Không cần biểu thức; các hàng hòa đã có thứ tự cố định."
+        },
+        {
+          "id": "db03-q05-d",
+          "text": "Khóa phụ ổn định và duy nhất như lesson_id."
+        }
+      ],
+      "correctOptionId": "db03-q05-d",
+      "explanations": {
+        "db03-q05-a": "Bộ lọc có thể loại hàng nhưng không phá hòa thứ tự.",
+        "db03-q05-b": "LIMIT điều khiển số hàng, không quyết định thứ tự các hàng hòa.",
+        "db03-q05-c": "PostgreSQL không bảo đảm thứ tự giữa các giá trị hòa nếu thiếu biểu thức sắp xếp tiếp.",
+        "db03-q05-d": "Giá trị duy nhất phía sau sắp xếp các hàng hòa display_position."
+      }
+    },
+    {
+      "id": "db03-q06",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Phép nối nào phù hợp nhất khi cần giữ mọi bài kể cả khi chưa có hàng tiến độ?",
+      "options": [
+        {
+          "id": "db03-q06-a",
+          "text": "CROSS JOIN vì nó tạo hàng tiến độ còn thiếu."
+        },
+        {
+          "id": "db03-q06-b",
+          "text": "LEFT JOIN với danh mục bài học ở bên trái."
+        },
+        {
+          "id": "db03-q06-c",
+          "text": "INNER JOIN vì nó giữ hàng không khớp."
+        },
+        {
+          "id": "db03-q06-d",
+          "text": "NATURAL JOIN vì cột thêm sau này nên quyết định quan hệ."
+        }
+      ],
+      "correctOptionId": "db03-q06-b",
+      "explanations": {
+        "db03-q06-a": "Cross join tạo tổ hợp hàng; nó không biểu diễn kết quả khớp thiếu bằng null.",
+        "db03-q06-b": "Left join giữ từng hàng bên trái và mở rộng null cho phía phải không khớp.",
+        "db03-q06-c": "Inner join chỉ giữ hàng có kết quả khớp.",
+        "db03-q06-d": "Dùng ngầm mọi cột cùng tên khiến quan hệ dễ đổi theo lược đồ."
+      }
+    }
+  ]
+}

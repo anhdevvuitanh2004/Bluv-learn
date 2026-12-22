@@ -1,0 +1,68 @@
+{
+  "id": "testing-01-the-value-of-feedback",
+  "lessonId": "01-the-value-of-feedback",
+  "questions": [
+    {
+      "id": "testing-01-q01",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "knowledge",
+      "prompt": "Một bài kiểm thử đạt chứng minh điều gì?",
+      "options": [
+        {
+          "id": "testing-01-q01-a",
+          "text": "Mọi đường đi của tính năng đều đúng."
+        },
+        {
+          "id": "testing-01-q01-b",
+          "text": "Thiết lập, hành động và khẳng định của ca đó đã đạt trong lần chạy ấy."
+        },
+        {
+          "id": "testing-01-q01-c",
+          "text": "Ứng dụng không còn lỗi nào."
+        },
+        {
+          "id": "testing-01-q01-d",
+          "text": "Môi trường test giống production."
+        }
+      ],
+      "correctOptionId": "testing-01-q01-b",
+      "explanations": {
+        "testing-01-q01-a": "Một lần chạy đạt chỉ bao phủ đường đi đã thực thi; nó không cung cấp bằng chứng cho đường đi của tính năng chưa được kiểm tra.",
+        "testing-01-q01-b": "Kết quả đạt là bằng chứng cho ca đã kiểm tra, không phải mọi đường chưa được test.",
+        "testing-01-q01-c": "Kết quả đạt xác nhận kết quả được assertion kiểm tra trong lần chạy này; nó không chứng minh ứng dụng không còn lỗi khác.",
+        "testing-01-q01-d": "Môi trường giống production là một khẳng định riêng; kết quả này không so sánh hai môi trường."
+      }
+    },
+    {
+      "id": "testing-01-q02",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "scenario",
+      "prompt": "Bài học phải chưa hoàn thành cho đến khi người học kích hoạt Đánh dấu hoàn thành. Bản lỗi tự hoàn thành khi tải trang. Quan sát nào bắt lỗi này tốt nhất?",
+      "options": [
+        {
+          "id": "testing-01-q02-a",
+          "text": "Chỉ kiểm tra handler hoàn thành có được gọi không."
+        },
+        {
+          "id": "testing-01-q02-b",
+          "text": "Kiểm tra trạng thái hiển thị trước khi kích hoạt, rồi sau khi kích hoạt."
+        },
+        {
+          "id": "testing-01-q02-c",
+          "text": "Kiểm tra URL bài học có chứa ID bài không."
+        },
+        {
+          "id": "testing-01-q02-d",
+          "text": "Chỉ kiểm tra trạng thái cuối sau kích hoạt."
+        }
+      ],
+      "correctOptionId": "testing-01-q02-b",
+      "explanations": {
+        "testing-01-q02-a": "Handler được gọi không cho biết trạng thái hiển thị; trang vẫn có thể hoàn thành bài trước khi người học thao tác.",
+        "testing-01-q02-b": "Trạng thái trước thao tác phân biệt lỗi tự hoàn thành khi tải; trạng thái sau kiểm tra chuyển đổi được yêu cầu.",
+        "testing-01-q02-c": "ID bài học trong URL chỉ nhận diện route, không cho biết tiến độ có đổi ngay khi tải trang hay không.",
+        "testing-01-q02-d": "Chỉ kiểm tra sau khi kích hoạt sẽ bỏ sót bản lỗi, vì trạng thái cuối đã đổi trước cú nhấp của người học."
+      }
+    }
+  ]
+}

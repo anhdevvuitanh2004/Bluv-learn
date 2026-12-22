@@ -1,0 +1,126 @@
+{
+  "id": "database-01-relational-foundations",
+  "lessonId": "01-relational-foundations",
+  "questions": [
+    {
+      "id": "db01-q01",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "In the library model, what does one row in the `members` table represent?",
+      "options": [
+        { "id": "db01-q01-a", "text": "One complete member record, with values for that row's named columns." },
+        { "id": "db01-q01-b", "text": "One column shared by every member." },
+        { "id": "db01-q01-c", "text": "The relationship between every member and every book." },
+        { "id": "db01-q01-d", "text": "The physical order in which PostgreSQL returns members." }
+      ],
+      "correctOptionId": "db01-q01-a",
+      "explanations": {
+        "db01-q01-a": "A row records one member and its values; the columns describe the properties recorded for each member.",
+        "db01-q01-b": "A column names one property across rows, such as display_name.",
+        "db01-q01-c": "Relationships are represented by references such as foreign keys in loan rows.",
+        "db01-q01-d": "A table does not guarantee display order; a query needs ORDER BY when order matters."
+      }
+    },
+    {
+      "id": "db01-q02",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "A member changes their display name from Mina to Mina Tran. Existing loans must still point to the same member. Which design best preserves that relationship?",
+      "options": [
+        { "id": "db01-q02-a", "text": "Store the display name in each loan and join on that text." },
+        {
+          "id": "db01-q02-b",
+          "text": "Use `member_id` as the stable primary key and keep it in each loan's foreign-key column."
+        },
+        { "id": "db01-q02-c", "text": "Use the member's current row number as the foreign key." },
+        { "id": "db01-q02-d", "text": "Remove the member key after the first loan is created." }
+      ],
+      "correctOptionId": "db01-q02-b",
+      "explanations": {
+        "db01-q02-a": "A descriptive name can change, so copying and joining on it can break or confuse the relationship.",
+        "db01-q02-b": "The stable identifier remains the same when descriptive data changes, and the foreign key continues to reference that member row.",
+        "db01-q02-c": "A row's display position is not a declared stable identifier and can change between queries.",
+        "db01-q02-d": "The foreign key needs a referenced key to identify the parent row."
+      }
+    },
+    {
+      "id": "db01-q03",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "What does a foreign key from `loans.book_id` to `books.book_id` require for a non-null reference?",
+      "options": [
+        { "id": "db01-q03-a", "text": "Each book can appear in only one loan row." },
+        { "id": "db01-q03-b", "text": "The referenced book row exists." },
+        { "id": "db01-q03-c", "text": "The loan's return date is not null." },
+        { "id": "db01-q03-d", "text": "The database will return loans in book ID order." }
+      ],
+      "correctOptionId": "db01-q03-b",
+      "explanations": {
+        "db01-q03-a": "A foreign key checks that a referenced row exists; it does not make the referencing value unique.",
+        "db01-q03-b": "A non-null foreign-key value must match a key in the referenced books table.",
+        "db01-q03-c": "Return-date nullability is a separate column rule; this lesson uses null to represent an open loan.",
+        "db01-q03-d": "A foreign key does not specify result order; use ORDER BY in a query."
+      }
+    },
+    {
+      "id": "db01-q04",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "A loan insert names member 999, but no `members` row has that ID. The `loans.member_id` column is `NOT NULL` and references `members.member_id`. What should PostgreSQL do?",
+      "options": [
+        { "id": "db01-q04-a", "text": "Accept the row because the member ID is an integer." },
+        { "id": "db01-q04-b", "text": "Accept the row and create member 999 automatically." },
+        { "id": "db01-q04-c", "text": "Reject the insert because the foreign-key reference has no matching member." },
+        { "id": "db01-q04-d", "text": "Reject the insert only if the member's display name is duplicated." }
+      ],
+      "correctOptionId": "db01-q04-c",
+      "explanations": {
+        "db01-q04-a": "The value's type does not establish that its referenced member exists.",
+        "db01-q04-b": "A foreign key does not create missing parent rows; the insert must name an existing member.",
+        "db01-q04-c": "The foreign key requires a matching member key, so the nonexistent reference violates the declared constraint.",
+        "db01-q04-d": "Display-name uniqueness is not the stated rule; the missing referenced ID is the reason for rejection."
+      }
+    },
+    {
+      "id": "db01-q05",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "The loan check is `returned_on IS NULL OR returned_on >= loaned_on`. What does the first condition allow?",
+      "options": [
+        { "id": "db01-q05-a", "text": "An open loan with no return date, when `returned_on` is null." },
+        { "id": "db01-q05-b", "text": "A return date earlier than the loan date." },
+        { "id": "db01-q05-c", "text": "A loan without a member or book reference." },
+        { "id": "db01-q05-d", "text": "A duplicate loan ID." }
+      ],
+      "correctOptionId": "db01-q05-a",
+      "explanations": {
+        "db01-q05-a": "The schema defines a null return date to mean the loan is still open; the separate `NOT NULL` on loaned_on still requires its date.",
+        "db01-q05-b": "When a return date is present, the second condition requires it to be on or after the loan date.",
+        "db01-q05-c": "The required foreign-key columns separately enforce references to existing members and books.",
+        "db01-q05-d": "The primary key separately prevents duplicate loan IDs."
+      }
+    },
+    {
+      "id": "db01-q06",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "Inside a transaction, an insert for loan 504 fails because member 999 does not exist. A savepoint was created before the insert, and loans 501–503 were valid beforehand. Which recovery preserves the valid rows and leaves loan 504 absent?",
+      "options": [
+        { "id": "db01-q06-a", "text": "Retry the same insert until it succeeds, then commit." },
+        { "id": "db01-q06-b", "text": "Remove the foreign-key constraint and insert loan 504 again." },
+        {
+          "id": "db01-q06-c",
+          "text": "Roll back to the savepoint, verify 501–503 remain and 504 is absent, then finish the transaction."
+        },
+        { "id": "db01-q06-d", "text": "Rename the missing member so that its ID matches 999." }
+      ],
+      "correctOptionId": "db01-q06-c",
+      "explanations": {
+        "db01-q06-a": "The referenced member still does not exist, so retrying does not correct the invalid input.",
+        "db01-q06-b": "Removing the constraint hides the invalid reference instead of recovering safely from the failed statement.",
+        "db01-q06-c": "Rolling back to the earlier savepoint clears the failed statement's work while retaining earlier valid work; checking both sets confirms the intended result.",
+        "db01-q06-d": "A display name is not the referenced key, and inventing a parent row is not the stated recovery."
+      }
+    }
+  ]
+}

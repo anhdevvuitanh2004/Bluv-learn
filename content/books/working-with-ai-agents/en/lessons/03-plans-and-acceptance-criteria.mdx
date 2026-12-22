@@ -1,0 +1,87 @@
+---
+title: "Plans and acceptance criteria"
+summary: "Order dependent work around observable outcomes, discovery gates, and explicit unresolved decisions."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["01-capabilities-and-limits", "02-context-and-task-specifications"]
+tags: ["ai-agents", "planning", "acceptance-criteria"]
+lastVerified: "2026-12-17"
+sources: ["https://model-spec.openai.com/", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can turn a bounded request into an ordered plan, give every step observable completion evidence, and place unresolved requirements before dependent implementation. This is lesson 3 of 8; it uses the task contract from lesson 2 before tools or delegation are involved.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A plan is a dependency map, not simply a list of coding actions. Each step should have a purpose, prerequisite, deliverable, and check. A dependency means the later step relies on a fact or artifact from the earlier one. If the interface is unknown, agree or discover it before separate components are built against incompatible assumptions.
+
+Acceptance criteria describe observable outcomes, not vague intent. “Import is robust” does not say what a reviewer should observe. “A changed payload with the same idempotency key returns a conflict and preserves the original completion rows” is checkable. A plan should also show what is intentionally out of scope and what risk remains after checks pass.
+
+An unresolved rule is a gate, not an invitation to invent. If work depends on whether duplicate import records are rejected or ignored, put a decision step before implementation. A plan can include safe independent research while the decision is pending, but it cannot claim the dependent behavior is settled.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Request: deduplicate progress import. The approved contract says same key/same payload replays the stored result, while same key/different payload conflicts. A plan might be: (1) read the current import contract and identify storage boundary; (2) confirm the conflict response and preserve-data expectation; (3) add a red regression for changed-payload replay; (4) implement the minimum service change; (5) run the focused test and broader related checks; (6) inspect every changed path and record remaining risks.
+
+Each step has evidence: source references, an approved decision, a failing regression, a green focused run, suite output, and a diff inventory. A question such as “Should malformed records partially import?” stays unresolved until the product owner answers. It must not be guessed as a coding shortcut.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Synthetic task card: retry-safe progress import
+
+This is a paper-planning exercise. The fixture and paths below are synthetic; write a plan only and do not edit application files.
+
+**Request:** Prepare an implementation plan for a CSV progress importer that must handle retries without creating a second completion. Do not choose behavior that the task card leaves open.
+
+**Acceptance clauses:**
+
+- **AC-1:** Given idempotency key `import-17` and payload `{ "lessonIds": ["lesson-01"] }` have been accepted, repeating the same key with the same payload returns the saved result with status `replayed` and leaves exactly one completion for `lesson-01`.
+- **AC-2:** Given `import-17` was accepted with `lesson-01`, repeating that key with a changed payload `{ "lessonIds": ["lesson-01", "lesson-02"] }` returns `conflict`; the saved import marker and original `lesson-01` completion remain unchanged, and no `lesson-02` completion is created.
+
+**Unresolved import rule:** Should malformed CSV rows reject the whole import or skip the bad rows? No decision is supplied. Keep this as an open question; do not select either behavior or plan dependent parser changes as settled.
+
+### Fixed paths, tools, and prohibitions
+
+- Read only `docs/import-contract.md`, `src/import/progress.ts`, and `tests/import/progress.test.ts`.
+- For this exercise, write only `notes/progress-import-plan.md`. If implementation is separately authorized after the open rule is decided, the only write paths are `src/import/progress.ts` and `tests/import/progress.test.ts`.
+- The current planning exercise permits `cat` or `rg` on the three read paths, a text editor for the plan note, and `git diff -- notes/progress-import-plan.md`. The later focused check to list in the plan is `pnpm exec vitest run tests/import/progress.test.ts`; do not run it during this paper exercise.
+- Do not edit application or test files now, create another file, add a dependency, access a network or production system, run a migration, or claim a planned check has run.
+
+### Sample ordered plan and checklist
+
+1. Read the contract, importer, and test paths in the allowlist; write down which facts support AC-1 and AC-2.
+2. Map AC-1 to a same-key/same-payload replay check and AC-2 to a same-key/changed-payload conflict check. Include the expected status and completion rows in each check.
+3. Record the malformed-row question exactly as open and request a decision before any parser work that depends on it.
+4. After the decision and separate implementation authorization, add the two focused regressions before changing the importer; keep writes inside the two future implementation paths.
+5. After implementation, run the named focused command, compare both results with the clauses, and inspect the changed-path diff. During this exercise, inspect only the plan note.
+6. Hand off the plan with the decision still open if no answer has arrived; separate proposed checks from executed evidence.
+
+**Artifact:** `notes/progress-import-plan.md`, containing the ordered plan and acceptance checklist. It passes when AC-1 explicitly requires the same key and payload to return `replayed` and leave exactly one `lesson-01` row; AC-2 explicitly requires a changed payload under the same key to return `conflict`, preserve the marker and `lesson-01`, and create no `lesson-02` row; malformed-row handling remains unresolved; every current and future path/tool boundary is stated; and the note makes no claim that implementation or tests ran.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **The plan is only a list of edits.** Ask what artifact proves each step and add verification plus handoff.
+- **The plan assumes an undocumented endpoint or rule.** Trace it to a source; if none exists, add discovery or ask the owner.
+- **A green test is treated as complete acceptance.** Compare criteria with the assertion and name unchecked risks.
+- **Dependent work starts before a contract decision.** Stop that branch, make the decision explicit, and resume after the boundary is settled.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+The plan's checkable result is explicit: AC-1 maps the same key and payload to `replayed` and one `lesson-01` completion; AC-2 maps a changed payload under the same key to `conflict`, an unchanged marker and `lesson-01`, and no `lesson-02`; malformed-row handling remains unresolved; and the plan stays inside the stated path/tool limits. A planned test command is not evidence that it ran.
+
+Transfer: plan a localized UI change where the exact Vietnamese fallback behavior is unresolved. Include a decision step and show which implementation checks must wait.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may invent repository details, omit verification, or declare a plan complete as if it were an implementation. Require each step to map to a source and evidence; separate planned from executed work.
+
+Sample prompt/spec:
+
+> Plan this bounded request. List ordered steps, dependencies, deliverables, acceptance evidence, risks, and open questions. Do not invent a product rule or claim any implementation has run.
+
+<h2 id="sources">Sources</h2>
+
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — development practices and verification planning.
+- [OpenAI Model Spec](https://model-spec.openai.com/) — ask for clarification when a consequential decision is not established and report side effects accurately.

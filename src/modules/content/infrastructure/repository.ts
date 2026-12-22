@@ -1,7 +1,7 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import type { BookSummary, ContentReader } from '../application/content-reader';
+import type { BookSummary, ContentReader, PublishedBook } from '../application/content-reader';
 import { books, bookTranslations } from './schema';
 import * as schema from './schema';
 import { readPublishedBook, readRepositoryLesson } from './content-files';
@@ -20,6 +20,8 @@ function createSummary(
     viTitle: string | null;
     viDescription: string | null;
     viIsFallback: boolean | null;
+    enRoadmap: string;
+    viRoadmap: string | null;
   },
   locale: 'en' | 'vi',
 ): BookSummary {
@@ -47,10 +49,14 @@ export function createContentRepository(
       .select({
         id: books.id,
         slug: books.slug,
+        level: books.level,
+        prerequisites: books.prerequisites,
         enTitle: englishTranslations.title,
         enDescription: englishTranslations.description,
+        enRoadmap: englishTranslations.roadmap,
         viTitle: vietnameseTranslations.title,
         viDescription: vietnameseTranslations.description,
+        viRoadmap: vietnameseTranslations.roadmap,
         viIsFallback: vietnameseTranslations.isFallback,
       })
       .from(books)
@@ -77,6 +83,47 @@ export function createContentRepository(
         summaries.push(createSummary({ ...row, firstLessonId }, locale));
       }
       return summaries;
+    },
+
+    async listPublishedLessonPairs() {
+      const rows = await selectPublished();
+      const pairs: Array<{ bookId: string; lessonId: string }> = [];
+      for (const row of rows) {
+        const manifest = await readPublishedBook(contentRoot, row.id, row.slug, trustedRoot);
+        if (manifest) pairs.push(...manifest.lessons.map((lessonId) => ({ bookId: row.id, lessonId })));
+      }
+      return pairs;
+    },
+
+    async getPublishedBook(locale, slug) {
+      const rows = await selectPublished(slug);
+      const row = rows[0];
+      if (!row) return null;
+      const manifest = await readPublishedBook(contentRoot, row.id, row.slug, trustedRoot);
+      if (!manifest) return null;
+      const firstLessonId = manifest.lessons[0];
+      const summary = createSummary({ ...row, firstLessonId }, locale);
+      const lessonRecords = await Promise.all(
+        manifest.lessons.map((lessonId) => readRepositoryLesson(contentRoot, summary, locale, lessonId, trustedRoot)),
+      );
+      if (lessonRecords.some((lesson) => lesson === null)) return null;
+      const lessons = lessonRecords.map((lesson) => ({
+        id: lesson!.lessonId,
+        title: lesson!.lessonTitle,
+        summary: lesson!.summary,
+        content: lesson!.content,
+        estimatedMinutes: lesson!.estimatedMinutes,
+        tags: [...lesson!.tags],
+        contentLocale: lesson!.contentLocale,
+        availableLocales: lesson!.availableLocales,
+      }));
+      return {
+        ...summary,
+        level: row.level as 'beginner' | 'intermediate' | 'advanced',
+        prerequisites: [...row.prerequisites],
+        roadmap: summary.contentLocale === 'vi' && row.viRoadmap ? row.viRoadmap : row.enRoadmap,
+        lessons,
+      } satisfies PublishedBook;
     },
 
     async getLesson(locale, slug, lessonId) {

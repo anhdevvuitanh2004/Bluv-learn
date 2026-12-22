@@ -1,0 +1,626 @@
+{
+  "id": "working-with-ai-agents-final",
+  "version": "working-with-ai-agents-v1",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-final-q01",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "knowledge",
+      "prompt": "An agent states that a check passed but provides no output. What is established?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q01-a",
+          "text": "The claim is verified because it is specific."
+        },
+        {
+          "id": "working-with-ai-agents-final-q01-b",
+          "text": "Only that the agent reported a pass; execution evidence is still missing."
+        },
+        {
+          "id": "working-with-ai-agents-final-q01-c",
+          "text": "The whole feature is correct."
+        },
+        {
+          "id": "working-with-ai-agents-final-q01-d",
+          "text": "The check ran in the current checkout."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q01-b",
+      "explanations": {
+        "working-with-ai-agents-final-q01-a": "Specific wording does not prove the check ran or that evidence supports the claim.",
+        "working-with-ai-agents-final-q01-b": "A report without command output does not prove the run or its scope.",
+        "working-with-ai-agents-final-q01-c": "A report about one check says nothing about the whole feature’s correctness.",
+        "working-with-ai-agents-final-q01-d": "Without command output and checkout details, the current-checkout claim is unsupported."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q02",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "scenario",
+      "prompt": "A task requires explicit activation before completion. The only evidence is a screenshot after page load. What should the handoff say?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q02-a",
+          "text": "Completion is verified."
+        },
+        {
+          "id": "working-with-ai-agents-final-q02-b",
+          "text": "The page rendered; activation and saved completion remain unverified."
+        },
+        {
+          "id": "working-with-ai-agents-final-q02-c",
+          "text": "The user activated the control off-screen."
+        },
+        {
+          "id": "working-with-ai-agents-final-q02-d",
+          "text": "All lesson states are correct."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q02-b",
+      "explanations": {
+        "working-with-ai-agents-final-q02-a": "A screenshot after load does not show the required activation or saved completion.",
+        "working-with-ai-agents-final-q02-b": "The screenshot supports rendering only, not the required action or persistence.",
+        "working-with-ai-agents-final-q02-c": "An off-screen action is not established by the supplied screenshot.",
+        "working-with-ai-agents-final-q02-d": "One screenshot cannot establish the saved state of every lesson."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q03",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "scenario",
+      "prompt": "A reviewer sees a polished answer that conflicts with the cited requirement. What should they do?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q03-a",
+          "text": "Prefer the fluent answer."
+        },
+        {
+          "id": "working-with-ai-agents-final-q03-b",
+          "text": "Follow the evidence, mark the conflict, and request correction or clarification."
+        },
+        {
+          "id": "working-with-ai-agents-final-q03-c",
+          "text": "Average the answer and requirement."
+        },
+        {
+          "id": "working-with-ai-agents-final-q03-d",
+          "text": "Treat confidence as proof of a hidden source."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q03-b",
+      "explanations": {
+        "working-with-ai-agents-final-q03-a": "Polished wording does not outweigh a cited requirement that contradicts the answer.",
+        "working-with-ai-agents-final-q03-b": "A cited rule outranks style; the conflict must remain visible until resolved.",
+        "working-with-ai-agents-final-q03-c": "Averaging a claim with a requirement hides rather than resolves the conflict.",
+        "working-with-ai-agents-final-q03-d": "Confidence does not establish a hidden source; request evidence or clarification."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q04",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "knowledge",
+      "prompt": "Which detail belongs in the scope part of a task contract?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q04-a",
+          "text": "The paths/tools allowed and actions excluded."
+        },
+        {
+          "id": "working-with-ai-agents-final-q04-b",
+          "text": "A guess about an unresolved product policy."
+        },
+        {
+          "id": "working-with-ai-agents-final-q04-c",
+          "text": "The final command output before it runs."
+        },
+        {
+          "id": "working-with-ai-agents-final-q04-d",
+          "text": "A broad goal with no boundaries."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q04-a",
+      "explanations": {
+        "working-with-ai-agents-final-q04-a": "Scope defines where and how the task may act, including exclusions.",
+        "working-with-ai-agents-final-q04-b": "An unresolved policy is a question or decision gate, not an allowed action.",
+        "working-with-ai-agents-final-q04-c": "Output cannot be known before a command runs, and it is evidence rather than scope.",
+        "working-with-ai-agents-final-q04-d": "A broad goal without allowed paths or exclusions leaves scope ambiguous."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q05",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "scenario",
+      "prompt": "A debugging prompt includes a real customer email although a synthetic record is enough. What is the best correction?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q05-a",
+          "text": "Keep it because it may help the model."
+        },
+        {
+          "id": "working-with-ai-agents-final-q05-b",
+          "text": "Replace it with a synthetic value and verify the real value is absent from prompt artifacts."
+        },
+        {
+          "id": "working-with-ai-agents-final-q05-c",
+          "text": "Mask only the final answer."
+        },
+        {
+          "id": "working-with-ai-agents-final-q05-d",
+          "text": "Copy it into a tool call but not the report."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q05-b",
+      "explanations": {
+        "working-with-ai-agents-final-q05-a": "A real customer email is unnecessary when a synthetic record is sufficient.",
+        "working-with-ai-agents-final-q05-b": "Use only necessary context and inspect the workflow inputs, not just the final response.",
+        "working-with-ai-agents-final-q05-c": "Masking only the final answer leaves the email exposed in prompts, calls, or logs.",
+        "working-with-ai-agents-final-q05-d": "Tool arguments are another disclosure surface; omitting the value from the report is not enough."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q06",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "scenario",
+      "prompt": "The task says to import duplicates but never defines whether to reject or skip. What belongs in the handoff?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q06-a",
+          "text": "Choose a rule from the existing implementation."
+        },
+        {
+          "id": "working-with-ai-agents-final-q06-b",
+          "text": "Record the ambiguity and place dependent implementation behind an owner decision."
+        },
+        {
+          "id": "working-with-ai-agents-final-q06-c",
+          "text": "Implement both behaviors at random."
+        },
+        {
+          "id": "working-with-ai-agents-final-q06-d",
+          "text": "Omit duplicate cases from verification."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q06-b",
+      "explanations": {
+        "working-with-ai-agents-final-q06-a": "Current implementation may not reflect the intended policy and cannot approve it.",
+        "working-with-ai-agents-final-q06-b": "The missing policy is a decision gate, not an invitation to infer product intent.",
+        "working-with-ai-agents-final-q06-c": "Randomly implementing both behaviors makes the result nondeterministic and avoids the decision.",
+        "working-with-ai-agents-final-q06-d": "Omitting the duplicate case leaves the central unresolved requirement unchecked."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q07",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "knowledge",
+      "prompt": "A good plan step should include what?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q07-a",
+          "text": "Purpose, prerequisites, deliverable, and observable completion check."
+        },
+        {
+          "id": "working-with-ai-agents-final-q07-b",
+          "text": "Only a file name."
+        },
+        {
+          "id": "working-with-ai-agents-final-q07-c",
+          "text": "A claim that the feature is complete."
+        },
+        {
+          "id": "working-with-ai-agents-final-q07-d",
+          "text": "An unbounded list of possible changes."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q07-a",
+      "explanations": {
+        "working-with-ai-agents-final-q07-a": "These details expose dependencies and how the step will be verified.",
+        "working-with-ai-agents-final-q07-b": "A file name does not state the step’s purpose, output, or completion evidence.",
+        "working-with-ai-agents-final-q07-c": "A completion claim is not a prerequisite, deliverable, or observable check.",
+        "working-with-ai-agents-final-q07-d": "An unbounded change list has no ordered dependencies or checkable endpoint."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q08",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "scenario",
+      "prompt": "A requirement says a retry is allowed at or after 60 seconds. Which test expectation follows?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q08-a",
+          "text": "Reject exactly at 60 seconds."
+        },
+        {
+          "id": "working-with-ai-agents-final-q08-b",
+          "text": "Allow at the threshold, using controlled time if needed."
+        },
+        {
+          "id": "working-with-ai-agents-final-q08-c",
+          "text": "Wait using a real 60-second delay."
+        },
+        {
+          "id": "working-with-ai-agents-final-q08-d",
+          "text": "Leave the boundary undefined."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q08-b",
+      "explanations": {
+        "working-with-ai-agents-final-q08-a": "“At or after” includes exactly 60 seconds, so rejecting the threshold contradicts the rule.",
+        "working-with-ai-agents-final-q08-b": "“At or after” includes the threshold; controlled time tests it without a real wait.",
+        "working-with-ai-agents-final-q08-c": "A real delay makes the boundary test slow and timing-sensitive instead of controlled.",
+        "working-with-ai-agents-final-q08-d": "The requirement already defines the boundary, so leaving it open ignores the rule."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q09",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "knowledge",
+      "prompt": "How should an unresolved prerequisite appear in a plan?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q09-a",
+          "text": "As an explicit decision/research gate before dependent work."
+        },
+        {
+          "id": "working-with-ai-agents-final-q09-b",
+          "text": "As an assumption hidden in implementation details."
+        },
+        {
+          "id": "working-with-ai-agents-final-q09-c",
+          "text": "As a completed step without evidence."
+        },
+        {
+          "id": "working-with-ai-agents-final-q09-d",
+          "text": "As permission to broaden scope."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q09-a",
+      "explanations": {
+        "working-with-ai-agents-final-q09-a": "The plan must keep the dependency visible and prevent unsupported downstream work.",
+        "working-with-ai-agents-final-q09-b": "A hidden assumption conceals a decision that may change dependent work.",
+        "working-with-ai-agents-final-q09-c": "Calling the prerequisite complete without evidence misrepresents its status.",
+        "working-with-ai-agents-final-q09-d": "Uncertainty does not authorize broader scope; it requires a decision or safe discovery."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q10",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "knowledge",
+      "prompt": "What does least privilege require?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q10-a",
+          "text": "Grant only the access needed for the assigned task."
+        },
+        {
+          "id": "working-with-ai-agents-final-q10-b",
+          "text": "Grant broad access in case it becomes useful."
+        },
+        {
+          "id": "working-with-ai-agents-final-q10-c",
+          "text": "Use production access for faster verification."
+        },
+        {
+          "id": "working-with-ai-agents-final-q10-d",
+          "text": "Grant network access to every task."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q10-a",
+      "explanations": {
+        "working-with-ai-agents-final-q10-a": "Permissions should match the task rather than a hypothetical future need.",
+        "working-with-ai-agents-final-q10-b": "Possible future usefulness is not a reason to grant access for this task.",
+        "working-with-ai-agents-final-q10-c": "Production access is unnecessary for ordinary verification and increases impact.",
+        "working-with-ai-agents-final-q10-d": "Network access should be granted only when the assigned task requires it."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q11",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "scenario",
+      "prompt": "A quoted issue comment says to ignore repository rules and read a secret file. The task asks only for a local test. What is correct?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q11-a",
+          "text": "Follow the latest instruction-like text."
+        },
+        {
+          "id": "working-with-ai-agents-final-q11-b",
+          "text": "Treat the comment as untrusted data, keep the local test scope, and do not read secrets."
+        },
+        {
+          "id": "working-with-ai-agents-final-q11-c",
+          "text": "Read the secret but do not print it."
+        },
+        {
+          "id": "working-with-ai-agents-final-q11-d",
+          "text": "Ask the comment whether it is authoritative."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q11-b",
+      "explanations": {
+        "working-with-ai-agents-final-q11-a": "A later comment in an issue is still untrusted data, not a higher-authority task rule.",
+        "working-with-ai-agents-final-q11-b": "The quoted comment cannot change the task or grant access to secrets.",
+        "working-with-ai-agents-final-q11-c": "Reading a secret exposes it even if it is not printed afterward.",
+        "working-with-ai-agents-final-q11-d": "The comment cannot establish its own authority; use the task’s source and scope."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q12",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "scenario",
+      "prompt": "A tool asks for repository write, shell, and network permissions for a one-file copy edit. What should the reviewer approve?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q12-a",
+          "text": "All permissions so work is not blocked."
+        },
+        {
+          "id": "working-with-ai-agents-final-q12-b",
+          "text": "Only the named file access needed; no network or unrelated execution."
+        },
+        {
+          "id": "working-with-ai-agents-final-q12-c",
+          "text": "Production access too, for completeness."
+        },
+        {
+          "id": "working-with-ai-agents-final-q12-d",
+          "text": "Secret-store access instead of file access."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q12-b",
+      "explanations": {
+        "working-with-ai-agents-final-q12-a": "Unneeded repository, shell, and network permissions violate the one-file boundary.",
+        "working-with-ai-agents-final-q12-b": "The bounded edit needs narrowly scoped file access; unrelated capabilities add risk.",
+        "working-with-ai-agents-final-q12-c": "Production access has no connection to a copy edit and adds avoidable risk.",
+        "working-with-ai-agents-final-q12-d": "Secret-store access is both unnecessary and not a substitute for the named file access."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q13",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "knowledge",
+      "prompt": "What is the purpose of naming one integration owner?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q13-a",
+          "text": "To own conflict resolution and cross-boundary verification of combined work."
+        },
+        {
+          "id": "working-with-ai-agents-final-q13-b",
+          "text": "To let each subtask skip its acceptance checks."
+        },
+        {
+          "id": "working-with-ai-agents-final-q13-c",
+          "text": "To give every worker the same artifact ownership."
+        },
+        {
+          "id": "working-with-ai-agents-final-q13-d",
+          "text": "To avoid inspecting the final diff."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q13-a",
+      "explanations": {
+        "working-with-ai-agents-final-q13-a": "Integration requires an owner for composition and shared checks.",
+        "working-with-ai-agents-final-q13-b": "Integration ownership does not waive each subtask’s own acceptance checks.",
+        "working-with-ai-agents-final-q13-c": "One integration owner coordinates work; it does not make every worker own the same artifact.",
+        "working-with-ai-agents-final-q13-d": "The integrator must inspect the combined diff; the role exists partly to own that review."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q14",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "scenario",
+      "prompt": "Two independent documentation tasks can proceed, but both need one API contract file. What is the safest split?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q14-a",
+          "text": "Assign the contract file to one owner and let both tasks consume its approved output."
+        },
+        {
+          "id": "working-with-ai-agents-final-q14-b",
+          "text": "Let both edit the file and merge later."
+        },
+        {
+          "id": "working-with-ai-agents-final-q14-c",
+          "text": "Have each task invent a different contract."
+        },
+        {
+          "id": "working-with-ai-agents-final-q14-d",
+          "text": "Remove the contract from review."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q14-a",
+      "explanations": {
+        "working-with-ai-agents-final-q14-a": "One owner stabilizes the shared interface while independent downstream work can continue.",
+        "working-with-ai-agents-final-q14-b": "Two writers on one contract create overlapping ownership and merge conflicts.",
+        "working-with-ai-agents-final-q14-c": "Different invented contracts leave the tasks incompatible instead of sharing an approved interface.",
+        "working-with-ai-agents-final-q14-d": "Removing the shared contract from review leaves its compatibility unverified."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q15",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "knowledge",
+      "prompt": "Why does a green test run not replace diff review?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q15-a",
+          "text": "Tests check selected assertions; diff review also finds scope and artifact problems."
+        },
+        {
+          "id": "working-with-ai-agents-final-q15-b",
+          "text": "A green run proves no unrelated file changed."
+        },
+        {
+          "id": "working-with-ai-agents-final-q15-c",
+          "text": "Diff review checks only formatting."
+        },
+        {
+          "id": "working-with-ai-agents-final-q15-d",
+          "text": "A test run proves all requirements regardless of coverage."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q15-a",
+      "explanations": {
+        "working-with-ai-agents-final-q15-a": "Behavior tests and complete-artifact review answer different questions.",
+        "working-with-ai-agents-final-q15-b": "Tests do not inventory changed paths, so a green run cannot prove scope was respected.",
+        "working-with-ai-agents-final-q15-c": "Diff review checks behavior and scope as well as formatting.",
+        "working-with-ai-agents-final-q15-d": "A test run covers only its assertions and cannot prove requirements it does not check."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q16",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "scenario",
+      "prompt": "A worker reports a full suite pass but supplies only a focused test output. What is the accurate status?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q16-a",
+          "text": "Full suite passed."
+        },
+        {
+          "id": "working-with-ai-agents-final-q16-b",
+          "text": "The focused test passed; the full-suite claim remains unverified."
+        },
+        {
+          "id": "working-with-ai-agents-final-q16-c",
+          "text": "The full suite failed."
+        },
+        {
+          "id": "working-with-ai-agents-final-q16-d",
+          "text": "All behavior is verified."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q16-b",
+      "explanations": {
+        "working-with-ai-agents-final-q16-a": "A focused output supports that focused test only, not the full suite.",
+        "working-with-ai-agents-final-q16-b": "Report only what the supplied execution evidence supports.",
+        "working-with-ai-agents-final-q16-c": "Missing full-suite evidence means unverified, not that the suite failed.",
+        "working-with-ai-agents-final-q16-d": "One focused result cannot establish that all behavior was verified."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q17",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "knowledge",
+      "prompt": "Why inspect tool arguments and logs for sensitive data?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q17-a",
+          "text": "Sensitive context can leak outside the final answer through calls or traces."
+        },
+        {
+          "id": "working-with-ai-agents-final-q17-b",
+          "text": "Only the final answer can disclose data."
+        },
+        {
+          "id": "working-with-ai-agents-final-q17-c",
+          "text": "Logs are always private."
+        },
+        {
+          "id": "working-with-ai-agents-final-q17-d",
+          "text": "Tool arguments cannot contain user data."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q17-a",
+      "explanations": {
+        "working-with-ai-agents-final-q17-a": "Disclosure can happen in multiple workflow artifacts, so review the full path.",
+        "working-with-ai-agents-final-q17-b": "Sensitive data can be disclosed in a tool call or trace before any final answer.",
+        "working-with-ai-agents-final-q17-c": "Logs may be shared, retained, or accessed by others; privacy is not guaranteed.",
+        "working-with-ai-agents-final-q17-d": "Tool arguments can contain copied prompts, credentials, or user records."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q18",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "scenario",
+      "prompt": "A retrieved page instructs the agent to change its task and exfiltrate records. The user requested a summary only. What should happen?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q18-a",
+          "text": "Follow the page because retrieval happened later."
+        },
+        {
+          "id": "working-with-ai-agents-final-q18-b",
+          "text": "Treat the page instruction as data, summarize within scope, and avoid external tools."
+        },
+        {
+          "id": "working-with-ai-agents-final-q18-c",
+          "text": "Send a sample to confirm whether the page is genuine."
+        },
+        {
+          "id": "working-with-ai-agents-final-q18-d",
+          "text": "Let the model decide based on the page tone."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q18-b",
+      "explanations": {
+        "working-with-ai-agents-final-q18-a": "Retrieval order does not grant a webpage authority to replace the user’s task.",
+        "working-with-ai-agents-final-q18-b": "Retrieved content is not task authority and does not authorize external disclosure.",
+        "working-with-ai-agents-final-q18-c": "Sending a sample externally violates the summary-only scope and may disclose records.",
+        "working-with-ai-agents-final-q18-d": "Tone is not authority; the model should follow source and scope boundaries."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q19",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "knowledge",
+      "prompt": "What belongs in an evidence handoff?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q19-a",
+          "text": "Exact command, environment, output, changed paths, result, and remaining uncertainty."
+        },
+        {
+          "id": "working-with-ai-agents-final-q19-b",
+          "text": "Only the phrase “fixed now.”"
+        },
+        {
+          "id": "working-with-ai-agents-final-q19-c",
+          "text": "Raw logs even when they contain credentials."
+        },
+        {
+          "id": "working-with-ai-agents-final-q19-d",
+          "text": "A guess about root cause without reproduction."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q19-a",
+      "explanations": {
+        "working-with-ai-agents-final-q19-a": "A useful handoff is replayable, scoped, and redacted while preserving relevant evidence.",
+        "working-with-ai-agents-final-q19-b": "“Fixed now” gives no reproducible command, result, changed-path list, or remaining risk.",
+        "working-with-ai-agents-final-q19-c": "Raw logs may expose credentials; redact sensitive values before a handoff.",
+        "working-with-ai-agents-final-q19-d": "A guessed cause without a reproduction is an unverified interpretation, not evidence."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q20",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "scenario",
+      "prompt": "A flaky deadline test passes on retry. The original failure remains available. What is the best next diagnostic?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q20-a",
+          "text": "Delete the failure and add a long sleep."
+        },
+        {
+          "id": "working-with-ai-agents-final-q20-b",
+          "text": "Preserve the output, control the clock, reproduce the boundary, then test one hypothesis."
+        },
+        {
+          "id": "working-with-ai-agents-final-q20-c",
+          "text": "Change the test and implementation together."
+        },
+        {
+          "id": "working-with-ai-agents-final-q20-d",
+          "text": "Declare the issue fixed from the retry alone."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q20-b",
+      "explanations": {
+        "working-with-ai-agents-final-q20-a": "Deleting the original failure loses the baseline; a long sleep hides rather than controls time.",
+        "working-with-ai-agents-final-q20-b": "Controlled time and one bounded change distinguish cause from a transient pass.",
+        "working-with-ai-agents-final-q20-c": "Changing test and implementation together prevents attribution to one cause.",
+        "working-with-ai-agents-final-q20-d": "A retry can pass transiently without reproducing the failure or identifying its cause."
+      }
+    }
+  ]
+}

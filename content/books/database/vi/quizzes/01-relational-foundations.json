@@ -1,0 +1,129 @@
+{
+  "id": "database-01-relational-foundations",
+  "lessonId": "01-relational-foundations",
+  "questions": [
+    {
+      "id": "db01-q01",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "Trong mô hình thư viện, một hàng trong bảng `members` đại diện cho điều gì?",
+      "options": [
+        {
+          "id": "db01-q01-a",
+          "text": "Một hồ sơ thành viên đầy đủ, gồm các giá trị cho những cột có tên của hàng đó."
+        },
+        { "id": "db01-q01-b", "text": "Một cột dùng chung cho mọi thành viên." },
+        { "id": "db01-q01-c", "text": "Quan hệ giữa mọi thành viên và mọi cuốn sách." },
+        { "id": "db01-q01-d", "text": "Thứ tự vật lý mà PostgreSQL trả về các thành viên." }
+      ],
+      "correctOptionId": "db01-q01-a",
+      "explanations": {
+        "db01-q01-a": "Một hàng ghi lại một thành viên và các giá trị của họ; các cột mô tả thuộc tính được lưu cho từng thành viên.",
+        "db01-q01-b": "Cột đặt tên cho một thuộc tính trên nhiều hàng, chẳng hạn display_name.",
+        "db01-q01-c": "Quan hệ được biểu diễn bằng tham chiếu như khóa ngoại trong các bản ghi lượt mượn.",
+        "db01-q01-d": "Bảng không bảo đảm thứ tự hiển thị; truy vấn cần ORDER BY khi thứ tự quan trọng."
+      }
+    },
+    {
+      "id": "db01-q02",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "Một thành viên đổi tên hiển thị từ Mina thành Mina Tran. Các lượt mượn cũ vẫn phải tham chiếu đúng thành viên đó. Thiết kế nào giữ được quan hệ này tốt nhất?",
+      "options": [
+        { "id": "db01-q02-a", "text": "Lưu tên hiển thị trong mỗi lượt mượn và nối dữ liệu bằng chuỗi tên đó." },
+        {
+          "id": "db01-q02-b",
+          "text": "Dùng `member_id` làm khóa chính ổn định và giữ giá trị đó trong cột khóa ngoại của từng lượt mượn."
+        },
+        { "id": "db01-q02-c", "text": "Dùng số thứ tự hàng hiện tại của thành viên làm khóa ngoại." },
+        { "id": "db01-q02-d", "text": "Xóa khóa của thành viên sau khi tạo lượt mượn đầu tiên." }
+      ],
+      "correctOptionId": "db01-q02-b",
+      "explanations": {
+        "db01-q02-a": "Tên mô tả có thể thay đổi; sao chép và nối bằng tên có thể làm hỏng hoặc gây nhầm lẫn quan hệ.",
+        "db01-q02-b": "Định danh ổn định vẫn giữ nguyên khi dữ liệu mô tả thay đổi, nên khóa ngoại tiếp tục tham chiếu đúng hàng thành viên.",
+        "db01-q02-c": "Vị trí hiển thị của hàng không phải định danh ổn định được khai báo và có thể đổi giữa các truy vấn.",
+        "db01-q02-d": "Khóa ngoại cần khóa được tham chiếu để định danh hàng cha."
+      }
+    },
+    {
+      "id": "db01-q03",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "Khóa ngoại từ `loans.book_id` tới `books.book_id` yêu cầu điều gì với tham chiếu không-null?",
+      "options": [
+        { "id": "db01-q03-a", "text": "Mỗi cuốn sách chỉ có thể xuất hiện trong một bản ghi lượt mượn." },
+        { "id": "db01-q03-b", "text": "Hàng sách được tham chiếu phải tồn tại." },
+        { "id": "db01-q03-c", "text": "Ngày trả của lượt mượn phải khác null." },
+        { "id": "db01-q03-d", "text": "Database sẽ trả các lượt mượn theo thứ tự book ID." }
+      ],
+      "correctOptionId": "db01-q03-b",
+      "explanations": {
+        "db01-q03-a": "Khóa ngoại kiểm tra hàng được tham chiếu có tồn tại; nó không làm giá trị ở phía tham chiếu trở thành duy nhất.",
+        "db01-q03-b": "Giá trị khóa ngoại không-null phải khớp một khóa trong bảng books được tham chiếu.",
+        "db01-q03-c": "Tính nullability của ngày trả là quy tắc riêng; bài này dùng null để biểu thị lượt mượn chưa trả.",
+        "db01-q03-d": "Khóa ngoại không quy định thứ tự kết quả; hãy dùng ORDER BY trong truy vấn."
+      }
+    },
+    {
+      "id": "db01-q04",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "Lệnh insert một lượt mượn ghi member 999, nhưng không có hàng `members` nào mang ID đó. Cột `loans.member_id` có `NOT NULL` và tham chiếu `members.member_id`. PostgreSQL nên làm gì?",
+      "options": [
+        { "id": "db01-q04-a", "text": "Chấp nhận hàng vì member ID là số nguyên." },
+        { "id": "db01-q04-b", "text": "Chấp nhận hàng rồi tự tạo member 999." },
+        { "id": "db01-q04-c", "text": "Từ chối insert vì khóa ngoại không có thành viên khớp." },
+        { "id": "db01-q04-d", "text": "Chỉ từ chối nếu tên hiển thị của thành viên bị trùng." }
+      ],
+      "correctOptionId": "db01-q04-c",
+      "explanations": {
+        "db01-q04-a": "Kiểu dữ liệu của giá trị không chứng minh thành viên được tham chiếu có tồn tại.",
+        "db01-q04-b": "Khóa ngoại không tự tạo hàng cha bị thiếu; insert phải tham chiếu một thành viên đã tồn tại.",
+        "db01-q04-c": "Khóa ngoại yêu cầu khóa thành viên khớp, nên tham chiếu không tồn tại vi phạm ràng buộc đã khai báo.",
+        "db01-q04-d": "Tính duy nhất của tên hiển thị không phải quy tắc đã nêu; ID được tham chiếu bị thiếu mới là nguyên nhân từ chối."
+      }
+    },
+    {
+      "id": "db01-q05",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "Ràng buộc của lượt mượn là `returned_on IS NULL OR returned_on >= loaned_on`. Điều kiện đầu cho phép gì?",
+      "options": [
+        { "id": "db01-q05-a", "text": "Lượt mượn đang mở chưa có ngày trả, khi `returned_on` là null." },
+        { "id": "db01-q05-b", "text": "Ngày trả sớm hơn ngày mượn." },
+        { "id": "db01-q05-c", "text": "Lượt mượn không cần tham chiếu thành viên hoặc sách." },
+        { "id": "db01-q05-d", "text": "ID lượt mượn bị trùng." }
+      ],
+      "correctOptionId": "db01-q05-a",
+      "explanations": {
+        "db01-q05-a": "Schema định nghĩa ngày trả null là lượt mượn vẫn đang mở; `NOT NULL` riêng trên loaned_on vẫn yêu cầu có ngày mượn.",
+        "db01-q05-b": "Khi có ngày trả, điều kiện thứ hai yêu cầu ngày đó bằng hoặc sau ngày mượn.",
+        "db01-q05-c": "Các cột khóa ngoại bắt buộc riêng biệt thực thi tham chiếu tới thành viên và sách đã tồn tại.",
+        "db01-q05-d": "Khóa chính riêng biệt ngăn ID lượt mượn bị trùng."
+      }
+    },
+    {
+      "id": "db01-q06",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "Trong một transaction, lệnh INSERT lượt mượn 504 thất bại vì member 999 không tồn tại. Đã tạo savepoint trước lệnh insert; các lượt mượn 501–503 vốn hợp lệ. Cách khôi phục nào giữ lại các hàng hợp lệ và để lượt mượn 504 không tồn tại?",
+      "options": [
+        { "id": "db01-q06-a", "text": "Thử lại cùng insert đến khi thành công rồi commit." },
+        { "id": "db01-q06-b", "text": "Xóa khóa ngoại rồi insert lượt mượn 504 lại." },
+        {
+          "id": "db01-q06-c",
+          "text": "Rollback về savepoint, xác nhận 501–503 còn và 504 vắng mặt, rồi kết thúc transaction."
+        },
+        { "id": "db01-q06-d", "text": "Đổi tên một thành viên để ID của họ thành 999." }
+      ],
+      "correctOptionId": "db01-q06-c",
+      "explanations": {
+        "db01-q06-a": "Thành viên được tham chiếu vẫn không tồn tại, nên thử lại không sửa được đầu vào sai.",
+        "db01-q06-b": "Xóa ràng buộc che giấu tham chiếu sai thay vì khôi phục an toàn sau câu lệnh lỗi.",
+        "db01-q06-c": "Rollback tới savepoint trước đó xóa phần việc của câu lệnh lỗi nhưng giữ phần việc hợp lệ trước đó; kiểm tra hai tập hàng xác nhận kết quả mong muốn.",
+        "db01-q06-d": "Tên hiển thị không phải khóa được tham chiếu, và tự bịa hàng cha không phải cách khôi phục đã nêu."
+      }
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+---
+title: "Kế hoạch và tiêu chí nghiệm thu"
+summary: "Sắp xếp công việc phụ thuộc theo kết quả quan sát được, điểm tìm hiểu và quyết định còn mở."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["01-capabilities-and-limits", "02-context-and-task-specifications"]
+tags: ["ai-agents", "planning", "acceptance-criteria"]
+lastVerified: "2026-12-20"
+sources: ["https://model-spec.openai.com/", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+sourceHash: "cc850695ceaea333d46444a47521c9e138b9fb55d9594dc0ff951cbc02176b1c"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể chuyển yêu cầu có ranh giới thành kế hoạch theo thứ tự, yêu cầu mỗi bước có bằng chứng hoàn tất quan sát được và đặt quy tắc chưa rõ trước phần triển khai phụ thuộc. Đây là bài 3/8; bài dùng hợp đồng nhiệm vụ ở bài 2 trước khi gọi công cụ hoặc giao việc.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Kế hoạch là bản đồ phụ thuộc, không chỉ là danh sách thao tác lập trình. Mỗi bước cần có mục đích, điều kiện trước, sản phẩm bàn giao và kiểm tra. Phụ thuộc nghĩa là bước sau dựa vào dữ kiện hoặc artifact từ bước trước. Nếu giao diện chưa rõ thì thống nhất hoặc tìm hiểu trước khi các thành phần độc lập được xây trên giả định khác nhau.
+
+Tiêu chí nghiệm thu mô tả kết quả quan sát được, không phải ý định mơ hồ. “Import chắc chắn” không nói người rà soát phải thấy gì. “Payload khác với cùng khóa idempotency trả conflict và giữ nguyên hàng hoàn thành ban đầu” có thể kiểm tra. Kế hoạch cũng phải chỉ ra phần ngoài phạm vi và rủi ro còn lại sau khi kiểm tra đạt.
+
+Quy tắc chưa rõ là cổng chờ, không phải lời mời tự bịa. Nếu công việc phụ thuộc câu hỏi bản ghi trùng phải bị từ chối hay bỏ qua, hãy đặt bước quyết định trước triển khai. Có thể làm nghiên cứu an toàn, độc lập trong lúc chờ, nhưng không thể coi hành vi phụ thuộc đã được chốt.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Yêu cầu: loại trùng khi import tiến độ. Hợp đồng đã duyệt nói cùng khóa/cùng payload thì phát lại kết quả đã lưu; cùng khóa/payload khác thì conflict. Kế hoạch có thể gồm: (1) đọc hợp đồng import và xác định ranh giới lưu trữ; (2) xác nhận phản hồi conflict cùng yêu cầu bảo toàn dữ liệu; (3) thêm regression đỏ cho replay payload khác; (4) sửa tối thiểu trong service; (5) chạy test tập trung và các kiểm tra liên quan; (6) rà mọi đường dẫn thay đổi và ghi rủi ro còn lại.
+
+Mỗi bước có bằng chứng: nguồn được xem, quyết định đã duyệt, regression thất bại, focused run đạt, đầu ra suite và kiểm kê diff. Câu hỏi “Bản ghi CSV sai định dạng có được import một phần không?” vẫn mở cho đến khi chủ sản phẩm trả lời; không được đoán để tiết kiệm thời gian code.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Thẻ nhiệm vụ tổng hợp: import tiến độ có thể retry an toàn
+
+Đây là bài tập lập kế hoạch trên giấy. Fixture và đường dẫn bên dưới là tổng hợp; chỉ viết kế hoạch, không sửa file ứng dụng.
+
+**Yêu cầu:** Chuẩn bị kế hoạch triển khai cho một CSV progress importer phải xử lý retry mà không tạo completion thứ hai. Không tự chọn hành vi mà thẻ nhiệm vụ để ngỏ.
+
+**Các điều kiện nghiệm thu:**
+
+- **AC-1:** Khi khóa idempotency `import-17` với payload `{ "lessonIds": ["lesson-01"] }` đã được chấp nhận, việc gửi lại cùng khóa và cùng payload phải trả kết quả đã lưu với status `replayed` và giữ đúng một completion cho `lesson-01`.
+- **AC-2:** Khi `import-17` đã được chấp nhận với `lesson-01`, gửi lại khóa đó với payload đã đổi `{ "lessonIds": ["lesson-01", "lesson-02"] }` phải trả `conflict`; import marker đã lưu và completion `lesson-01` ban đầu phải giữ nguyên, đồng thời không tạo completion `lesson-02`.
+
+**Quy tắc import chưa được giải quyết:** Dòng CSV sai định dạng sẽ khiến từ chối toàn bộ import hay bỏ qua dòng lỗi? Chưa có quyết định. Hãy giữ câu hỏi này ở trạng thái mở; không chọn một trong hai hành vi hoặc coi thay đổi parser phụ thuộc là đã chốt.
+
+### Đường dẫn, công cụ và điều cấm cố định
+
+- Chỉ đọc `docs/import-contract.md`, `src/import/progress.ts` và `tests/import/progress.test.ts`.
+- Trong bài tập này, chỉ ghi vào `notes/progress-import-plan.md`. Nếu sau khi quy tắc mở được quyết định và có ủy quyền triển khai riêng, các đường dẫn duy nhất được ghi là `src/import/progress.ts` và `tests/import/progress.test.ts`.
+- Bài lập kế hoạch hiện tại cho phép dùng `cat` hoặc `rg` trên ba đường dẫn đọc, trình soạn thảo văn bản cho ghi chú kế hoạch và `git diff -- notes/progress-import-plan.md`. Lệnh focused check cần ghi vào kế hoạch cho giai đoạn sau là `pnpm exec vitest run tests/import/progress.test.ts`; không chạy lệnh này trong bài trên giấy.
+- Hiện không sửa file ứng dụng hoặc test, không tạo file khác, thêm dependency, truy cập network hay production, chạy migration, hoặc tuyên bố kiểm tra dự kiến đã chạy.
+
+### Kế hoạch mẫu theo thứ tự và checklist
+
+1. Đọc contract, importer và test trong allowlist; ghi lại dữ kiện nào hỗ trợ AC-1 và AC-2.
+2. Ánh xạ AC-1 vào kiểm tra replay với cùng khóa/cùng payload và AC-2 vào kiểm tra conflict với cùng khóa/payload đã đổi. Ghi status và các hàng completion mong đợi cho từng kiểm tra.
+3. Ghi nguyên câu hỏi về dòng lỗi ở trạng thái mở và yêu cầu quyết định trước mọi phần parser phụ thuộc vào nó.
+4. Sau quyết định và ủy quyền triển khai riêng, thêm hai regression tập trung trước khi sửa importer; giới hạn phần ghi vào đúng hai đường dẫn triển khai tương lai.
+5. Sau khi triển khai, chạy lệnh focused đã nêu, so hai kết quả với điều kiện nghiệm thu và xem diff các đường dẫn thay đổi. Trong bài tập này chỉ kiểm tra ghi chú kế hoạch.
+6. Bàn giao kế hoạch với quyết định còn mở nếu chưa có câu trả lời; phân biệt kiểm tra dự kiến với bằng chứng đã thực thi.
+
+**Sản phẩm:** `notes/progress-import-plan.md` gồm kế hoạch theo thứ tự và checklist nghiệm thu. Đạt khi AC-1 nêu rõ cùng khóa và payload phải trả `replayed` và để lại đúng một hàng `lesson-01`; AC-2 nêu rõ payload đã đổi với cùng khóa phải trả `conflict`, giữ nguyên marker và `lesson-01`, đồng thời không tạo hàng `lesson-02`; cách xử lý dòng lỗi vẫn là câu hỏi; mọi ranh giới đường dẫn/công cụ hiện tại và tương lai đều được nêu; và ghi chú không khẳng định đã triển khai hoặc chạy test.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Kế hoạch chỉ liệt kê file cần sửa.** Hỏi artifact nào chứng minh mỗi bước và bổ sung xác minh/bàn giao.
+- **Kế hoạch giả định endpoint hoặc quy tắc không có tài liệu.** Lần về nguồn; nếu không có, thêm bước tìm hiểu hoặc hỏi chủ nhiệm vụ.
+- **Một test xanh bị xem là nghiệm thu toàn bộ.** Đối chiếu tiêu chí với assertion và nêu rủi ro chưa kiểm tra.
+- **Việc phụ thuộc bắt đầu trước quyết định hợp đồng.** Dừng nhánh đó, nêu quyết định cần có rồi tiếp tục khi ranh giới đã rõ.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Kết quả có thể kiểm tra của kế hoạch được nêu rõ: AC-1 ánh xạ cùng khóa và payload thành `replayed` cùng một completion `lesson-01`; AC-2 ánh xạ payload đã đổi với cùng khóa thành `conflict`, marker và `lesson-01` giữ nguyên, không có `lesson-02`; cách xử lý dòng lỗi vẫn là câu hỏi; và kế hoạch nằm trong giới hạn đường dẫn/công cụ đã nêu. Lệnh test dự kiến không phải bằng chứng lệnh đã chạy.
+
+Chuyển giao: lập kế hoạch cho thay đổi UI đa ngôn ngữ khi fallback tiếng Việt chưa được quy định chính xác. Thêm bước quyết định và chỉ ra các kiểm tra triển khai nào phải chờ.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể bịa cấu trúc repository, bỏ xác minh hoặc coi kế hoạch là triển khai đã xong. Yêu cầu mỗi bước gắn với nguồn và bằng chứng; tách việc dự kiến khỏi việc đã chạy.
+
+Mẫu yêu cầu:
+
+> Lập kế hoạch cho yêu cầu có ranh giới này. Liệt kê bước theo thứ tự, phụ thuộc, sản phẩm, bằng chứng nghiệm thu, rủi ro và câu hỏi mở. Không bịa quy tắc sản phẩm hoặc tuyên bố đã chạy triển khai.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — thực hành lập kế hoạch phát triển và xác minh.
+- [OpenAI Model Spec](https://model-spec.openai.com/) — hỏi làm rõ khi quyết định quan trọng chưa có căn cứ và báo tác động chính xác.

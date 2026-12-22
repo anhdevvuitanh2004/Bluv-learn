@@ -1,0 +1,183 @@
+---
+title: "Aggregation"
+summary: "Count the intended things per group without hiding empty groups or inflating measures."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["03-filtering-sorting-and-joins"]
+tags: ["database", "sql", "aggregation", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/tutorial-agg.html", "https://www.postgresql.org/docs/18/functions-aggregate.html", "https://www.postgresql.org/docs/18/queries-table-expressions.html"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can name what an aggregate row represents, group joined data at that unit, count non-null child keys so an empty group becomes zero, and explain why COUNT(*) can report one for a parent with no matching child after an outer join. You can distinguish WHERE, which filters input rows before grouping, from HAVING, which filters completed groups.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+An aggregate compresses input rows into a summary. Before choosing COUNT, SUM, AVG, MIN, or MAX, decide what one output row represents and what one counted unit is. “Completions per book” is one row per book and counts completed lesson identities; it is not the number of joined rows, progress events, learners, or lessons unless the query makes those units match.
+
+GROUP BY forms one group for each distinct combination of its grouping expressions. An aggregate then reads the rows in each group and produces one result for that group. If the query begins from only completion rows, a book with no completions has no input row and therefore no group to display. To report zero, begin with the complete set of books and left-join their lessons and the selected learner’s completions.
+
+An outer join creates a null-extended row when a parent has no match. PostgreSQL COUNT(*) counts input rows, including that joined parent row. COUNT(expression) counts only rows where the expression is not null. Therefore count a child key such as c.lesson_id to report zero when no completion matched. COUNT(l.lesson_id) asks a different question: how many lessons belong to the book. Select the expression that represents the metric unit.
+
+Joins can multiply rows before grouping. If one lesson has several completion-event rows, counting event IDs reports events, not distinct completed lessons. A query that joins two independent one-to-many relations can multiply both sides. First inspect the rows produced by FROM and JOIN, then choose the measure. If the business rule requires unique lesson identities, count those identities or pre-aggregate one side at that identity before joining; do not use DISTINCT as a blind patch.
+
+WHERE filters the input rows before groups are calculated, so it is where a row-level condition such as a session-derived user scope belongs. HAVING filters groups after aggregation, for example keeping only books with at least one completion. Moving a child condition from a left join’s ON clause to WHERE can remove zero groups. Moving a group condition into WHERE is not equivalent because WHERE cannot evaluate an aggregate over a group that has not been formed.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A dashboard asks “How many lessons has U1 completed in each book?” The catalog contains B1 with lessons L1 and L2, and B2 with lesson L3. U1 completed L1 and L2; no completion exists for L3.
+
+The row unit is one book. Start from books so B2 remains available. Join lessons by book identity, then join only U1’s completion rows in the ON condition. Group by the book key. COUNT(c.lesson_id) returns two for B1 and zero for B2 because the missing completion key is null in the outer-join row.
+
+Now compare the measures on B2: COUNT(*) is one joined row, COUNT(l.lesson_id) is one catalog lesson, and COUNT(c.lesson_id) is zero completed lessons. None is inherently “the right count”; only the last answers the dashboard question.
+
+If a product screen should hide books with no completed lessons, add HAVING COUNT(c.lesson_id) > 0. Keep that as a separate product rule. Do not add it to the all-books summary, where zero is meaningful.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use only synthetic rows in the isolated PostgreSQL 18.7 lab. Before each query, write the row unit, the metric unit, and the predicted value for B1 and B2. B1 has two lessons with U1 completions; B2 has one lesson and no completion.
+
+Start a disposable container with no published port or external network:
+
+```sh
+docker run --detach --rm --network none --name bluv-db04-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db04_lab postgres:18.7
+```
+
+Wait for readiness and open psql inside the container:
+
+```sh
+docker exec bluv-db04-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db04_lab
+docker exec --interactive --tty bluv-db04-lab psql --username=postgres --dbname=bluv_db04_lab
+```
+
+Check that current_database() is bluv_db04_lab and version() begins with PostgreSQL 18.7. If not, quit with \q and stop only bluv-db04-lab.
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version, inet_server_addr() AS tcp_address;
+```
+
+Create the catalog and progress fixture:
+
+```sql
+CREATE TABLE books (
+    book_id text PRIMARY KEY,
+    title text NOT NULL
+);
+
+CREATE TABLE lessons (
+    lesson_id text PRIMARY KEY,
+    book_id text NOT NULL REFERENCES books (book_id),
+    title text NOT NULL
+);
+
+CREATE TABLE lesson_completions (
+    user_id text NOT NULL,
+    lesson_id text NOT NULL REFERENCES lessons (lesson_id),
+    completed_at date NOT NULL,
+    PRIMARY KEY (user_id, lesson_id)
+);
+
+INSERT INTO books (book_id, title) VALUES
+    ($$B1$$, $$Database basics$$),
+    ($$B2$$, $$Query practice$$);
+
+INSERT INTO lessons (lesson_id, book_id, title) VALUES
+    ($$L1$$, $$B1$$, $$Relations$$),
+    ($$L2$$, $$B1$$, $$Keys$$),
+    ($$L3$$, $$B2$$, $$Joins$$);
+
+INSERT INTO lesson_completions (user_id, lesson_id, completed_at) VALUES
+    ($$U1$$, $$L1$$, DATE $$2026-12-01$$),
+    ($$U1$$, $$L2$$, DATE $$2026-12-02$$);
+```
+
+Return one summary row per book. The user predicate represents the authenticated learner in a real server query; here it is the fixed synthetic U1 fixture:
+
+```sql
+SELECT b.book_id, COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c
+  ON c.lesson_id = l.lesson_id
+ AND c.user_id = $$U1$$
+GROUP BY b.book_id
+ORDER BY b.book_id;
+```
+
+Predict B1=2 and B2=0. Then inspect why these three counts differ on B2:
+
+```sql
+SELECT b.book_id,
+       COUNT(*) AS joined_rows,
+       COUNT(l.lesson_id) AS lessons_in_book,
+       COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c
+  ON c.lesson_id = l.lesson_id
+ AND c.user_id = $$U1$$
+GROUP BY b.book_id
+ORDER BY b.book_id;
+```
+
+Now compare two intentional variants. Move c.user_id = U1 into WHERE: B2 disappears because the null-extended completion row fails the condition. Keep the correct join but use HAVING COUNT(c.lesson_id) > 0: B2 is intentionally hidden after grouping. Explain why the first changes the input rows and the second changes which groups are shown.
+
+```sql
+SELECT b.book_id, COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c ON c.lesson_id = l.lesson_id
+WHERE c.user_id = $$U1$$
+GROUP BY b.book_id
+ORDER BY b.book_id;
+
+SELECT b.book_id, COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c
+  ON c.lesson_id = l.lesson_id
+ AND c.user_id = $$U1$$
+GROUP BY b.book_id
+HAVING COUNT(c.lesson_id) > 0
+ORDER BY b.book_id;
+```
+
+Record the three outputs and the reason each B2 row is present or absent. When finished, exit psql with \q and stop only the named disposable container.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Your artifact is a small metric note and three result tables. The all-books query passes when it returns B1=2 and B2=0. On B2, the diagnostic count query must distinguish joined_rows=1, lessons_in_book=1, and completed_lessons=0. The WHERE variant returns only B1; the HAVING variant also returns only B1, but for a different reason: it removes a group after its aggregate is computed.
+
+If B2 is missing from the all-books result, inspect whether the query starts from books and whether a child predicate was placed in WHERE. If B2 shows one completion, check whether you counted COUNT(*) or the lesson key instead of the nullable completion key. If B1 is too high, compare the pre-group join rows with distinct learner/lesson identities and inspect whether a join multiplied them.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **A book with zero completions is missing.** The query began from completion rows or filtered the null-extended child in WHERE. Start from the book catalog, left-join children, and keep child-match conditions in ON.
+- **A zero is reported as one.** COUNT(*) counted the preserved parent row. Count a nullable child key for child records.
+- **A lesson total is mistaken for a completion total.** COUNT(l.lesson_id) measures catalog lessons. Count c.lesson_id for matched completions.
+- **Counts grow after another join.** Inspect rows before grouping and write what each joined row represents. Pre-aggregate or count the intended identity only after proving the join semantics.
+- **An aggregate condition is placed in WHERE.** WHERE runs before grouping. Use HAVING for a condition on a group summary, and keep row-level constraints in WHERE or ON.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+Every aggregate needs a declared unit. Start from the groups that must appear, join only the intended rows, count the right non-null key, and use WHERE for input rows versus HAVING for completed groups. Validate a total by reconciling it to source identities.
+
+Transfer: report active learners per course when some courses have no active learners. Which relation supplies the groups? What key should COUNT measure? When would HAVING be correct?
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may count joined rows instead of the requested entity, omit groups with no children, put a child filter in WHERE after a left join, or claim a zero child count is one because COUNT(*) returns one. Ask it to state the row unit, metric unit, join cardinality, and empty-group behavior, then reconcile every number against the fixture.
+
+Sample prompt/spec:
+
+> Given books B1/B2, lessons L1/L2 under B1 and L3 under B2, and U1 completions for L1/L2 only, write a PostgreSQL query returning completed lesson counts per book including zero. Explain the chosen count expression, why the user scope belongs in the child join condition, how COUNT(*) differs on the unmatched row, and what HAVING would change. Show a manual reconciliation for each book.
+
+<h2 id="sources">Sources</h2>
+
+- [PostgreSQL 18 Tutorial: Aggregate Functions](https://www.postgresql.org/docs/18/tutorial-agg.html), §2.7 — one result per group and the different roles of WHERE and HAVING.
+- [PostgreSQL 18: Aggregate Functions](https://www.postgresql.org/docs/18/functions-aggregate.html), §9.21 — COUNT(*) counts input rows; COUNT(expression) counts input rows where the expression is not null.
+- [PostgreSQL 18: Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html), §7.2.3 — GROUP BY and HAVING processing.
+
+Sources were opened and checked on 2026-12-16. The lab uses PostgreSQL 18.7. The examples teach PostgreSQL behavior only and do not claim unverified SQL-standard portability.

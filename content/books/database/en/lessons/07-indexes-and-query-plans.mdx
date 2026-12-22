@@ -1,0 +1,242 @@
+---
+title: "Indexes and query plans"
+summary: "Match an index to a real filter, inspect the plan the PostgreSQL planner chooses, and separate measured evidence from a promise of speed."
+level: "beginner"
+estimatedMinutes: 55
+prerequisites: ["03-filtering-sorting-and-joins", "04-aggregation"]
+tags: ["database", "indexes", "query-plans", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/indexes-intro.html", "https://www.postgresql.org/docs/18/indexes-types.html", "https://www.postgresql.org/docs/18/indexes-multicolumn.html", "https://www.postgresql.org/docs/18/indexes-examine.html", "https://www.postgresql.org/docs/18/using-explain.html", "https://www.postgresql.org/docs/18/sql-analyze.html"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can explain what an index adds to a table and why that extra structure also has a cost. Given a concrete WHERE predicate, you can propose a candidate index and read the scan, filter, and sort nodes in a PostgreSQL plan. You can distinguish planner estimates from observed row counts, verify that an indexed query returns the same identifiers as before, and describe why one small test does not prove a production speedup.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Think of a table as the stored facts and an index as a separately maintained lookup path to some of those facts. Without a useful index, a sequential scan can inspect rows and keep those matching the query. A B-tree index, PostgreSQL's usual default index type, can help with supported equality and range predicates. An index is not a command to use a particular access path: the planner estimates the available plans for this query and data, then chooses the one it expects to cost less.
+
+That choice depends on how many rows match, how those values are distributed, the table's size, and the work needed to fetch the matching rows. Reading an index and then visiting table pages can cost more than scanning a small table once. A plan that keeps a sequential scan after an index is added can therefore be a sensible result. An index may help one query and be irrelevant to another query against the same table.
+
+Indexes also consume storage and must stay synchronized when rows are inserted, updated, or deleted. Before adding one, start with a frequent query and its exact filter, sort, and result columns. Ask whether the indexable operators and leading columns match those predicates. Then inspect a representative plan and workload. Do not create indexes by column-name popularity or infer that more indexes are always better.
+
+A query plan is a tree. Read its lower scan nodes first, then the nodes above them that filter, combine, or sort rows. A Seq Scan reads a table and may attach a Filter. An Index Scan can locate table rows through an index. A Bitmap Index Scan can find matching row locations for a Bitmap Heap Scan to visit; an additional Sort may still be needed. These are descriptions of a chosen route, not a scorecard by themselves.
+
+The cost and row counts printed by EXPLAIN are estimates used by the planner. Cost is expressed in planner units, not milliseconds. The estimated rows are the number a node is expected to emit, not necessarily the number it examines. With EXPLAIN ANALYZE, PostgreSQL executes the statement and reports observed row counts and runtime information alongside estimates. ANALYZE collects statistics that help the planner estimate data distribution; those statistics are approximate. Timing from one run is affected by cache state and measurement overhead, and EXPLAIN ANALYZE does not include normal delivery of result rows to the client.
+
+<h2 id="contextual-worked-example">Worked example: a learner progress lookup</h2>
+
+Suppose a support page often asks for one learner's completed progress records. The query is:
+
+~~~sql
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+~~~
+
+The two equality predicates suggest a B-tree candidate on user_id and state. First inspect the plan without that candidate. In the recorded PostgreSQL 18.7 fixture, the planner chose a Seq Scan, checked the predicate on all 1,000 rows, and removed 975 non-matching rows. It then sorted the 25 matches by id. After the candidate index was created and statistics were collected again, the recorded plan used a Bitmap Index Scan and Bitmap Heap Scan, then the same Sort. Both executions returned the same 25 progress-record identifiers. Each of the five completed lesson IDs has five synthetic records for user 7, so these are not 25 distinct lessons. These compact excerpts preserve the observed plan shape, estimates, and row counts from that run:
+
+~~~text
+Before the candidate index:
+Sort  (cost=22.58..22.64 rows=25 width=8) (actual rows=25.00 loops=1)
+  Sort Key: id
+  ->  Seq Scan on progress_demo
+        (cost=0.00..22.00 rows=25 width=8) (actual rows=25.00 loops=1)
+        Filter: ((user_id = 7) AND (state = 'completed'::text))
+        Rows Removed by Filter: 975
+
+After the candidate index:
+Sort  (cost=12.36..12.42 rows=25 width=8) (actual rows=25.00 loops=1)
+  Sort Key: id
+  ->  Bitmap Heap Scan on progress_demo
+        (cost=4.41..11.78 rows=25 width=8) (actual rows=25.00 loops=1)
+        Recheck Cond: ((user_id = 7) AND (state = 'completed'::text))
+        ->  Bitmap Index Scan on progress_demo_user_state_idx
+              (cost=0.00..4.40 rows=25 width=0) (actual rows=25.00 loops=1)
+              Index Cond: ((user_id = 7) AND (state = 'completed'::text))
+~~~
+
+This is useful evidence for the exact query and fixture: the index condition matched both equality filters and the planner selected the index-backed path in that run. The remaining sort makes sense because the candidate index is on user_id and state, not id. The plan is still not a general speed claim. It does not represent every table size, value distribution, concurrent workload, cache state, or write frequency. If your run keeps a sequential scan, report that result; do not switch off planner choices merely to make the example look successful.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use the isolated PostgreSQL 18.7 fixture below. It contains exactly 1,000 synthetic progress records for 20 users and 10 lesson IDs. Each user has 50 records: 25 completed records spread across five completed lesson IDs, with five records per such lesson. You will compare one user/status filter before and after adding an index. The artifact is two plan captures and the same ordered progress-record ID list from both runs.
+
+Start only the pinned disposable image. It has no network and publishes no port. If the exact name already exists, choose a new unique suffix and replace it consistently; never stop a container you did not start.
+
+The ID file lives in a unique temporary directory. If an interruption arrives after Docker creates the container but before the shell captures the docker run output, the exit trap reads the recorded ID and stops only that container.
+
+PostgreSQL can need time to initialize on a cold start. Run the block in a dedicated shell; it makes up to 15 checks, with a one-second probe and pause, for about 30 seconds total. It records the ID returned only by a successful docker run, uses that exact ID for every later command, and stops only that ID on normal exit, error, or interruption. If startup fails because the name is occupied or for another reason, set -e exits before any readiness, psql, or cleanup command can target the existing container.
+
+~~~sh
+(
+  set -eu
+  container_name=bluv-db07-lab
+  run_dir=$(mktemp -d "${TMPDIR:-/tmp}/bluv-db07.XXXXXXXX")
+  cid_file="$run_dir/container-id"
+  printf 'Run directory %s\n' "$run_dir"
+  container_id=
+  cleanup() {
+    cleanup_id="$container_id"
+    if [ -f "$cid_file" ]; then
+      cleanup_id=$(cat "$cid_file")
+    fi
+    if [ -n "$cleanup_id" ] && docker inspect "$cleanup_id" >/dev/null 2>&1; then
+      docker stop "$cleanup_id" >/dev/null
+    fi
+    if [ -n "$cleanup_id" ]; then
+      if ! remaining_id=$(docker ps -a --no-trunc --filter "id=$cleanup_id" --format '{{.ID}}'); then
+        printf 'Could not verify container %s cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+      if [ -n "$remaining_id" ]; then
+        printf 'Container %s remains after cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+    fi
+    rm -f "$cid_file"
+    rmdir "$run_dir"
+  }
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  container_id=$(docker run --detach --rm --network none --cidfile "$cid_file" --name "$container_name" --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db07_lab postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328)
+  printf 'Started container %s\n' "$container_id"
+  attempt=0
+  until docker exec "$container_id" pg_isready --timeout=1 --username=postgres --dbname=bluv_db07_lab; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 15 ]; then
+      docker logs "$container_id"
+      exit 1
+    fi
+    sleep 1
+  done
+  docker exec --interactive --tty "$container_id" psql --pset=pager=off --username=postgres --dbname=bluv_db07_lab
+  docker stop "$container_id" >/dev/null
+  if docker inspect "$container_id" >/dev/null 2>&1; then
+    printf 'Container %s still exists after stop\n' "$container_id" >&2
+    exit 1
+  fi
+  container_id=
+  remaining=$(docker ps -a --filter name="$container_name" --format '{{.Names}}')
+  if printf '%s\n' "$remaining" | grep -Fxq "$container_name"; then
+    printf 'Container %s remains after cleanup\n' "$container_name" >&2
+    exit 1
+  fi
+)
+~~~
+
+Check that psql reached the expected database and PostgreSQL 18.7 instance. inet_server_addr() should be NULL because the connection is through the container's local socket. If the target differs, quit psql; the exit trap stops only the recorded container ID.
+
+~~~sql
+SELECT current_database() AS database_name,
+       version() AS server_version,
+       inet_server_addr() AS tcp_address;
+
+CREATE TABLE progress_demo (
+  id integer PRIMARY KEY,
+  user_id integer NOT NULL,
+  lesson_id integer NOT NULL,
+  state text NOT NULL CHECK (state IN ('completed', 'in_progress'))
+);
+
+INSERT INTO progress_demo (id, user_id, lesson_id, state)
+SELECT n,
+       ((n - 1) % 20) + 1,
+       (((n - 1) / 20) % 10) + 1,
+       CASE WHEN (((n - 1) / 20) % 2) = 0 THEN 'completed' ELSE 'in_progress' END
+FROM generate_series(1, 1000) AS rows(n);
+
+ANALYZE progress_demo;
+SELECT count(*) AS total_rows,
+       count(*) FILTER (WHERE user_id = 7 AND state = 'completed') AS target_rows
+FROM progress_demo;
+~~~
+
+The expected fixture counts are 1,000 total progress records and 25 target records for user 7. Those 25 rows are repeated progress records across five completed lesson IDs. Here `id` is the unique progress-record ID and `lesson_id` repeats; the before/after list must preserve all 25 record IDs in order, not represent 25 distinct lessons. Capture that ordered record-ID result and inspect the read-only query plan:
+
+~~~sql
+SELECT id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+~~~
+
+Now add the candidate that matches the two equality predicates, collect statistics, and repeat both checks without changing the query:
+
+~~~sql
+CREATE INDEX progress_demo_user_state_idx
+    ON progress_demo (user_id, state);
+ANALYZE progress_demo;
+
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+
+SELECT id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+~~~
+
+In the recorded run, the progress-record IDs were 7, 47, 87, 127, 167, 207, 247, 287, 327, 367, 407, 447, 487, 527, 567, 607, 647, 687, 727, 767, 807, 847, 887, 927, and 967, before and after the index. Your pass condition is the same 25 record IDs in the same order, plus a correct reading of whatever plan your runtime selects. A plan can vary with data, statistics, server settings, and version. An index not appearing in your plan is a valid observation, not a failed exercise.
+
+For this read-only SELECT, EXPLAIN ANALYZE is safe to run because it does not change rows. It does execute its statement, so do not use this pattern on a data-changing statement without understanding and safely handling the side effects. Compare the plan nodes and estimated versus observed rows; do not treat the cost number as milliseconds or use the single timing as a benchmark.
+
+Quit psql to let the shell block stop the exact container ID and remove it. The block checks that the ID is gone, then checks the named entry. Docker's name filter can return partial matches, so compare each returned line exactly.
+
+~~~sh
+docker ps -a --filter name=bluv-db07-lab --format '{{.Names}}'
+~~~
+
+The exact-name check should have no line equal to bluv-db07-lab. If startup fails, leave the pre-existing name untouched and choose a new suffix for a later attempt. The script prints the run-directory path before Docker starts. If cleanup fails, use that path to read its container-id file and inspect that exact ID and name with docker inspect. Stop only if the ID matches the file and the name is exactly /bluv-db07-lab; confirm that exact ID is absent before removing the temporary directory. Never stop a container by a broad name filter.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Submit the two plans and the result IDs. The row count is 25 before and after; the ordered ID list is unchanged. In the recorded run, the plan changes from a sequential scan plus filter and sort to a bitmap index scan, bitmap heap scan, and sort. Describe which predicates appear in the Index Cond, which operation still sorts, and how the estimate compares with observed rows. Other plan choices can pass if you capture them accurately and the returned IDs still match. Do not claim a universal speedup from this toy fixture.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and safe recovery</h2>
+
+- **“The index exists, so every query must use it.”** An index is an available path, not an instruction. Check that the query predicate uses compatible operators and columns, then inspect the planner's estimated alternatives.
+- **“A sequential scan means the index is broken.”** A small table or a predicate matching much of the data may be cheaper to scan. Confirm the index definition and query first; report the plan the planner chose.
+- **Comparing different queries or fixtures.** That invalidates the before/after comparison. Recreate the fixed seed, use the exact same predicate, projection, and ordering, and compare the returned IDs.
+- **Treating estimated rows or cost as measured time.** Read estimated rows separately from actual rows. Cost is in planner units; actual time is runtime information, not a portable promise.
+- **Using EXPLAIN ANALYZE as a harmless wrapper for writes.** It executes the statement. Restrict this exercise to the SELECT shown; for a data-changing command, first learn the side effects and choose an explicitly safe transaction/recovery plan.
+- **Using one fast run to claim a production win.** Check realistic data volume, selectivity, repeated workload, cache behavior, read/write mix, and index maintenance. If evidence is missing, state what must be measured next instead of asserting a speedup.
+- **Forgetting cleanup.** Exit psql and let the shell block stop only the recorded container ID. Confirm no exact-name entry remains before reusing the name.
+
+<h2 id="recap-reflection">Recap and transfer</h2>
+
+Start with a real query pattern, not a wish for an index. A matching index can offer another route, but the planner weighs the whole query and data distribution. Read the plan tree, keep estimates distinct from observed rows, verify result correctness before comparing performance, and account for write and storage costs.
+
+Transfer: a frequently updated table has a query filtering by account and status. What evidence would you gather before adding an index? Name the query and its result, estimate how often it runs, inspect the plan on representative data, compare unchanged results, and include the cost of maintaining the index on writes.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may promise that every index speeds up a query, read planner cost as milliseconds, mistake an unused index for a defect, or invent plan output. Ask it to use only the supplied SQL, fixture, server version, and captured plan. Require it to separate observed nodes and row counts from estimates and hypotheses, preserve result identifiers, and state what workload evidence is still missing.
+
+Sample prompt/spec:
+
+> Review the supplied PostgreSQL 18.7 query, 1,000-row fixture, and before/after plan captures. Explain the planner's observed choice and the remaining Sort, compare all returned IDs, distinguish estimated cost/rows from observed rows, and list the missing workload evidence. Do not claim universal or production speedup and do not force a plan.
+
+<h2 id="sources">Sources</h2>
+
+- [PostgreSQL 18: Indexes, Introduction](https://www.postgresql.org/docs/18/indexes-intro.html), §11.1 — index access, planner choice, statistics, and write-maintenance overhead.
+- [PostgreSQL 18: Index Types](https://www.postgresql.org/docs/18/indexes-types.html), §11.2 — default B-tree use for common equality and range predicates.
+- [PostgreSQL 18: Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html), §11.3 — leading-column considerations for multicolumn B-tree indexes.
+- [PostgreSQL 18: Examining Index Usage](https://www.postgresql.org/docs/18/indexes-examine.html), §11.12 — run ANALYZE first, use representative data, and avoid overgeneralizing tiny fixtures.
+- [PostgreSQL 18: Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html), §14.1 — plan nodes, estimated cost/rows, actual observations, and measurement caveats.
+- [PostgreSQL 18: ANALYZE](https://www.postgresql.org/docs/18/sql-analyze.html) — planner statistics are sampled and approximate.
+
+These PostgreSQL 18 pages were reopened and checked on 2026-12-16. The captured plan outcome is specific to the pinned PostgreSQL 18.7 image, the exact synthetic fixture, and this query; it is not a guarantee about other databases or production workloads.

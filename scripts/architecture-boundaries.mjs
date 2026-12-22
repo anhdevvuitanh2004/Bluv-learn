@@ -13,12 +13,18 @@ function resolveTarget(sourcePath, specifier) {
   return posix.normalize(posix.join(posix.dirname(sourcePath), specifier));
 }
 
+function isTypeOnlyImport(content, specifier) {
+  const escapedSpecifier = specifier.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`\\bimport\\s+type\\b[^;]*?\\bfrom\\s*['"]${escapedSpecifier}['"]`, 's').test(content);
+}
+
 export function findArchitectureViolations(entries) {
   const violations = [];
   for (const [sourcePath, content] of entries) {
     const source = sourcePath.replaceAll('\\', '/');
     const moduleMatch = source.match(/^src\/modules\/([^/]+)\//);
     const publicModuleFacade = /^src\/modules\/[^/]+\/index\.ts$/.test(source);
+    const publicClientContract = /^src\/modules\/[^/]+\/client\.ts$/.test(source);
     const domainFile = /^src\/modules\/[^/]+\/domain\//.test(source);
     const domainRoot = moduleMatch ? `src/modules/${moduleMatch[1]}/domain` : null;
     const imports = [...content.matchAll(/(?:from\s*|import\s*\(|require\s*\()\s*['"]([^'"]+)['"]/g)];
@@ -42,7 +48,10 @@ export function findArchitectureViolations(entries) {
         violations.push(`${source}: public facade must expose command/query DTOs, not UI or framework output.`);
       }
       if (source.startsWith('src/app/') || source.startsWith('src/components/')) {
-        if (/^src\/modules\/[^/]+\//.test(target) && !/^src\/modules\/[^/]+(?:\/index\.ts)?$/.test(target)) {
+        if (
+          /^src\/modules\/[^/]+\//.test(target) &&
+          !/^src\/modules\/[^/]+(?:\/(?:index|client)(?:\.ts)?)?$/.test(target)
+        ) {
           violations.push(`${source}: import edge ${specifier} reaches a module internal.`);
         }
         if (/^src\/shared\//.test(target) && target !== 'src/shared/index.ts')
@@ -78,13 +87,47 @@ export function findArchitectureViolations(entries) {
         violations.push(`${source}: domain network access via import ${specifier} is forbidden.`);
       }
       if (source.startsWith('src/components/')) {
-        if (/^src\/modules\/[^/]+\//.test(target) && !/^src\/modules\/[^/]+(?:\/index\.ts)?$/.test(target)) {
+        if (/^src\/modules\/content(?:\/|$)/.test(target)) {
+          if (!/^src\/modules\/content\/client(?:\.ts)?$/.test(target)) {
+            violations.push(
+              `${source}: presentation import edge ${specifier} must use content's client-safe public contract.`,
+            );
+          }
+        } else if (/^src\/modules\/learning(?:\/|$)/.test(target)) {
+          if (!/^src\/modules\/learning\/(?:index|client)(?:\.ts)?$/.test(target)) {
+            violations.push(`${source}: presentation import edge ${specifier} must use learning's public facade.`);
+          }
+        } else if (
+          /^src\/modules\/[^/]+(?:\/|$)/.test(target) &&
+          !/^src\/modules\/[^/]+(?:\/index\.ts)?$/.test(target)
+        ) {
           violations.push(`${source}: presentation import edge ${specifier} reaches a module internal.`);
         }
         if (/^src\/shared\//.test(target) && target !== 'src/shared/index.ts')
           violations.push(`${source}: presentation import edge ${specifier} reaches a shared internal.`);
         if (/^src\/i18n\//.test(target) && target !== 'src/i18n/index.ts')
           violations.push(`${source}: presentation import edge ${specifier} reaches an i18n internal.`);
+      }
+      if (publicClientContract) {
+        const ownDomainTypeImport =
+          /^\.{1,2}\/domain\//.test(specifier) &&
+          target.startsWith(`${domainRoot}/`) &&
+          isTypeOnlyImport(content, specifier);
+        const sharedPureConstant =
+          (target === `${domainRoot}/constants` || target === `${domainRoot}/constants.ts`) &&
+          /^\.\/domain\/constants(?:\.ts)?$/.test(specifier);
+        const approvedLearningGuestRuntime =
+          source === 'src/modules/learning/client.ts' &&
+          [
+            './domain/guest-progress',
+            './application/guest-progress-store',
+            './infrastructure/browser-progress-storage',
+          ].includes(specifier);
+        if (!ownDomainTypeImport && !sharedPureConstant && !approvedLearningGuestRuntime) {
+          violations.push(
+            `${source}: client-safe contract may import only its own domain types and no runtime modules.`,
+          );
+        }
       }
       if (
         moduleMatch &&
@@ -120,18 +163,54 @@ export function findArchitectureViolations(entries) {
     if (source.startsWith('src/shared/') && /\b(?:Response\s*\.\s*json|new\s+Response)\b/.test(content)) {
       violations.push(`${source}: shared code must not serialize HTTP responses.`);
     }
-    const queryMatches = content.matchAll(
-      /\b(?:from|insert\s+into|update|join)\s+(?:public\.)?(books|book_translations)\b/gi,
+    const contentQueries = content.matchAll(
+      /\b(?:from|insert\s+into|update|join|delete\s+from)\s+(?:public\.)?(books|book_translations|content_versions|lesson_versions|lesson_translations|quiz_question_versions|quiz_question_translations|quiz_option_versions)\b/gi,
     );
-    for (const match of queryMatches) {
+    for (const match of contentQueries) {
       if (!source.startsWith('src/modules/content/infrastructure/')) {
         violations.push(`${source}: query edge ${match[0]} accesses content-owned table ${match[1]}.`);
       }
     }
-    const drizzleMatches = content.matchAll(/\.from\(\s*['"](?:public\.)?(books|book_translations)['"]\s*\)/gi);
+    const drizzleMatches = content.matchAll(
+      /\.from\(\s*['"](?:public\.)?(books|book_translations|content_versions|lesson_versions|lesson_translations|quiz_question_versions|quiz_question_translations|quiz_option_versions)['"]\s*\)/gi,
+    );
     for (const match of drizzleMatches) {
       if (!source.startsWith('src/modules/content/infrastructure/')) {
         violations.push(`${source}: query edge .from('${match[1]}') accesses content-owned table ${match[1]}.`);
+      }
+    }
+    const identityRateLimitQueries = content.matchAll(
+      /\b(?:from|insert\s+into|update|join|delete\s+from)\s+(?:public\.)?identity_application_rate_limit_buckets\b/gi,
+    );
+    for (const match of identityRateLimitQueries) {
+      if (!source.startsWith('src/modules/identity/infrastructure/')) {
+        violations.push(
+          `${source}: query edge ${match[0]} accesses identity-owned table identity_application_rate_limit_buckets.`,
+        );
+      }
+    }
+    const learningProgressQueries = content.matchAll(
+      /\b(?:from|insert\s+into|update|join|delete\s+from)\s+(?:public\.)?(lesson_progress|progress_imports|lesson_mastery)\b/gi,
+    );
+    for (const match of learningProgressQueries) {
+      if (!source.startsWith('src/modules/learning/infrastructure/')) {
+        violations.push(`${source}: query edge ${match[0]} accesses learning-owned table ${match[1]}.`);
+      }
+    }
+    const quizAttemptQueries = content.matchAll(
+      /\b(?:from|insert\s+into|update|join|delete\s+from)\s+(?:public\.)?(quiz_attempt_sessions|quiz_attempts|quiz_attempt_answers)\b/gi,
+    );
+    for (const match of quizAttemptQueries) {
+      if (!source.startsWith('src/modules/quiz/infrastructure/')) {
+        violations.push(`${source}: query edge ${match[0]} accesses quiz-owned table ${match[1]}.`);
+      }
+    }
+    const certificateQueries = content.matchAll(
+      /\b(?:from|insert\s+into|update|join|delete\s+from)\s+(?:public\.)?(certificates|certificate_admin_grants|certificate_audit_events)\b/gi,
+    );
+    for (const match of certificateQueries) {
+      if (!source.startsWith('src/modules/certificates/infrastructure/')) {
+        violations.push(`${source}: query edge ${match[0]} accesses certificates-owned table ${match[1]}.`);
       }
     }
   }

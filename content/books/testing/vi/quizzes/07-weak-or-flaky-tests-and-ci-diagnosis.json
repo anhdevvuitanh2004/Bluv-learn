@@ -1,0 +1,68 @@
+{
+  "id": "testing-07-weak-or-flaky-tests-and-ci-diagnosis",
+  "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+  "questions": [
+    {
+      "id": "testing-07-q01",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "knowledge",
+      "prompt": "Test CI đỏ là một quan sát. Nên làm gì trước khi gọi tên nguyên nhân gốc?",
+      "options": [
+        {
+          "id": "testing-07-q01-a",
+          "text": "Sửa nhiều tệp cùng lúc."
+        },
+        {
+          "id": "testing-07-q01-b",
+          "text": "Giữ bằng chứng lần chạy chính xác và đối chiếu giả thuyết với tái hiện."
+        },
+        {
+          "id": "testing-07-q01-c",
+          "text": "Chạy lại đến xanh rồi bỏ kết quả đầu."
+        },
+        {
+          "id": "testing-07-q01-d",
+          "text": "Mặc định sản phẩm có lỗi."
+        }
+      ],
+      "correctOptionId": "testing-07-q01-b",
+      "explanations": {
+        "testing-07-q01-a": "Sửa nhiều tệp cùng lúc làm mờ thay đổi nào tác động đến lỗi và khiến việc tái hiện khó hơn.",
+        "testing-07-q01-b": "Tái hiện được giữ lại giúp tách bằng chứng khỏi giả thuyết và thu hẹp từng nguyên nhân.",
+        "testing-07-q01-c": "Bỏ đầu ra lần đầu sẽ mất bằng chứng để so sánh lần retry và chẩn đoán khả năng lỗi không ổn định.",
+        "testing-07-q01-d": "Test đỏ có thể do setup, mã hoặc môi trường; mặc định lỗi sản phẩm sẽ bỏ qua các khả năng đó."
+      }
+    },
+    {
+      "id": "testing-07-q02",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "scenario",
+      "prompt": "Test chạy riêng thì đạt nhưng trượt sau test trước; đảo thứ tự thì test trượt cũng đổi. Nên kiểm tra gì đầu tiên?",
+      "options": [
+        {
+          "id": "testing-07-q02-a",
+          "text": "Trạng thái fixture dùng chung trước/sau mỗi test."
+        },
+        {
+          "id": "testing-07-q02-b",
+          "text": "Màu biểu tượng trạng thái CI."
+        },
+        {
+          "id": "testing-07-q02-c",
+          "text": "Có thể xóa assertion không."
+        },
+        {
+          "id": "testing-07-q02-d",
+          "text": "Một delay ngẫu nhiên trong test lỗi."
+        }
+      ],
+      "correctOptionId": "testing-07-q02-a",
+      "explanations": {
+        "testing-07-q02-a": "Mối liên hệ với thứ tự gợi ý trạng thái dùng chung hoặc cleanup là giả thuyết nên kiểm tra trước.",
+        "testing-07-q02-b": "Biểu tượng CI báo trạng thái job, không cho biết test này có để lại trạng thái P1 dùng chung cho test kế tiếp hay không.",
+        "testing-07-q02-c": "Xóa assertion bỏ bằng chứng hành vi phụ thuộc thứ tự mà không khôi phục tính cô lập cần có.",
+        "testing-07-q02-d": "Delay ngẫu nhiên có thể đổi thời điểm và che triệu chứng; nó không xác định hoặc dọn trạng thái fixture dùng chung."
+      }
+    }
+  ]
+}

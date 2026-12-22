@@ -1,0 +1,207 @@
+---
+title: "Transactions and concurrency"
+summary: "Separate all-or-nothing changes from concurrent visibility, then protect a shared invariant with an enforceable rule."
+level: "beginner"
+estimatedMinutes: 60
+prerequisites: ["05-normalization"]
+tags: ["database", "transactions", "concurrency", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/tutorial-transactions.html", "https://www.postgresql.org/docs/18/transaction-iso.html", "https://www.postgresql.org/docs/18/indexes-partial.html"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can explain what a transaction groups and what rollback cancels. You can distinguish atomicity—whether related writes take effect together—from isolation—what concurrent transactions can observe. You can trace a read-then-insert race, use a PostgreSQL unique partial index to protect a stated invariant, and interpret the competing insert's unique-conflict result without treating every error as retryable.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A transaction is a boundary around related database work. In PostgreSQL, `BEGIN` starts an explicit transaction block, `COMMIT` makes its successful changes visible as a unit, and `ROLLBACK` cancels its changes. If an operation must create an attempt row and its answer rows together, placing those writes in one transaction prevents an acknowledged half-result. This is atomicity: all of the transaction's ordinary table changes commit, or none do.
+
+Atomicity does not decide which concurrent action is allowed to win. Isolation describes how simultaneous work can observe one another. PostgreSQL's default Read Committed level gives each statement a snapshot of data committed before that statement began. Two `SELECT` statements in one transaction can therefore see different committed data. A query that finds zero rows does not reserve the absence of a row. Two sessions can both observe “none” and then both try to create the same logical item.
+
+For the exact rule “at most one active attempt for this learner and quiz,” a PostgreSQL unique partial index can enforce uniqueness only among active rows:
+
+```sql
+CREATE UNIQUE INDEX one_active_attempt_per_learner_quiz
+    ON quiz_attempt_demo (learner_id, quiz_id)
+    WHERE state = 'active';
+```
+
+The columns used by the rule are `NOT NULL`, so a null cannot sidestep the intended identity. Submitted attempts are outside the predicate and may have the same learner/quiz pair. The index is an integrity rule, not just a speed hint. Under the demonstrated race, the second insert waits for the first transaction to finish; if the first commits, the second receives SQLSTATE `23505` and its transaction must be rolled back. If the first rolls back, the second insert can proceed. A unique conflict needs a product decision such as “the active row already exists”; blindly retrying the same insert will not resolve it.
+
+This lesson's one-active-attempt rule is a synthetic teaching invariant only. It is not the Bluv-learn S3 submission policy, which has separate per-assessment submission and cooldown limits. Isolation levels and conflict behavior are database-specific; use the PostgreSQL 18 documentation for these PostgreSQL examples, not as a promise about every SQL server.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Imagine two browser requests that both try to create an active attempt for U1 and quiz Q7. Without a database rule, this schedule is possible:
+
+| Step | Session A | Session B | Active rows committed |
+| --- | --- | --- | ---: |
+| 1 | Reads the active rows: none | — | 0 |
+| 2 | — | Reads the active rows: none | 0 |
+| 3 | Inserts A1 | — | 0 until A commits |
+| 4 | Commits A1 | — | 1 |
+| 5 | — | Inserts and commits B1 | 2 |
+
+Both requests made a reasonable decision from their own earlier read. The defect is the gap between checking and writing, not a malformed SQL statement. Putting each request's statements in a transaction makes that request atomic, but does not make the two independent read-and-insert transactions mutually exclusive.
+
+With the unique partial index, A can insert while its transaction is open. B's separate Read Committed `SELECT` can still report zero because A is uncommitted. When B then inserts the same active key, PostgreSQL waits for A's outcome. If A commits, B gets a unique violation instead of creating a second row. The database turns a silent invariant violation into a specific conflict that the application can handle. If A rolls back instead, B can succeed. Draw both outcomes; “the statement waited” and “the transaction committed” are different events.
+
+The protection is deliberately narrow. The predicate says which rows count as active; the indexed columns say what makes those active rows duplicates. A later submitted row is allowed because it no longer satisfies the predicate. For a different business invariant, choose a different enforceable rule rather than copying this index by analogy.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use only synthetic rows in a disposable PostgreSQL 18.7 container with no published port and no external network. The supplied rule is synthetic: “at most one active attempt per learner/quiz.” It is a practice fixture, not a claim about the product's attempt policy. The work product is two annotated session timelines and the final row count.
+
+Start the pinned local image. If this name is already occupied, choose a unique suffix and replace the name consistently in every command; never stop another container.
+
+```sh
+docker run --detach --rm --network none --name bluv-db06-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db06_lab postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+docker exec bluv-db06-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db06_lab
+docker exec --interactive --tty bluv-db06-lab psql --username=postgres --dbname=bluv_db06_lab
+```
+
+Verify the database and server before using the fixture. `inet_server_addr()` should be NULL because psql uses the container's local socket. If the name, version, or address differs, quit psql and stop only `bluv-db06-lab`.
+
+```sql
+SELECT current_database() AS database_name,
+       version() AS server_version,
+       inet_server_addr() AS tcp_address;
+
+CREATE TABLE quiz_attempt_demo (
+    attempt_id text PRIMARY KEY,
+    learner_id text NOT NULL,
+    quiz_id text NOT NULL,
+    state text NOT NULL CHECK (state IN ('active', 'submitted'))
+);
+```
+
+Open a second terminal and run another psql session using the same `docker exec` command. Do not type both sessions into the same psql prompt; the exercise depends on their independent snapshots.
+
+**First schedule: observe the race without protection.** In session A, begin a transaction and read before writing. Leave the transaction open:
+
+```sql
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+```
+
+The result should be zero. In session B, run the same `BEGIN`, `SET TRANSACTION`, and `SELECT`; it should also read zero. Then insert and commit in session A:
+
+```sql
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('A1', 'U1', 'Q7', 'active');
+COMMIT;
+```
+
+Now insert and commit the competing row in session B:
+
+```sql
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('B1', 'U1', 'Q7', 'active');
+COMMIT;
+```
+
+Both inserts succeed because no rule yet enforces the synthetic invariant. Confirm that the final count is two. Then reset only this disposable table and add the rule:
+
+```sql
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+
+TRUNCATE quiz_attempt_demo;
+
+CREATE UNIQUE INDEX one_active_attempt_per_learner_quiz
+    ON quiz_attempt_demo (learner_id, quiz_id)
+    WHERE state = 'active';
+```
+
+**Second schedule: let the database detect the conflict.** In session A, run `BEGIN`, set Read Committed before any query, read the count, and insert A2. Do not commit yet:
+
+```sql
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('A2', 'U1', 'Q7', 'active');
+```
+
+In session B, start a separate Read Committed transaction, read the same count, then try B2. The read should still be zero while A2 is uncommitted. The insert will wait for A's transaction:
+
+```sql
+BEGIN;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT count(*) AS active_rows
+FROM quiz_attempt_demo
+WHERE learner_id = 'U1' AND quiz_id = 'Q7' AND state = 'active';
+
+INSERT INTO quiz_attempt_demo (attempt_id, learner_id, quiz_id, state)
+VALUES ('B2', 'U1', 'Q7', 'active');
+```
+
+While B's insert is waiting, switch to session A and commit:
+
+```sql
+COMMIT;
+```
+
+Session B should now report a duplicate-key error with SQLSTATE `23505`. Its transaction is aborted, so recover with `ROLLBACK`; do not repeat the same insert. Finally, query the active row:
+
+```sql
+ROLLBACK;
+
+SELECT attempt_id, learner_id, quiz_id, state
+FROM quiz_attempt_demo
+WHERE state = 'active';
+```
+
+Expected: exactly one row, A2. If B's insert does not wait, check that A is still uncommitted. If both rows appear, verify the index predicate and columns. If a constraint error occurs, inspect the error code and roll back the failed transaction before issuing more SQL.
+
+When finished, quit both psql sessions, stop the disposable container, and check for its exact name. The name filter can return longer partial matches; compare each returned line exactly.
+
+```sh
+docker stop bluv-db06-lab
+docker ps -a --filter name=bluv-db06-lab --format '{{.Names}}'
+```
+
+The expected check contains no exact line `bluv-db06-lab`. Stopping a container started with `--rm` removes it. If interrupted or a check fails, quit psql and stop only the named disposable container.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Submit two timelines. In the unprotected run, both sessions read zero and both commits leave two active rows. In the protected run, both reads may still be zero, but after A commits, B's conflicting insert returns SQLSTATE 23505; after B rolls back, the final table contains only A2. This demonstrates the difference between a transaction boundary and an integrity rule that arbitrates a concurrent conflict. Also record that the observed result is PostgreSQL 18.7 behavior under Read Committed for this exact schema and schedule, not a universal SQL guarantee.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Assuming `BEGIN` prevents another session from seeing the same absence.** Each Read Committed statement has its own snapshot; a query returning zero does not lock a row that does not exist. Compare the two reads, then enforce the invariant with an appropriate constraint or another documented mechanism.
+- **Confusing atomicity with isolation.** A transaction can reliably roll back its own group of writes while two such transactions still race. State what must commit together, then separately state which concurrent outcome is forbidden.
+- **Treating every failed insert as safe to retry.** The protected B2 insert fails with a specific unique conflict after A commits. Roll back, reread the active state, and follow the product's conflict response; do not repeat unchanged work in an aborted transaction.
+- **Creating a broad uniqueness rule by accident.** A full unique index would forbid later submitted attempts too. Check that the predicate and key columns encode exactly the stated rule, and prove that non-active rows remain allowed.
+- **Changing isolation level without checking its contract.** Names such as Repeatable Read or Serializable are not interchangeable promises across products. Consult the selected database's exact documentation and design any retry around the specific reported failure.
+- **Leaving the lab behind after success or failure.** The disposable name can block another run. Exit both psql sessions and stop only the exact lab container; verify that no exact-name line remains.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+Atomicity groups related table changes; isolation governs concurrent observation; neither phrase alone says what a particular application invariant is. Write the invariant first, draw each read/write/commit, choose a database rule that enforces the intended set of rows, and test both winners of the schedule. Treat a detected conflict as information to handle, not a signal to retry everything.
+
+Transfer: two sessions reserve the last seat for a workshop. What exact invariant should hold? Which record or constraint can enforce it? Draw the interleaving, name the expected losing outcome, and state which database and isolation behavior your evidence actually covers.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may say “wrap it in a transaction” without analyzing the concurrent reads, assume a missing row is locked, or propose retrying every database error. Ask it to annotate both session timelines, separate atomicity from visibility, identify the exact invariant, and cite the PostgreSQL version and mechanism used. Review the predicate and key columns, the actual SQLSTATE, and what the losing session must do before accepting the proposal.
+
+Sample prompt/spec:
+
+> For PostgreSQL 18 Read Committed, analyze two transactions that both read zero active rows for the same `(learner_id, quiz_id)` and then insert. Compare no constraint with a unique partial index on those columns where state is active. State the possible visibility, waiting, commit, SQLSTATE, and rollback outcomes. Label the business rule synthetic, do not claim that BEGIN alone prevents the race, and do not recommend retrying every error.
+
+<h2 id="sources">Sources</h2>
+
+- [PostgreSQL 18 Tutorial: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html), §3.4 — transaction blocks, commit, rollback, and all-or-nothing changes.
+- [PostgreSQL 18: Transaction Isolation](https://www.postgresql.org/docs/18/transaction-iso.html), §13.2 — PostgreSQL-specific isolation guarantees and Read Committed statement snapshots.
+- [PostgreSQL 18: Partial Indexes](https://www.postgresql.org/docs/18/indexes-partial.html), §11.8 — a unique partial index enforces uniqueness only among rows matching its predicate.
+
+These pages were opened and checked on 2026-12-16. The SQL and observed conflict are specific to PostgreSQL 18.7; no claim is made about every SQL implementation.

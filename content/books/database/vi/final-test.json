@@ -1,0 +1,476 @@
+{
+  "id": "database-final",
+  "version": "database-v1",
+  "questions": [
+    {
+      "id": "db-final-q01",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "Phát biểu nào phân biệt đúng định danh một hàng với quan hệ giữa các hàng?",
+      "options": [
+        { "id": "db-final-q01-a", "text": "Tên bảng bảo đảm mọi hàng được tham chiếu đều tồn tại." },
+        {
+          "id": "db-final-q01-b",
+          "text": "Khóa chính định danh một hàng; khóa ngoại ghi nhận và có thể thực thi ràng buộc tham chiếu tới hàng khác."
+        },
+        { "id": "db-final-q01-c", "text": "Tên hiển thị luôn là khóa chính an toàn hơn một định danh ổn định." },
+        {
+          "id": "db-final-q01-d",
+          "text": "Quan hệ chỉ tồn tại trong mã ứng dụng, không bao giờ nằm trong dữ liệu lưu trữ."
+        }
+      ],
+      "correctOptionId": "db-final-q01-b",
+      "explanations": {
+        "db-final-q01-a": "Tên bảng không xác thực giá trị trong cột tham chiếu; ràng buộc khóa ngoại mới đảm nhiệm việc đó.",
+        "db-final-q01-b": "Khóa trả lời đây là hàng nào, còn khóa ngoại biểu đạt hàng đó tham chiếu tới hàng nào khác.",
+        "db-final-q01-c": "Tên hiển thị có thể thay đổi hoặc trùng nhau, nên không mặc nhiên là định danh ổn định.",
+        "db-final-q01-d": "Database quan hệ có thể lưu trữ và thực thi quan hệ bằng ràng buộc khóa ngoại."
+      }
+    },
+    {
+      "id": "db-final-q02",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "Một thư viện có hai cuốn sách trùng tiêu đề. Khi tiêu đề được sửa, lượt mượn vẫn phải trỏ tới đúng bản ghi sách trong danh mục ban đầu. Thiết kế nào phù hợp nhất?",
+      "options": [
+        {
+          "id": "db-final-q02-a",
+          "text": "Chép tiêu đề sách vào từng lượt mượn và dùng tiêu đề làm giá trị tham chiếu."
+        },
+        { "id": "db-final-q02-b", "text": "Dùng tiêu đề hiện tại làm khóa chính của bảng sách." },
+        { "id": "db-final-q02-c", "text": "Không lưu định danh sách vì tên thành viên đủ để tìm lượt mượn." },
+        {
+          "id": "db-final-q02-d",
+          "text": "Cấp cho mỗi cuốn sách một khóa ổn định và lưu khóa đó làm khóa ngoại trên lượt mượn."
+        }
+      ],
+      "correctOptionId": "db-final-q02-d",
+      "explanations": {
+        "db-final-q02-a": "Tiêu đề lặp lại làm trùng dữ liệu mô tả và không xác định được bản ghi nào trong số các bản ghi cùng tiêu đề.",
+        "db-final-q02-b": "Tiêu đề có thể trùng hoặc thay đổi, nên không đáp ứng quy tắc định danh bản ghi ổn định đã cho.",
+        "db-final-q02-c": "Định danh thành viên không cho biết cuốn sách nào được mượn.",
+        "db-final-q02-d": "Khóa sách ổn định giữ nguyên quan hệ khi tiêu đề đổi và phân biệt được các cuốn sách trùng tiêu đề."
+      }
+    },
+    {
+      "id": "db-final-q03",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "Một quy tắc yêu cầu số tín chỉ của mỗi khóa học đã lưu phải lớn hơn 0. Ràng buộc database nào biểu đạt trực tiếp nhất quy tắc theo hàng này?",
+      "options": [
+        { "id": "db-final-q03-a", "text": "Ràng buộc `CHECK (credits > 0)` trên hàng khóa học." },
+        { "id": "db-final-q03-b", "text": "Khóa ngoại từ `credits` tới tiêu đề khóa học." },
+        { "id": "db-final-q03-c", "text": "Ràng buộc duy nhất trên mô tả khóa học dù mô tả được phép trùng." },
+        { "id": "db-final-q03-d", "text": "Placeholder phía trình duyệt hiển thị số 0." }
+      ],
+      "correctOptionId": "db-final-q03-a",
+      "explanations": {
+        "db-final-q03-a": "CHECK theo hàng mô tả giá trị được phép và từ chối giá trị lưu trái điều kiện.",
+        "db-final-q03-b": "Khóa ngoại thực thi tham chiếu tới một khóa ứng viên, không biểu đạt khoảng giá trị số.",
+        "db-final-q03-c": "Tính duy nhất sẽ từ chối mô tả trùng và không biểu đạt điều kiện tín chỉ dương.",
+        "db-final-q03-d": "Placeholder thuộc lớp hiển thị, không phải quy tắc được database thực thi trên dữ liệu đã lưu."
+      }
+    },
+    {
+      "id": "db-final-q04",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "scenario",
+      "prompt": "Quy tắc sản phẩm cho phép mỗi người học đăng ký tối đa một lần vào một khóa học, nhưng cùng người học có thể tham gia nhiều khóa khác nhau. Database nên thực thi bất biến nào?",
+      "options": [
+        { "id": "db-final-q04-a", "text": "Đặt `learner_id` duy nhất trên toàn bảng đăng ký." },
+        { "id": "db-final-q04-b", "text": "Đặt mã khóa học (`course_id`) là duy nhất trên toàn bảng đăng ký." },
+        {
+          "id": "db-final-q04-c",
+          "text": "Đặt tính duy nhất tổng hợp trên `(learner_id, course_id)` và giữ cả hai tham chiếu hợp lệ."
+        },
+        { "id": "db-final-q04-d", "text": "Cho phép hàng trùng rồi xóa khỏi báo cáo về sau." }
+      ],
+      "correctOptionId": "db-final-q04-c",
+      "explanations": {
+        "db-final-q04-a": "Chỉ định danh người học duy nhất sẽ cấm quy tắc đã cho, theo đó một người học có thể đăng ký nhiều khóa.",
+        "db-final-q04-b": "Chỉ định danh khóa học duy nhất sẽ cấm nhiều người học cùng tham gia một khóa.",
+        "db-final-q04-c": "Cặp khóa chính là bất biến: nó chặn cặp trùng nhưng cho phép các tổ hợp người học/khóa học khác.",
+        "db-final-q04-d": "Khử trùng lặp lúc lập báo cáo che giấu trạng thái lưu sai và có thể làm mất các khác biệt hợp lệ."
+      }
+    },
+    {
+      "id": "db-final-q05",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Phát biểu nào mô tả đúng INNER JOIN và LEFT JOIN?",
+      "options": [
+        { "id": "db-final-q05-a", "text": "Cả hai luôn giữ hàng không khớp từ cả hai bảng đầu vào." },
+        { "id": "db-final-q05-b", "text": "INNER JOIN giữ mọi hàng bên trái, còn LEFT JOIN chỉ giữ các hàng khớp." },
+        { "id": "db-final-q05-c", "text": "LEFT JOIN tự động xóa các kết quả khớp trùng từ bảng bên phải." },
+        {
+          "id": "db-final-q05-d",
+          "text": "INNER JOIN trả về các cặp khớp; LEFT JOIN cũng giữ hàng bên trái không khớp và điền NULL vào các cột phía phải."
+        }
+      ],
+      "correctOptionId": "db-final-q05-d",
+      "explanations": {
+        "db-final-q05-a": "Không join nào trong hai loại này là FULL OUTER JOIN; cách giữ hàng không khớp phụ thuộc loại join.",
+        "db-final-q05-b": "Hai mô tả này đảo ngược hành vi thông thường của INNER JOIN và LEFT JOIN.",
+        "db-final-q05-c": "Nếu nhiều hàng bên phải khớp thì join có thể tạo nhiều hàng kết quả; join không tự khử trùng lặp.",
+        "db-final-q05-d": "INNER JOIN chỉ giữ các cặp khớp; LEFT JOIN giữ mọi hàng đầu vào bên trái và điền NULL khi thiếu giá trị phía phải."
+      }
+    },
+    {
+      "id": "db-final-q06",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "scenario",
+      "prompt": "Một báo cáo phải hiển thị mọi khóa học, kể cả khóa chưa có lượt đăng ký. Sau `LEFT JOIN`, điều kiện trên `enrollment.status` được đặt trong `WHERE` nên các khóa không có lượt đăng ký biến mất. Giải thích và cách sửa nào hợp lý nhất?",
+      "options": [
+        {
+          "id": "db-final-q06-a",
+          "text": "Database không thể trả khóa học thiếu hàng con; hãy nhân đôi mọi khóa học."
+        },
+        {
+          "id": "db-final-q06-b",
+          "text": "WHERE lọc bỏ hàng được mở rộng bằng NULL; nếu cần giữ khóa chưa khớp thì đặt điều kiện khớp của hàng con trong ON."
+        },
+        { "id": "db-final-q06-c", "text": "Đổi LEFT JOIN thành INNER JOIN để giữ khóa học không có lượt đăng ký." },
+        { "id": "db-final-q06-d", "text": "Thêm DISTINCT vì nó khôi phục các hàng đã bị điều kiện lọc loại bỏ." }
+      ],
+      "correctOptionId": "db-final-q06-b",
+      "explanations": {
+        "db-final-q06-a": "LEFT JOIN có thể giữ hàng khóa học phía trái ngay cả khi không có lượt đăng ký nào khớp.",
+        "db-final-q06-b": "Hàng không khớp có cột con là NULL nên điều kiện ở WHERE loại nó; điều kiện khớp ở ON vẫn giữ hàng phía trái.",
+        "db-final-q06-c": "INNER JOIN chỉ trả về hàng khớp nên cũng loại khóa không có lượt đăng ký.",
+        "db-final-q06-d": "DISTINCT có thể bỏ hàng kết quả trùng nhưng không tạo lại hàng đã bị WHERE lọc bỏ."
+      }
+    },
+    {
+      "id": "db-final-q07",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "Một truy vấn nhóm các khóa học sau LEFT JOIN với bản ghi hoàn thành. Làm thế nào để báo 0 lượt hoàn thành cho khóa không có bản ghi khớp?",
+      "options": [
+        {
+          "id": "db-final-q07-a",
+          "text": "Đếm một khóa không NULL từ bảng hoàn thành; hàng không khớp đóng góp 0 vào số đếm đó."
+        },
+        { "id": "db-final-q07-b", "text": "Dùng `COUNT(*)`, vì nó luôn trả 0 khi hàng trái không khớp." },
+        { "id": "db-final-q07-c", "text": "Đặt điều kiện hoàn thành trong HAVING trước khi nhóm bắt đầu." },
+        { "id": "db-final-q07-d", "text": "Dùng INNER JOIN để khóa không có lượt hoàn thành nhận số đếm bằng 0." }
+      ],
+      "correctOptionId": "db-final-q07-a",
+      "explanations": {
+        "db-final-q07-a": "COUNT(expression) bỏ qua NULL, vì vậy khóa con không khớp không được tính là lượt hoàn thành.",
+        "db-final-q07-b": "Hàng cha trong LEFT JOIN vẫn tồn tại nên COUNT(*) đếm hàng đó thành một.",
+        "db-final-q07-c": "HAVING lọc nhóm sau phép tổng hợp, không tạo số đếm 0 cho một nhóm không có bản ghi con.",
+        "db-final-q07-d": "INNER JOIN loại khóa học khỏi kết quả thay vì giữ lại với số đếm 0."
+      }
+    },
+    {
+      "id": "db-final-q08",
+      "lessonId": "04-aggregation",
+      "type": "scenario",
+      "prompt": "Báo cáo theo nhóm khóa học chỉ nên giữ khóa có ít nhất năm bản ghi hoàn thành. Mệnh đề nào nên áp dụng ngưỡng trên số đếm tổng hợp?",
+      "options": [
+        { "id": "db-final-q08-a", "text": "Đặt `COUNT(*) >= 5` trong WHERE vì WHERE chạy sau khi nhóm." },
+        { "id": "db-final-q08-b", "text": "Đặt ngưỡng trong ON để nó thay đổi khóa ngoại của phép join." },
+        {
+          "id": "db-final-q08-c",
+          "text": "Dùng HAVING cho điều kiện tổng hợp sau khi nhóm; dùng WHERE cho điều kiện lọc hàng trước khi nhóm."
+        },
+        { "id": "db-final-q08-d", "text": "Dùng ORDER BY vì sắp xếp sẽ bỏ các nhóm dưới ngưỡng." }
+      ],
+      "correctOptionId": "db-final-q08-c",
+      "explanations": {
+        "db-final-q08-a": "WHERE lọc hàng đầu vào trước khi tổng hợp và thường không thể dùng kết quả tổng hợp để lọc nhóm.",
+        "db-final-q08-b": "ON định nghĩa cách hàng khớp trong phép join; nó không thay điều kiện tổng hợp sau khi nhóm.",
+        "db-final-q08-c": "HAVING lọc nhóm dựa trên giá trị tổng hợp sau khi nhóm, còn WHERE lọc hàng nguồn trước đó.",
+        "db-final-q08-d": "ORDER BY đổi thứ tự kết quả nhưng không loại nhóm theo số đếm."
+      }
+    },
+    {
+      "id": "db-final-q09",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Khi nào phép phân rã được gọi là nối không mất mát (lossless) đối với một quan hệ?",
+      "options": [
+        { "id": "db-final-q09-a", "text": "Khi mọi bảng sau phân rã có ít cột hơn bảng ban đầu." },
+        { "id": "db-final-q09-b", "text": "Khi mỗi phụ thuộc hàm được thực thi bằng ràng buộc CHECK." },
+        { "id": "db-final-q09-c", "text": "Khi phép phân rã loại bỏ mọi phép JOIN trong truy vấn tương lai." },
+        {
+          "id": "db-final-q09-d",
+          "text": "Khi JOIN các quan hệ đã phân rã tái tạo đúng các kết hợp ban đầu mà không thêm bộ giả."
+        }
+      ],
+      "correctOptionId": "db-final-q09-d",
+      "explanations": {
+        "db-final-q09-a": "Quan hệ nhỏ hơn không tự chứng minh phép JOIN có thể khôi phục chính xác các kết hợp ban đầu.",
+        "db-final-q09-b": "Cú pháp ràng buộc là vấn đề triển khai, không phải định nghĩa của nối không mất mát.",
+        "db-final-q09-c": "Sau phân rã vẫn có thể cần JOIN; thuộc tính này nói về tính đúng đắn khi tái tạo, không phải xóa mọi JOIN.",
+        "db-final-q09-d": "Nối không mất mát bảo toàn chính xác thông tin của quan hệ được cung cấp mà không tạo tổ hợp sai."
+      }
+    },
+    {
+      "id": "db-final-q10",
+      "lessonId": "05-normalization",
+      "type": "scenario",
+      "prompt": "Với quan hệ đăng ký được cung cấp, quy tắc nghiệp vụ là `course_id → course_title`; tiêu đề đang bị lặp theo từng lượt đăng ký. Cách tách nào tốt nhất để tách dữ liệu khóa học khỏi dữ liệu lượt đăng ký mà vẫn bảo toàn phụ thuộc đã cho?",
+      "options": [
+        {
+          "id": "db-final-q10-a",
+          "text": "Lưu `(course_id, course_title)` trong Course và giữ `(course_id, learner_id)` trong Enrollment, đồng thời thực thi tham chiếu khóa học."
+        },
+        { "id": "db-final-q10-b", "text": "Chuyển `learner_id` vào Course và bỏ nó khỏi Enrollment." },
+        { "id": "db-final-q10-c", "text": "Xóa `course_title` vì không thể lưu giá trị mô tả trong quan hệ." },
+        { "id": "db-final-q10-d", "text": "Chỉ giữ `(learner_id, course_title)` rồi suy ra mã khóa học từ tiêu đề." }
+      ],
+      "correctOptionId": "db-final-q10-a",
+      "explanations": {
+        "db-final-q10-a": "Cách tách lưu phụ thuộc khóa học theo khóa của khóa học và giữ quan hệ đăng ký thông qua course_id.",
+        "db-final-q10-b": "Người học không được định danh bởi khóa học, nên chuyển thuộc tính này làm đổi ngữ nghĩa quan hệ đã cho.",
+        "db-final-q10-c": "Tiêu đề là dữ liệu mô tả hợp lệ; mục tiêu là lưu theo thuộc tính quyết định nó, không phải xóa.",
+        "db-final-q10-d": "Quy tắc đã cho xác định tiêu đề từ course_id, không xác định course_id từ tiêu đề; tiêu đề có thể không duy nhất."
+      }
+    },
+    {
+      "id": "db-final-q11",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "Hai transaction cùng kiểm tra chưa có lượt làm đang hoạt động rồi cùng chèn một hàng. Vì sao chỉ bọc mỗi chuỗi bằng `BEGIN` và `COMMIT` chưa chắc ngăn được hai hàng đang hoạt động?",
+      "options": [
+        { "id": "db-final-q11-a", "text": "Transaction tự động khóa toàn cục cho mọi truy vấn." },
+        {
+          "id": "db-final-q11-b",
+          "text": "Cả hai transaction có thể cùng thấy chưa có hàng trước khi lượt chèn nào commit; bất biến cần được thực thi phù hợp ở database hoặc dùng isolation/retry đúng cách."
+        },
+        { "id": "db-final-q11-c", "text": "PostgreSQL chỉ cho phép một transaction chạy tại một thời điểm." },
+        {
+          "id": "db-final-q11-d",
+          "text": "Transaction thứ hai luôn thấy các hàng chưa commit của transaction thứ nhất."
+        }
+      ],
+      "correctOptionId": "db-final-q11-b",
+      "explanations": {
+        "db-final-q11-a": "BEGIN nhóm thao tác theo transaction nhưng không tự khóa mọi hàng hoặc predicate trước ghi đồng thời.",
+        "db-final-q11-b": "Cuộc đua đọc-rồi-chèn có thể khiến cả hai transaction hành động trên cùng trạng thái chưa có; cần quy tắc duy nhất hoặc isolation mạnh hơn được xử lý đúng.",
+        "db-final-q11-c": "PostgreSQL hỗ trợ transaction đồng thời; transaction không mặc nhiên tuần tự hóa toàn cục.",
+        "db-final-q11-d": "Theo hành vi isolation thông thường của PostgreSQL, thay đổi chưa commit không được transaction khác nhìn thấy như vậy."
+      }
+    },
+    {
+      "id": "db-final-q12",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "Một quy tắc giả định cho phép tối đa một lượt làm đang hoạt động cho mỗi người học và bài kiểm tra. Hai yêu cầu đồng thời tranh chấp sau khi cả hai đều đọc thấy 0 hàng đang hoạt động. Thiết kế nào bảo vệ trực tiếp nhất bất biến chính xác đó?",
+      "options": [
+        { "id": "db-final-q12-a", "text": "Giữ nguyên đọc-rồi-chèn và giả định yêu cầu sẽ đến tuần tự." },
+        { "id": "db-final-q12-b", "text": "Thử lại mọi lỗi database cho đến khi lệnh chèn thành công." },
+        {
+          "id": "db-final-q12-c",
+          "text": "Tạo unique partial index trên `(learner_id, quiz_id)` cho hàng có status là active rồi xử lý xung đột mong đợi."
+        },
+        { "id": "db-final-q12-d", "text": "Dùng transaction nhưng bỏ mọi ràng buộc và xử lý xung đột." }
+      ],
+      "correctOptionId": "db-final-q12-c",
+      "explanations": {
+        "db-final-q12-a": "Yêu cầu đồng thời có thể chồng lấn; chính tình huống đã cho cho thấy không thể giả định thứ tự đến.",
+        "db-final-q12-b": "Thử lại mù mọi lỗi database có thể che giấu lỗi không liên quan và không làm bất biến bền vững.",
+        "db-final-q12-c": "Quy tắc duy nhất một phần mã hóa đúng predicate active, khiến tối đa một hàng khớp được commit; ứng dụng có thể xử lý riêng xung đột đó.",
+        "db-final-q12-d": "Chỉ dùng transaction vẫn có thể không ngăn hai lần đọc cùng thấy trạng thái chưa có."
+      }
+    },
+    {
+      "id": "db-final-q13",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "Cách hiểu an toàn nhất về index và kế hoạch `EXPLAIN` là gì?",
+      "options": [
+        {
+          "id": "db-final-q13-a",
+          "text": "Thêm bất kỳ index nào cũng bảo đảm planner sẽ dùng nó và bỏ mọi bước sort."
+        },
+        { "id": "db-final-q13-b", "text": "Kế hoạch từ fixture nhỏ dự đoán chính xác latency production." },
+        { "id": "db-final-q13-c", "text": "Index làm hàng trả về đúng ngay cả khi predicate của truy vấn sai." },
+        {
+          "id": "db-final-q13-d",
+          "text": "Planner so sánh các đường thực thi dựa trên thống kê và chi phí; hãy kiểm tra plan cùng kết quả trên dữ liệu đại diện trước khi kết luận hẹp."
+        }
+      ],
+      "correctOptionId": "db-final-q13-d",
+      "explanations": {
+        "db-final-q13-a": "Planner có thể chọn sequential scan, và index có thể không đáp ứng thứ tự truy vấn yêu cầu.",
+        "db-final-q13-b": "Fixture nhỏ và một kế hoạch không đại diện cho dữ liệu production, trạng thái cache, cấu hình hay workload.",
+        "db-final-q13-c": "Index thay đổi đường truy cập dữ liệu, không sửa logic truy vấn sai.",
+        "db-final-q13-d": "Kế hoạch phụ thuộc chi phí, phiên bản và dữ liệu; bằng chứng đại diện giúp tránh biến quan sát cục bộ thành cam kết phổ quát."
+      }
+    },
+    {
+      "id": "db-final-q14",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "Trên bảng tiến độ chứa dữ liệu kiểm thử, truy vấn lọc `user_id` và `state`, sắp theo `id`, và trả cùng 25 bản ghi trước/sau khi thêm index `(user_id, state)`. `EXPLAIN ANALYZE` đổi từ sequential scan kèm sort sang bitmap index/heap scan kèm sort. Kết luận nào được bằng chứng hỗ trợ?",
+      "options": [
+        {
+          "id": "db-final-q14-a",
+          "text": "Trong lần chạy này index giúp tìm hàng khớp, vẫn cần sort theo `id`, và chưa chứng minh tăng tốc production."
+        },
+        { "id": "db-final-q14-b", "text": "Index đã bỏ nhu cầu sort dù plan vẫn hiển thị Sort." },
+        { "id": "db-final-q14-c", "text": "Số hàng giống nhau chứng minh ý nghĩa nghiệp vụ của bộ lọc là đúng." },
+        { "id": "db-final-q14-d", "text": "Mọi triển khai có index này đều phải dùng bitmap scan." }
+      ],
+      "correctOptionId": "db-final-q14-a",
+      "explanations": {
+        "db-final-q14-a": "Đây là thay đổi plan/kết quả đã quan sát và là nhận định có phạm vi phù hợp với fixture nhỏ cố định.",
+        "db-final-q14-b": "Plan đã cho vẫn có Sort, nên index không đáp ứng thứ tự đó trong lần chạy này.",
+        "db-final-q14-c": "Số hàng trùng nhau không xác nhận ý nghĩa sản phẩm của predicate hay chứng minh mọi hàng liên quan đều đúng.",
+        "db-final-q14-d": "Lựa chọn của planner phụ thuộc dữ liệu, thống kê, phiên bản, cấu hình và chi phí; một kết quả không phải quy luật phổ quát."
+      }
+    },
+    {
+      "id": "db-final-q15",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "Truy vấn nên xử lý giá trị tìm kiếm do người dùng nhập và trường sắp xếp do người dùng chọn như thế nào?",
+      "options": [
+        {
+          "id": "db-final-q15-a",
+          "text": "Nối cả hai chuỗi vào SQL vì chỉ cần escape dấu nháy là an toàn ở mọi vị trí SQL."
+        },
+        {
+          "id": "db-final-q15-b",
+          "text": "Bind giá trị tìm kiếm như dữ liệu và ánh xạ lựa chọn sắp xếp qua một allow-list SQL cố định."
+        },
+        {
+          "id": "db-final-q15-c",
+          "text": "Bind tên bảng như một giá trị nhưng nội suy chuỗi tìm kiếm thành cấu trúc SQL."
+        },
+        { "id": "db-final-q15-d", "text": "Xóa toàn bộ dấu câu khỏi đầu vào rồi cho rằng phần còn lại an toàn." }
+      ],
+      "correctOptionId": "db-final-q15-b",
+      "explanations": {
+        "db-final-q15-a": "Escape không thay thế parameter binding, và identifier/keyword không phải giá trị bind thông thường.",
+        "db-final-q15-b": "Parameter giữ giá trị tách khỏi cú pháp SQL; identifier và hướng sắp xếp cần ánh xạ hữu hạn, đáng tin.",
+        "db-final-q15-c": "Tham số SQL biểu diễn giá trị, không phải identifier bảng, và dữ liệu người dùng không được trở thành cú pháp SQL.",
+        "db-final-q15-d": "Lọc đầu vào có thể làm đổi dữ liệu hợp lệ và không xác lập cấu trúc truy vấn an toàn."
+      }
+    },
+    {
+      "id": "db-final-q16",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "Một người học đã đăng nhập yêu cầu bản ghi tiến độ và gửi `userId=OTHER` trong nội dung yêu cầu. Server nên làm gì để giữ ranh giới sở hữu?",
+      "options": [
+        { "id": "db-final-q16-a", "text": "Dùng userId gửi lên nếu body là JSON hợp lệ." },
+        { "id": "db-final-q16-b", "text": "Dùng book slug của route làm định danh người dùng." },
+        {
+          "id": "db-final-q16-c",
+          "text": "Lấy user ID từ session đã xác thực và giới hạn thao tác đọc/cập nhật theo người dùng đó."
+        },
+        { "id": "db-final-q16-d", "text": "Chấp nhận session user hoặc userId gửi lên, tùy tài khoản nào có bản ghi." }
+      ],
+      "correctOptionId": "db-final-q16-c",
+      "explanations": {
+        "db-final-q16-a": "JSON hợp lệ chỉ xác lập định dạng yêu cầu; nó không cho phép body chọn tài khoản khác.",
+        "db-final-q16-b": "Book slug định danh nội dung, không định danh tài khoản đã xác thực.",
+        "db-final-q16-c": "Server lấy identity từ session và dùng identity đó trong thao tác dữ liệu.",
+        "db-final-q16-d": "Cho phép một trong hai nguồn sẽ để client chọn hoặc dò bản ghi của người dùng khác."
+      }
+    },
+    {
+      "id": "db-final-q17",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "Trình tự nào thể hiện tốt nhất cách thay đổi expand, migrate, contract khi phiên bản ứng dụng cũ và mới có thể chồng lấn?",
+      "options": [
+        { "id": "db-final-q17-a", "text": "Xóa cột cũ, triển khai mã mới rồi backfill giá trị vào cột đã xóa." },
+        { "id": "db-final-q17-b", "text": "Backfill một lần, contract ngay và giả định writer cũ đã dừng." },
+        { "id": "db-final-q17-c", "text": "Triển khai mã mới trước schema nó cần rồi loại mọi đường rollback." },
+        {
+          "id": "db-final-q17-d",
+          "text": "Mở rộng tương thích, triển khai mã chịu được dữ liệu trung gian, migrate, ngừng writer cũ, rồi backfill và kiểm tra lần cuối trước khi contract."
+        }
+      ],
+      "correctOptionId": "db-final-q17-d",
+      "explanations": {
+        "db-final-q17-a": "Thay đổi phá hủy ngay từ đầu có thể làm hỏng mã cũ và không thể backfill vào cột đã bị xóa.",
+        "db-final-q17-b": "Writer cũ còn chạy có thể tạo giá trị thiếu mới sau lần backfill duy nhất.",
+        "db-final-q17-c": "Mã mới có thể lỗi trước khi schema tồn tại; bỏ đường rollback chưa được rà soát sẽ tăng rủi ro.",
+        "db-final-q17-d": "Trình tự này nêu rõ tính tương thích qua trạng thái trung gian, sau đó dừng ghi từ phiên bản cũ và backfill, kiểm tra lần cuối trước khi áp dụng contract chặt hơn."
+      }
+    },
+    {
+      "id": "db-final-q18",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "Cột `slug` cho phép NULL đã được backfill và kiểm tra, nhưng phiên bản N vẫn chạy và có thể chèn hàng thiếu slug. Cần làm gì trước khi đặt cột thành NOT NULL?",
+      "options": [
+        {
+          "id": "db-final-q18-a",
+          "text": "Giữ cột nullable đến khi ngừng writer cũ, rồi kiểm tra và backfill/validate lại mọi giá trị thiếu mới."
+        },
+        {
+          "id": "db-final-q18-b",
+          "text": "Đặt NOT NULL ngay vì lần backfill trước chứng minh mọi lần ghi sau sẽ hợp lệ."
+        },
+        { "id": "db-final-q18-c", "text": "Giả định phiên bản N tự suy ra trường mới từ tiêu đề." },
+        { "id": "db-final-q18-d", "text": "Rollback mã ứng dụng sẽ tự xóa cột và khôi phục mọi giá trị trước đó." }
+      ],
+      "correctOptionId": "db-final-q18-a",
+      "explanations": {
+        "db-final-q18-a": "Writer cũ còn hoạt động có thể tạo NULL mới sau backfill; hãy ngừng writer đó rồi kiểm tra lại invariant trước khi contract.",
+        "db-final-q18-b": "Snapshot quá khứ không bảo đảm các lần ghi cũ đang đồng thời chạy đã dừng tạo giá trị thiếu.",
+        "db-final-q18-c": "Phiên bản cũ không biết cột mới nên không thể giả định nó sẽ điền giá trị.",
+        "db-final-q18-d": "Rollback mã ứng dụng không tự đảo thay đổi schema hoặc tái tạo trạng thái dữ liệu cũ."
+      }
+    },
+    {
+      "id": "db-final-q19",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "Phát biểu nào mô tả chính xác archive custom-format của `pg_dump` PostgreSQL?",
+      "options": [
+        {
+          "id": "db-final-q19-a",
+          "text": "Đây là bản sao hoàn chỉnh của role, tablespace, cấu hình host và mọi database trong cluster."
+        },
+        {
+          "id": "db-final-q19-b",
+          "text": "Đây là archive logic cho một database, có thể kiểm tra/phục hồi bằng `pg_restore`; đối tượng toàn cluster cần xử lý riêng."
+        },
+        {
+          "id": "db-final-q19-c",
+          "text": "Chỉ cần tạo archive là chứng minh point-in-time recovery đã được cấu hình."
+        },
+        {
+          "id": "db-final-q19-d",
+          "text": "Có thể restore an toàn archive không rõ nguồn vì custom archive không thể chạy mã."
+        }
+      ],
+      "correctOptionId": "db-final-q19-b",
+      "explanations": {
+        "db-final-q19-a": "Archive `pg_dump` bao phủ một database và không gồm role/tablespace toàn cluster, cấu hình host hay mọi database.",
+        "db-final-q19-b": "Custom format dành cho `pg_restore`; cần xem xét riêng các đối tượng toàn cục bị bỏ khỏi dump một database.",
+        "db-final-q19-c": "PITR cần quy trình base backup/WAL và thử phục hồi khác; chỉ archive logic không cấu hình được nó.",
+        "db-final-q19-d": "PostgreSQL cảnh báo restore có thể thực thi mã do superuser nguồn lựa chọn, vì vậy độ tin cậy của nguồn rất quan trọng."
+      }
+    },
+    {
+      "id": "db-final-q20",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "Một lần restore tổng hợp nhỏ khớp số hàng, nhưng nhóm chưa kiểm tra quan hệ khóa ngoại, bản sao ngoài host, thời gian restore hay WAL recovery. Báo cáo nào được bằng chứng hỗ trợ?",
+      "options": [
+        { "id": "db-final-q20-a", "text": "Kết quả chứng minh phục hồi toàn cluster và RPO production." },
+        { "id": "db-final-q20-b", "text": "Kết quả chứng minh PITR và RTO production vì một lần restore đã hoàn tất." },
+        {
+          "id": "db-final-q20-c",
+          "text": "Chỉ báo cáo các hàng/số lượng tổng hợp đã restore; kiểm tra quan hệ và chạy bài phục hồi đại diện riêng trước khi đưa ra kết luận rộng hơn."
+        },
+        { "id": "db-final-q20-d", "text": "Coi kiểm tra quan hệ không cần thiết vì số hàng đã khớp." }
+      ],
+      "correctOptionId": "db-final-q20-c",
+      "explanations": {
+        "db-final-q20-a": "Bài thử không phục hồi đối tượng toàn cluster hay xác thực artifact ngoài host, và cũng không định nghĩa/thử RPO.",
+        "db-final-q20-b": "Bài thử không dùng WAL recovery hoặc một diễn tập phục hồi có đo thời gian đại diện, nên không hỗ trợ hai kết luận đó.",
+        "db-final-q20-c": "Phát biểu cần khớp bằng chứng: lần thử chỉ hỗ trợ các hàng tổng hợp và số lượng đã kiểm tra; quan hệ và mục tiêu vận hành cần phép thử riêng.",
+        "db-final-q20-d": "Số lượng hàng khớp vẫn có thể đi cùng quan hệ sai hoặc thiếu, nên quan hệ là một phần của trạng thái mong đợi."
+      }
+    }
+  ]
+}

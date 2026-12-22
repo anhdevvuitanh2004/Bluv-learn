@@ -1,0 +1,184 @@
+---
+title: "Phép tổng hợp"
+summary: "Đếm đúng đối tượng theo từng nhóm mà không làm mất nhóm rỗng hoặc phóng đại chỉ số."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["03-filtering-sorting-and-joins"]
+tags: ["database", "sql", "aggregation", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/tutorial-agg.html", "https://www.postgresql.org/docs/18/functions-aggregate.html", "https://www.postgresql.org/docs/18/queries-table-expressions.html"]
+sourceHash: "743a3cd5d8bfb21109fe7be249b3b5fa2991a82a70b075fa52eea9d5b070e226"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài học này, bạn có thể nêu một hàng kết quả tổng hợp đại diện cho điều gì, nhóm dữ liệu đã nối theo đơn vị đó, đếm khóa con không-null để nhóm rỗng thành số không và giải thích vì sao COUNT(*) có thể trả một cho bảng cha không có bảng con khớp sau outer join. Bạn phân biệt được WHERE lọc hàng đầu vào trước khi nhóm với HAVING lọc nhóm đã tính xong.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Phép tổng hợp nén nhiều hàng đầu vào thành bản tóm tắt. Trước khi chọn COUNT, SUM, AVG, MIN hay MAX, hãy quyết định một hàng kết quả đại diện cho điều gì và một đơn vị được đếm là gì. “Số bài đã hoàn thành trong mỗi sách” là một hàng cho mỗi sách và đếm danh tính bài học đã hoàn thành; đó không phải số hàng sau nối, sự kiện tiến độ, người học hay tổng bài nếu truy vấn không làm cho các đơn vị ấy trùng nhau.
+
+GROUP BY tạo một nhóm cho mỗi tổ hợp giá trị phân nhóm riêng biệt. Sau đó phép tổng hợp đọc các hàng trong từng nhóm và tạo một kết quả cho nhóm ấy. Nếu truy vấn chỉ bắt đầu từ các hàng hoàn thành, sách không có lượt hoàn thành sẽ không có hàng đầu vào và vì thế không có nhóm để hiển thị. Muốn báo số không, hãy bắt đầu từ toàn bộ danh mục sách rồi left join bài học và phần hoàn thành của người học được chọn.
+
+Outer join tạo hàng mở rộng bằng null khi bảng cha không có kết quả khớp. PostgreSQL COUNT(*) đếm các hàng đầu vào, kể cả hàng cha được giữ lại ấy. COUNT(expression) chỉ đếm hàng có biểu thức khác null. Vì vậy hãy đếm khóa con như c.lesson_id để báo số không khi không có lượt hoàn thành khớp. COUNT(l.lesson_id) trả lời câu hỏi khác: mỗi sách có bao nhiêu bài. Hãy chọn biểu thức đại diện đúng đơn vị của chỉ số.
+
+Các phép nối có thể nhân số hàng trước khi nhóm. Nếu một bài có nhiều hàng sự kiện hoàn thành, đếm mã sự kiện là đếm sự kiện chứ không phải số bài duy nhất. Nối hai quan hệ một-nhiều độc lập có thể nhân cả hai phía. Trước tiên hãy xem các hàng do FROM và JOIN tạo ra rồi mới chọn chỉ số. Nếu quy tắc nghiệp vụ yêu cầu danh tính bài duy nhất, hãy đếm danh tính ấy hoặc tổng hợp trước theo đơn vị phù hợp; đừng dùng DISTINCT như miếng vá mù quáng.
+
+WHERE lọc hàng đầu vào trước khi tính nhóm, nên điều kiện cấp hàng như phạm vi người dùng lấy từ phiên phải đặt ở đó. HAVING lọc nhóm sau khi tổng hợp, chẳng hạn chỉ giữ sách có ít nhất một lượt hoàn thành. Đưa điều kiện phía con từ ON sang WHERE của left join có thể làm mất nhóm bằng không. Chuyển điều kiện nhóm sang WHERE không tương đương vì WHERE không thể đánh giá tổng hợp của nhóm chưa được tạo.
+
+<h2 id="contextual-worked-example">Ví dụ có bối cảnh</h2>
+
+Bảng điều khiển hỏi “U1 đã hoàn thành bao nhiêu bài trong mỗi sách?” Danh mục có B1 gồm L1 và L2, B2 gồm L3. U1 hoàn thành L1 và L2; L3 chưa có lượt hoàn thành.
+
+Đơn vị hàng là một sách. Bắt đầu từ books để giữ B2. Nối lessons theo danh tính sách, sau đó nối chỉ các hàng hoàn thành của U1 trong điều kiện ON. Nhóm theo khóa sách. COUNT(c.lesson_id) trả hai cho B1 và không cho B2 vì khóa hoàn thành bị null trong hàng outer join.
+
+Bây giờ so sánh các chỉ số trên B2: COUNT(*) là một hàng sau phép nối, COUNT(l.lesson_id) là một bài trong danh mục, còn COUNT(c.lesson_id) là không bài nào đã hoàn thành. Không có phép đếm nào “đúng” trong mọi tình huống; chỉ biểu thức cuối trả lời câu hỏi của bảng điều khiển.
+
+Nếu màn hình sản phẩm phải ẩn sách không có bài hoàn thành, thêm HAVING COUNT(c.lesson_id) > 0. Hãy coi đó là quy tắc sản phẩm riêng. Không thêm điều kiện ấy vào bản tóm tắt mọi sách khi số không có ý nghĩa.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Chỉ dùng hàng dữ liệu tổng hợp trong lab PostgreSQL 18.7 cô lập. Trước mỗi truy vấn, hãy ghi đơn vị hàng, đơn vị chỉ số và giá trị dự đoán cho B1/B2. B1 có hai bài với lượt hoàn thành U1; B2 có một bài nhưng chưa hoàn thành.
+
+Khởi động container tạm thời, không công bố cổng và không có mạng bên ngoài:
+
+```sh
+docker run --detach --rm --network none --name bluv-db04-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db04_lab postgres:18.7
+```
+
+Đợi sẵn sàng rồi mở psql bên trong container:
+
+```sh
+docker exec bluv-db04-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db04_lab
+docker exec --interactive --tty bluv-db04-lab psql --username=postgres --dbname=bluv_db04_lab
+```
+
+Kiểm tra current_database() là bluv_db04_lab và version() bắt đầu bằng PostgreSQL 18.7. Nếu không, thoát bằng \q và chỉ dừng bluv-db04-lab.
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version, inet_server_addr() AS tcp_address;
+```
+
+Tạo danh mục và fixture tiến độ:
+
+```sql
+CREATE TABLE books (
+    book_id text PRIMARY KEY,
+    title text NOT NULL
+);
+
+CREATE TABLE lessons (
+    lesson_id text PRIMARY KEY,
+    book_id text NOT NULL REFERENCES books (book_id),
+    title text NOT NULL
+);
+
+CREATE TABLE lesson_completions (
+    user_id text NOT NULL,
+    lesson_id text NOT NULL REFERENCES lessons (lesson_id),
+    completed_at date NOT NULL,
+    PRIMARY KEY (user_id, lesson_id)
+);
+
+INSERT INTO books (book_id, title) VALUES
+    ($$B1$$, $$Database basics$$),
+    ($$B2$$, $$Query practice$$);
+
+INSERT INTO lessons (lesson_id, book_id, title) VALUES
+    ($$L1$$, $$B1$$, $$Relations$$),
+    ($$L2$$, $$B1$$, $$Keys$$),
+    ($$L3$$, $$B2$$, $$Joins$$);
+
+INSERT INTO lesson_completions (user_id, lesson_id, completed_at) VALUES
+    ($$U1$$, $$L1$$, DATE $$2026-12-01$$),
+    ($$U1$$, $$L2$$, DATE $$2026-12-02$$);
+```
+
+Trả về một hàng tóm tắt cho mỗi sách. Trong truy vấn máy chủ thật, phạm vi người dùng lấy từ phiên đã xác thực; ở đây đó là fixture tổng hợp U1:
+
+```sql
+SELECT b.book_id, COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c
+  ON c.lesson_id = l.lesson_id
+ AND c.user_id = $$U1$$
+GROUP BY b.book_id
+ORDER BY b.book_id;
+```
+
+Dự đoán B1=2 và B2=0. Sau đó kiểm tra vì sao ba phép đếm sau khác nhau tại B2:
+
+```sql
+SELECT b.book_id,
+       COUNT(*) AS joined_rows,
+       COUNT(l.lesson_id) AS lessons_in_book,
+       COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c
+  ON c.lesson_id = l.lesson_id
+ AND c.user_id = $$U1$$
+GROUP BY b.book_id
+ORDER BY b.book_id;
+```
+
+So sánh hai biến thể có chủ ý. Chuyển c.user_id = U1 vào WHERE: B2 biến mất vì hàng hoàn thành mở rộng bằng null không đạt điều kiện. Giữ phép nối đúng nhưng dùng HAVING COUNT(c.lesson_id) > 0: B2 bị ẩn một cách có chủ ý sau khi nhóm. Hãy giải thích vì sao cách đầu thay hàng đầu vào còn cách sau lọc nhóm đã hoàn thành.
+
+```sql
+SELECT b.book_id, COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c ON c.lesson_id = l.lesson_id
+WHERE c.user_id = $$U1$$
+GROUP BY b.book_id
+ORDER BY b.book_id;
+
+SELECT b.book_id, COUNT(c.lesson_id) AS completed_lessons
+FROM books AS b
+LEFT JOIN lessons AS l ON l.book_id = b.book_id
+LEFT JOIN lesson_completions AS c
+  ON c.lesson_id = l.lesson_id
+ AND c.user_id = $$U1$$
+GROUP BY b.book_id
+HAVING COUNT(c.lesson_id) > 0
+ORDER BY b.book_id;
+```
+
+Ghi ba kết quả và lý do hàng B2 có mặt hoặc bị loại. Xong thì thoát psql bằng \q và chỉ dừng container dùng cho lab này.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Sản phẩm gồm ghi chú về chỉ số và ba bảng kết quả. Truy vấn mọi sách đạt khi trả B1=2 và B2=0. Trên B2, truy vấn chẩn đoán phải phân biệt joined_rows=1, lessons_in_book=1 và completed_lessons=0. Biến thể WHERE chỉ trả B1; biến thể HAVING cũng chỉ trả B1 nhưng vì lý do khác: nó loại một nhóm sau khi tổng hợp.
+
+Nếu thiếu B2 trong kết quả tất cả sách, kiểm tra truy vấn có bắt đầu từ books không và điều kiện phía con có bị đặt trong WHERE không. Nếu B2 có một lượt hoàn thành, kiểm tra xem bạn đếm COUNT(*) hay khóa bài thay vì khóa hoàn thành có thể null. Nếu B1 quá cao, so hàng trước khi nhóm với danh tính người/bài duy nhất và kiểm tra phép nối có nhân hàng không.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Sách không có lượt hoàn thành bị thiếu.** Truy vấn bắt đầu từ hàng hoàn thành hoặc lọc hàng con null trong WHERE. Bắt đầu từ danh mục sách, left join bảng con và giữ điều kiện khớp trong ON.
+- **Số không bị báo thành một.** COUNT(*) đã đếm hàng cha được giữ lại. Hãy đếm khóa con có thể null.
+- **Số bài trong sách bị nhầm thành số bài hoàn thành.** COUNT(l.lesson_id) đo bài trong danh mục. Muốn đếm lượt hoàn thành hãy dùng c.lesson_id.
+- **Số đếm tăng sau khi nối thêm bảng.** Kiểm tra hàng trước khi nhóm và nêu rõ mỗi hàng sau nối đại diện cho gì. Chỉ tổng hợp trước hoặc đếm danh tính riêng sau khi đã chứng minh ngữ nghĩa.
+- **Điều kiện tổng hợp được đặt trong WHERE.** WHERE chạy trước khi tạo nhóm. Dùng HAVING cho điều kiện trên số tổng hợp và giữ điều kiện hàng ở WHERE hoặc ON.
+
+<h2 id="recap-reflection">Ôn tập và chuyển giao</h2>
+
+Mỗi phép tổng hợp cần có đơn vị rõ ràng. Bắt đầu từ các nhóm phải xuất hiện, nối đúng hàng, đếm khóa khác null phù hợp và dùng WHERE cho hàng đầu vào, HAVING cho nhóm đã tính. Kiểm tra tổng bằng cách đối chiếu danh tính trong dữ liệu nguồn.
+
+Chuyển giao: hãy báo số người học đang hoạt động theo từng khóa khi có khóa chưa có ai. Quan hệ nào cung cấp các nhóm? COUNT nên đo khóa nào? Khi nào HAVING là phù hợp?
+
+<h2 id="working-with-ai-agents">Làm việc với AI agent</h2>
+
+Agent có thể đếm hàng sau nối thay vì đối tượng được yêu cầu, bỏ nhóm không có hàng con, đặt điều kiện bảng con trong WHERE sau left join hoặc khẳng định COUNT(*) trả không khi phép nối giữ một hàng. Hãy yêu cầu agent nêu đơn vị hàng, đơn vị chỉ số, lực lượng quan hệ và cách xử lý nhóm rỗng, rồi đối chiếu từng con số với fixture.
+
+Prompt/spec mẫu:
+
+> Với B1/B2, các bài L1/L2 thuộc B1 và L3 thuộc B2, cùng lượt hoàn thành U1 chỉ cho L1/L2, hãy viết truy vấn PostgreSQL đếm bài hoàn thành theo sách kể cả số không. Giải thích biểu thức COUNT, vì sao phạm vi người dùng nằm trong điều kiện nối con, COUNT(*) khác gì trên hàng không khớp và HAVING sẽ thay đổi điều gì. Đối chiếu thủ công từng sách.
+
+<h2 id="sources">Nguồn</h2>
+
+- [PostgreSQL 18 Tutorial: Aggregate Functions](https://www.postgresql.org/docs/18/tutorial-agg.html), §2.7 — một kết quả mỗi nhóm và vai trò khác nhau của WHERE, HAVING.
+- [PostgreSQL 18: Aggregate Functions](https://www.postgresql.org/docs/18/functions-aggregate.html), §9.21 — COUNT(*) đếm hàng đầu vào; COUNT(expression) đếm hàng mà biểu thức khác null.
+- [PostgreSQL 18: Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html), §7.2.3 — cách xử lý GROUP BY và HAVING.
+
+Các nguồn đã được mở và đối chiếu ngày 2026-12-16. Lab dùng PostgreSQL 18.7. Ví dụ chỉ dạy hành vi PostgreSQL và không khẳng định tính tương thích SQL-standard chưa được kiểm chứng.

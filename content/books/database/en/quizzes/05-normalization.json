@@ -1,0 +1,135 @@
+{
+  "id": "database-05-normalization",
+  "lessonId": "05-normalization",
+  "questions": [
+    {
+      "id": "db05-q01",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "What does a functional dependency X → Y mean?",
+      "options": [
+        { "id": "db05-q01-a", "text": "Each value of X occurs in exactly one row." },
+        { "id": "db05-q01-b", "text": "In every legal relation state, rows that agree on X also agree on Y." },
+        { "id": "db05-q01-c", "text": "The current sample happens to show the same Y for each observed X." },
+        { "id": "db05-q01-d", "text": "Every attribute in Y must be a primary key." }
+      ],
+      "correctOptionId": "db05-q01-b",
+      "explanations": {
+        "db05-q01-a": "A determinant can repeat in many rows; it only requires one Y value for each X value.",
+        "db05-q01-b": "This is the rule over all legal states: equal X values imply equal Y values.",
+        "db05-q01-c": "A current sample may agree by chance and cannot establish the business rule for future legal states.",
+        "db05-q01-d": "The dependent attributes need not be keys; a key is a determinant that determines the whole row."
+      }
+    },
+    {
+      "id": "db05-q02",
+      "lessonId": "05-normalization",
+      "type": "scenario",
+      "prompt": "EnrollmentCourse stores U1/C1 and U2/C1 with the title Databases. An operator changes only U1's copy to Database Systems. Which anomaly is demonstrated?",
+      "options": [
+        {
+          "id": "db05-q02-a",
+          "text": "An update anomaly: two rows now assert conflicting titles for the same course."
+        },
+        { "id": "db05-q02-b", "text": "An insertion anomaly: the table cannot accept a new learner." },
+        { "id": "db05-q02-c", "text": "A deletion anomaly: no course row can be deleted." },
+        { "id": "db05-q02-d", "text": "A lossless decomposition: the update created a new relation." }
+      ],
+      "correctOptionId": "db05-q02-a",
+      "explanations": {
+        "db05-q02-a": "The title is copied across enrollment rows, and changing only one copy makes the fact inconsistent.",
+        "db05-q02-b": "The scenario changes an existing fact; it does not attempt to add a learner.",
+        "db05-q02-c": "No row was deleted, so the loss of a fact is not the symptom here.",
+        "db05-q02-d": "No decomposition occurred; the relation now contains conflicting copies."
+      }
+    },
+    {
+      "id": "db05-q03",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Given (learner_id, course_id) → course_title and course_id → course_title, which assumption lets the first pair identify an enrollment while course_id alone does not?",
+      "options": [
+        {
+          "id": "db05-q03-a",
+          "text": "A course can have many learners, but there is at most one enrollment per learner/course pair; course_id alone therefore does not identify one enrollment."
+        },
+        { "id": "db05-q03-b", "text": "Every course title is unique across all courses." },
+        { "id": "db05-q03-c", "text": "Learner IDs are allowed to be null." },
+        { "id": "db05-q03-d", "text": "An enrollment has no course identifier." }
+      ],
+      "correctOptionId": "db05-q03-a",
+      "explanations": {
+        "db05-q03-a": "The learner/course pair identifies at most one enrollment, while several learners may share one course_id; the course_id determines the title, not the enrollment.",
+        "db05-q03-b": "A unique title is neither stated nor needed to identify an enrollment.",
+        "db05-q03-c": "Nullability does not determine whether a course identifies an enrollment.",
+        "db05-q03-d": "The example explicitly includes course_id in the enrollment key."
+      }
+    },
+    {
+      "id": "db05-q04",
+      "lessonId": "05-normalization",
+      "type": "scenario",
+      "prompt": "Enrollment has U1/C1 and U2/C1; Course has one C1 title and one C2 title. Which join reconstructs the original enrollment/title rows without inventing learner-course pairs?",
+      "options": [
+        { "id": "db05-q04-a", "text": "Join Enrollment to Course on course_id." },
+        { "id": "db05-q04-b", "text": "Join every Learner row to every Course row, then remove duplicate titles." },
+        {
+          "id": "db05-q04-c",
+          "text": "Join Enrollment to Course on course_title even though Enrollment has no title."
+        },
+        { "id": "db05-q04-d", "text": "Join Learner to Course on learner_id = course_id." }
+      ],
+      "correctOptionId": "db05-q04-a",
+      "explanations": {
+        "db05-q04-a": "Enrollment records the real association, and course_id retrieves exactly its one Course fact.",
+        "db05-q04-b": "A cross join invents combinations that were not enrollments; deduplicating titles cannot restore the associations.",
+        "db05-q04-c": "The join key is absent from Enrollment and cannot represent the course relationship.",
+        "db05-q04-d": "The identifiers represent different entities and are not stated to share values."
+      }
+    },
+    {
+      "id": "db05-q05",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "What does dependency preservation ask after decomposition?",
+      "options": [
+        { "id": "db05-q05-a", "text": "Whether the original rows can be reconstructed without extra associations." },
+        {
+          "id": "db05-q05-b",
+          "text": "Whether each required dependency can be checked using the decomposed relations without rebuilding the full join."
+        },
+        { "id": "db05-q05-c", "text": "Whether each relation contains exactly one row." },
+        { "id": "db05-q05-d", "text": "Whether the original table name remains unchanged." }
+      ],
+      "correctOptionId": "db05-q05-b",
+      "explanations": {
+        "db05-q05-a": "That describes lossless reconstruction, a separate property.",
+        "db05-q05-b": "Dependency preservation concerns checking the required rules locally after a split.",
+        "db05-q05-c": "The number of rows is unrelated to whether dependencies are locally enforceable.",
+        "db05-q05-d": "Names do not establish whether a rule can be checked without joining."
+      }
+    },
+    {
+      "id": "db05-q06",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "Why should a designer not infer a functional dependency from a few matching sample rows?",
+      "options": [
+        {
+          "id": "db05-q06-a",
+          "text": "A sample can agree by chance; the dependency must come from a rule for every legal state."
+        },
+        { "id": "db05-q06-b", "text": "A dependency is valid only if the table has a foreign key." },
+        { "id": "db05-q06-c", "text": "Dependencies describe the sort order of the rows." },
+        { "id": "db05-q06-d", "text": "Any two matching rows violate a functional dependency." }
+      ],
+      "correctOptionId": "db05-q06-a",
+      "explanations": {
+        "db05-q06-a": "Observed agreement does not prove that future legal states must follow the same rule.",
+        "db05-q06-b": "A functional dependency is a data-design rule and is not defined by the presence of a foreign key.",
+        "db05-q06-c": "Dependencies constrain values, not output order.",
+        "db05-q06-d": "Matching determinant values with matching dependent values satisfy, rather than violate, the rule."
+      }
+    }
+  ]
+}

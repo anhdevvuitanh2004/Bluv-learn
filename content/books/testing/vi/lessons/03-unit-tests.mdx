@@ -1,0 +1,70 @@
+---
+title: "Kiểm thử đơn vị"
+summary: "Kiểm tra một quy tắc tập trung ở ranh giới có chủ đích bằng đầu vào và kết quả được suy luận độc lập."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["01-the-value-of-feedback", "02-requirements-to-cases-and-boundaries"]
+tags: ["testing", "unit-tests", "vitest"]
+lastVerified: "2026-12-17"
+sources: ["https://vitest.dev/guide/learn/writing-tests", "https://vitest.dev/guide/learn/setup-teardown"]
+sourceHash: "0923bb193c8745e27ff81a202c1a7d26648a8b4b91022f3b88a038bf0532b1e7"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể xác định ranh giới kiểm thử đơn vị có trọng tâm, tự tính kết quả từ quy tắc mà không dựa vào mã và bao phủ các giá trị đại diện gồm ngưỡng cùng mã định danh không hợp lệ. Đây là bài 3/7; bài dùng kỹ năng thiết kế ca từ bài 2 trước khi kết nối lưu trữ ở bài 4.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Kiểm thử đơn vị kiểm tra một hành vi nhỏ tại ranh giới được chọn để dễ hiểu. “Đơn vị” không có nghĩa mọi hàm phải bị cô lập khỏi tất cả thành phần cộng tác. Ý nghĩa ở đây là bài kiểm thử chủ động kiểm soát hoặc thay thế những thành phần nằm ngoài câu hỏi. Nếu câu hỏi là quy tắc chấm điểm thuần, hãy dùng quy tắc chấm điểm thật với đầu vào trực tiếp; mock nó sẽ loại bỏ chính hành vi cần kiểm tra.
+
+Một kiểm thử đơn vị tốt làm hợp đồng dễ đọc: chuẩn bị đầu vào, gọi hành động rồi so sánh kết quả với kỳ vọng được suy ra từ yêu cầu. Hãy tính kỳ vọng một cách độc lập. Nếu mã dùng `>= 0.7`, đừng lấy kỳ vọng bằng cách gọi lại chính hàm đó; một lỗi chung có thể khiến cả hai cùng khớp.
+
+Xét hợp đồng rõ ràng: trong bài đánh giá mười câu, đạt đúng bảy câu trở lên thì đạt mức mastery. Mốc 6/10, 7/10 và 10/10 lần lượt phân biệt dưới ngưỡng, đúng ngưỡng và trên ngưỡng. Một mã câu hỏi không tồn tại bị từ chối trước khi trả điểm. Ca mã lạ kiểm tra xác thực đầu vào, không kiểm tra so sánh ngưỡng.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Quy tắc là `correctCount >= 7` với tổng mười câu. Tự tính trước: sáu thấp hơn bảy; bảy đạt ngưỡng; mười cũng đạt. Lỗi được cài sẵn đổi toán tử thành `correctCount > 7`. Lỗi này vẫn cho 10/10 đạt nhưng làm 7/10 trượt, nên ca đúng tại ngưỡng rất quan trọng.
+
+Có thể kiểm tra hợp đồng mà không tin vào phần triển khai: đếm câu trả lời khớp rồi so với ngưỡng bảy. Đầu vào hiện rõ, kết quả mong đợi được suy ra từ chính sách, còn từ chối ID lạ là quy tắc xác thực riêng. Unit test nên giữ riêng các khẳng định này để lỗi chấm điểm không bị che bởi một kiểm tra xác thực không liên quan.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: fixture giả lập đầy đủ, không cần môi trường
+
+Đây là bài thực hành giấy hoàn chỉnh. Không cần scaffold, module chấm điểm, lệnh chạy hay tệp sinh thêm.
+
+**Đầu vào đầy đủ:** mười ID câu hỏi hợp lệ là `Q1`–`Q10`. Mỗi câu có lựa chọn `A` và `B`, trong đó `A` đúng cho mọi câu. Hợp đồng: đúng từ bảy câu trở lên thì đạt mastery; có ID câu hỏi không tồn tại thì từ chối bài nộp và không có điểm. Có bốn bài nộp: `S6` chọn `A` cho `Q1`–`Q6` và `B` cho `Q7`–`Q10`; `S7` chọn `A` cho `Q1`–`Q7` và `B` cho `Q8`–`Q10`; `S10` chọn `A` cho cả mười câu; `S-unknown` chọn `A` cho `Q1`–`Q9` và dùng `Q11:A` thay cho `Q10`.
+
+1. Tự tính kết quả điểm/mastery mong đợi cho `S6`, `S7` và `S10`, không xem mã.
+2. Quyết định `S-unknown` có điểm hay không và nêu quy tắc quyết định.
+3. Thay toán tử hợp đồng `>= 7` thành lỗi giả lập `> 7` trên giấy rồi tính lại ba bài hợp lệ.
+4. Ghi ca duy nhất phân biệt hợp đồng với lỗi và giải thích vì sao hai giá trị biên còn lại không phân biệt được.
+
+**Kết quả có thể kiểm tra:** theo hợp đồng, `S6=false`, `S7=true`, `S10=true`; `S-unknown` bị từ chối và không có điểm. Với `> 7`, `S7` đổi thành false nhưng `S6` và `S10` không đổi. Bài đạt khi bảng có đúng các kết quả này và nêu `S7` là ca phân biệt. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Sai ở ca sát ngưỡng.** Tính lại từ quy tắc viết ra thay vì sao chép điều kiện trong mã.
+- **Test kiểm tra lời gọi mock thay vì điểm.** Xem lại câu hỏi; dùng quy tắc thuần thật khi đó chính là đối tượng kiểm tra.
+- **ID lạ bị âm thầm bỏ qua.** So kỳ vọng với hợp đồng rõ ràng; đừng suy đoán từ cách mã hiện hành xử lý.
+- **Test đạt dù lỗi cài sẵn còn đó.** Bổ sung ca ngưỡng hoặc làm rõ khẳng định đầu ra. Giữ nguyên yêu cầu hành vi.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Bảng ca đạt khi từng kết quả mong đợi có căn cứ độc lập và thay đổi từ `>=` sang `>` làm test thất bại. Kiểm thử tập trung cho phản hồi nhanh, cụ thể; nó không chứng minh dữ liệu lưu bền vững, phân quyền tuyến hay hành vi trên trình duyệt.
+
+Chuyển giao: chọn một quy tắc đủ điều kiện thuần có một ranh giới bao gồm và một đầu vào không hợp lệ. Viết hợp đồng trước, tự tính kết quả rồi chọn tập ca nhỏ nhất phân biệt được hành vi.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể sao chép cùng phép so sánh vào cả phần triển khai lẫn kỳ vọng, mock mất quy tắc thuần hoặc bỏ ca đúng ngưỡng. Hãy xem hợp đồng trước, tự tính từng đầu ra và xác nhận lỗi cài sẵn bị phát hiện.
+
+Mẫu yêu cầu:
+
+> Dùng hợp đồng chấm điểm và các ca đã cho. Giải thích mỗi kết quả mong đợi mà không dựa vào logic phần triển khai, rồi đề xuất khẳng định thất bại nếu ngưỡng bao gồm bị đổi thành ngưỡng loại trừ.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — `test`, `expect` và tổ chức ví dụ.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — hook vòng đời để kiểm soát trạng thái kiểm thử. Phiên bản dự án: Vitest 5.1.2.

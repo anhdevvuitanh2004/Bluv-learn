@@ -33,6 +33,29 @@ const forbiddenArtifact = findIsolationViolations(
 );
 assert.match(forbiddenArtifact[0], /S0_FINAL_TEST_EXPLANATION_SENTINEL/);
 
+const standaloneDraftFile = findIsolationViolations(
+  [],
+  [['.next/standalone/content/books/database/en/lessons/01-relational-foundations.mdx', '# draft source']],
+);
+assert.match(standaloneDraftFile.join('\n'), /raw book content path in standalone output/);
+
+const draftBuildTrace = findIsolationViolations(
+  [],
+  [
+    [
+      '.next/server/app/[locale]/books/[slug]/page.js.nft.json',
+      '{"files":["../../../../../../content/books/database/en/lessons/01-relational-foundations.mdx"]}',
+    ],
+  ],
+);
+assert.match(draftBuildTrace.join('\n'), /raw book content path in build artifacts/);
+
+const safeTracingExclusion = findIsolationViolations(
+  [],
+  [['.next/required-server-files.json', '{"outputFileTracingExcludes":{"/*":["./content/books/**/*"]}}']],
+);
+assert.deepEqual(safeTracingExclusion, []);
+
 const answerSentinels = forbiddenMarkers.filter((marker) => marker.startsWith('S0_'));
 assert.equal(answerSentinels.length, 4);
 for (const sentinel of answerSentinels) {
@@ -42,7 +65,24 @@ for (const sentinel of answerSentinels) {
   assert.match(artifact.join('\n'), new RegExp(sentinel));
 }
 
-for (const sentinel of answerSentinels) {
+const s3AnswerCanaries = [
+  'S3_LESSON_QUIZ_CORRECT_SENTINEL',
+  'S3_LESSON_QUIZ_EXPLANATION_SENTINEL',
+  'S3_FINAL_TEST_CORRECT_SENTINEL',
+  'S3_FINAL_TEST_EXPLANATION_SENTINEL',
+];
+for (const canary of s3AnswerCanaries) {
+  for (const artifactPath of [
+    '.next/server/app/[locale]/books/[slug]/lessons/[lesson]/quiz/page.js',
+    '.next/static/chunks/app/[locale]/books/[slug]/lessons/[lesson]/quiz/page.js',
+    '.next/static/chunks/app/[locale]/books/[slug]/lessons/[lesson]/quiz/page.js.map',
+  ]) {
+    const artifact = findIsolationViolations([], [[artifactPath, `generated artifact ${canary}`]]);
+    assert.match(artifact.join('\n'), new RegExp(canary), `${canary} should be rejected in ${artifactPath}`);
+  }
+}
+
+for (const sentinel of [...answerSentinels, ...s3AnswerCanaries]) {
   const forbiddenProductionInput = findIsolationViolations(
     [],
     [],
@@ -52,5 +92,5 @@ for (const sentinel of answerSentinels) {
 }
 
 process.stdout.write(
-  'E2E isolation negative fixtures passed: environment flag, forbidden imports, all four answer sentinels, and production content input rejected.\n',
+  'E2E isolation negative fixtures passed: environment flag, forbidden imports, all eight S0/S3 answer sentinels, draft build files/traces, and production content input rejected.\n',
 );

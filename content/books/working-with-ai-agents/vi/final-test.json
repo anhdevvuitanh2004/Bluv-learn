@@ -1,0 +1,626 @@
+{
+  "id": "working-with-ai-agents-final",
+  "version": "working-with-ai-agents-v1",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-final-q01",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "knowledge",
+      "prompt": "Tác nhân nói một kiểm tra đã qua nhưng không đưa đầu ra. Điều gì đã được xác lập?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q01-a",
+          "text": "Tuyên bố đã xác minh vì nó cụ thể."
+        },
+        {
+          "id": "working-with-ai-agents-final-q01-b",
+          "text": "Chỉ xác lập rằng tác nhân báo kết quả qua; vẫn thiếu bằng chứng lần chạy."
+        },
+        {
+          "id": "working-with-ai-agents-final-q01-c",
+          "text": "Toàn tính năng đúng."
+        },
+        {
+          "id": "working-with-ai-agents-final-q01-d",
+          "text": "Kiểm tra chạy trong checkout hiện tại."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q01-b",
+      "explanations": {
+        "working-with-ai-agents-final-q01-a": "Câu chữ cụ thể không chứng minh kiểm tra đã chạy hay có bằng chứng hỗ trợ.",
+        "working-with-ai-agents-final-q01-b": "Báo cáo không có đầu ra lệnh không chứng minh lần chạy hay phạm vi.",
+        "working-with-ai-agents-final-q01-c": "Báo cáo về một kiểm tra không chứng minh toàn bộ tính năng đúng.",
+        "working-with-ai-agents-final-q01-d": "Không có đầu ra lệnh và chi tiết checkout thì tuyên bố kiểm tra ở checkout hiện tại chưa có căn cứ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q02",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "scenario",
+      "prompt": "Task yêu cầu kích hoạt rõ ràng trước khi hoàn thành. Bằng chứng duy nhất là ảnh chụp sau khi tải trang. Bàn giao nên ghi gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q02-a",
+          "text": "Đã xác minh hoàn thành."
+        },
+        {
+          "id": "working-with-ai-agents-final-q02-b",
+          "text": "Trang đã hiển thị; thao tác kích hoạt và trạng thái lưu chưa xác minh."
+        },
+        {
+          "id": "working-with-ai-agents-final-q02-c",
+          "text": "Người dùng đã kích hoạt điều khiển ngoài ảnh."
+        },
+        {
+          "id": "working-with-ai-agents-final-q02-d",
+          "text": "Mọi trạng thái bài đều đúng."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q02-b",
+      "explanations": {
+        "working-with-ai-agents-final-q02-a": "Ảnh sau khi tải trang không cho thấy thao tác kích hoạt hay tiến độ đã lưu.",
+        "working-with-ai-agents-final-q02-b": "Ảnh chỉ hỗ trợ việc hiển thị, không chứng minh thao tác cần thiết hay lưu trạng thái.",
+        "working-with-ai-agents-final-q02-c": "Ảnh được cung cấp không xác lập thao tác ngoài khung hiển thị.",
+        "working-with-ai-agents-final-q02-d": "Một ảnh chụp không thể xác lập trạng thái lưu của mọi bài."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q03",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "scenario",
+      "prompt": "Người rà thấy câu trả lời trau chuốt nhưng mâu thuẫn yêu cầu được trích. Nên làm gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q03-a",
+          "text": "Ưu tiên câu trả lời trôi chảy."
+        },
+        {
+          "id": "working-with-ai-agents-final-q03-b",
+          "text": "Theo bằng chứng, ghi nhận mâu thuẫn và yêu cầu sửa hoặc làm rõ."
+        },
+        {
+          "id": "working-with-ai-agents-final-q03-c",
+          "text": "Lấy trung bình câu trả lời và yêu cầu."
+        },
+        {
+          "id": "working-with-ai-agents-final-q03-d",
+          "text": "Coi sự tự tin là bằng chứng nguồn ẩn."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q03-b",
+      "explanations": {
+        "working-with-ai-agents-final-q03-a": "Câu chữ trau chuốt không có giá trị hơn yêu cầu được trích đang mâu thuẫn với câu trả lời.",
+        "working-with-ai-agents-final-q03-b": "Quy tắc có nguồn quan trọng hơn văn phong; cần giữ mâu thuẫn hiển thị tới khi giải quyết.",
+        "working-with-ai-agents-final-q03-c": "Lấy trung bình giữa kết luận và yêu cầu che giấu chứ không giải quyết mâu thuẫn.",
+        "working-with-ai-agents-final-q03-d": "Sự tự tin không chứng minh có nguồn ẩn; hãy yêu cầu bằng chứng hoặc làm rõ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q04",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "knowledge",
+      "prompt": "Chi tiết nào thuộc phần phạm vi của hợp đồng nhiệm vụ?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q04-a",
+          "text": "Đường dẫn/công cụ được phép và hành động bị loại trừ."
+        },
+        {
+          "id": "working-with-ai-agents-final-q04-b",
+          "text": "Đoán về chính sách sản phẩm chưa chốt."
+        },
+        {
+          "id": "working-with-ai-agents-final-q04-c",
+          "text": "Đầu ra cuối của lệnh trước khi chạy."
+        },
+        {
+          "id": "working-with-ai-agents-final-q04-d",
+          "text": "Mục tiêu rộng nhưng không có ranh giới."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q04-a",
+      "explanations": {
+        "working-with-ai-agents-final-q04-a": "Phạm vi định nghĩa nhiệm vụ được thao tác ở đâu, bằng cách nào và điều gì bị loại trừ.",
+        "working-with-ai-agents-final-q04-b": "Chính sách chưa chốt là câu hỏi/cổng quyết định, không phải hành động được phép.",
+        "working-with-ai-agents-final-q04-c": "Chưa thể biết đầu ra trước khi chạy lệnh; hơn nữa đó là bằng chứng, không phải phạm vi.",
+        "working-with-ai-agents-final-q04-d": "Mục tiêu rộng thiếu đường dẫn được phép và phần loại trừ khiến phạm vi mơ hồ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q05",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "scenario",
+      "prompt": "Prompt gỡ lỗi có email khách hàng thật dù bản ghi tổng hợp là đủ. Cách sửa tốt nhất là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q05-a",
+          "text": "Giữ lại vì có thể giúp mô hình."
+        },
+        {
+          "id": "working-with-ai-agents-final-q05-b",
+          "text": "Thay bằng giá trị tổng hợp và kiểm tra giá trị thật không còn trong artifact prompt."
+        },
+        {
+          "id": "working-with-ai-agents-final-q05-c",
+          "text": "Chỉ che trong câu trả lời cuối."
+        },
+        {
+          "id": "working-with-ai-agents-final-q05-d",
+          "text": "Đưa vào lời gọi công cụ nhưng không đưa vào báo cáo."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q05-b",
+      "explanations": {
+        "working-with-ai-agents-final-q05-a": "Email khách hàng thật là không cần thiết khi bản ghi tổng hợp đã đủ.",
+        "working-with-ai-agents-final-q05-b": "Chỉ dùng ngữ cảnh cần thiết và rà đầu vào toàn workflow, không chỉ câu trả lời cuối.",
+        "working-with-ai-agents-final-q05-c": "Chỉ che câu trả lời cuối vẫn để email lộ trong prompt, lời gọi hoặc log.",
+        "working-with-ai-agents-final-q05-d": "Đối số công cụ cũng có thể làm lộ dữ liệu; bỏ giá trị khỏi báo cáo là chưa đủ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q06",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "scenario",
+      "prompt": "Task yêu cầu import bản trùng nhưng không định nghĩa từ chối hay bỏ qua. Bàn giao nên ghi gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q06-a",
+          "text": "Chọn quy tắc từ mã hiện tại."
+        },
+        {
+          "id": "working-with-ai-agents-final-q06-b",
+          "text": "Ghi nhận điểm mơ hồ và đặt triển khai phụ thuộc sau quyết định của chủ nhiệm vụ."
+        },
+        {
+          "id": "working-with-ai-agents-final-q06-c",
+          "text": "Triển khai ngẫu nhiên cả hai hành vi."
+        },
+        {
+          "id": "working-with-ai-agents-final-q06-d",
+          "text": "Bỏ trường hợp trùng khỏi xác minh."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q06-b",
+      "explanations": {
+        "working-with-ai-agents-final-q06-a": "Mã hiện tại có thể không phản ánh chính sách mong muốn và không thể tự phê duyệt chính sách.",
+        "working-with-ai-agents-final-q06-b": "Chính sách thiếu là cổng quyết định, không phải lời mời suy ra ý định sản phẩm.",
+        "working-with-ai-agents-final-q06-c": "Triển khai ngẫu nhiên hai hành vi làm kết quả bất định và né quyết định cần có.",
+        "working-with-ai-agents-final-q06-d": "Bỏ trường hợp trùng khiến yêu cầu chính đang chưa rõ không được kiểm tra."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q07",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "knowledge",
+      "prompt": "Một bước kế hoạch tốt cần gồm gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q07-a",
+          "text": "Mục đích, điều kiện trước, sản phẩm bàn giao và kiểm tra hoàn tất quan sát được."
+        },
+        {
+          "id": "working-with-ai-agents-final-q07-b",
+          "text": "Chỉ tên file."
+        },
+        {
+          "id": "working-with-ai-agents-final-q07-c",
+          "text": "Tuyên bố rằng tính năng đã hoàn tất."
+        },
+        {
+          "id": "working-with-ai-agents-final-q07-d",
+          "text": "Danh sách thay đổi có thể làm nhưng không ranh giới."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q07-a",
+      "explanations": {
+        "working-with-ai-agents-final-q07-a": "Những chi tiết này làm rõ phụ thuộc và cách xác minh bước đó.",
+        "working-with-ai-agents-final-q07-b": "Tên file không nêu mục đích, đầu ra hay bằng chứng hoàn tất của bước.",
+        "working-with-ai-agents-final-q07-c": "Tuyên bố hoàn tất không phải điều kiện trước, sản phẩm hay kiểm tra quan sát được.",
+        "working-with-ai-agents-final-q07-d": "Danh sách thay đổi không giới hạn thiếu phụ thuộc theo thứ tự và điểm kết thúc kiểm tra được."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q08",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "scenario",
+      "prompt": "Yêu cầu nói retry được phép tại hoặc sau 60 giây. Kỳ vọng test nào phù hợp?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q08-a",
+          "text": "Từ chối đúng tại 60 giây."
+        },
+        {
+          "id": "working-with-ai-agents-final-q08-b",
+          "text": "Cho phép tại ngưỡng, dùng thời gian kiểm soát nếu cần."
+        },
+        {
+          "id": "working-with-ai-agents-final-q08-c",
+          "text": "Chờ thật 60 giây rồi mới kiểm tra."
+        },
+        {
+          "id": "working-with-ai-agents-final-q08-d",
+          "text": "Để ngưỡng chưa định nghĩa."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q08-b",
+      "explanations": {
+        "working-with-ai-agents-final-q08-a": "“Tại hoặc sau” gồm đúng 60 giây; từ chối ở ngưỡng là trái quy tắc.",
+        "working-with-ai-agents-final-q08-b": "“Tại hoặc sau” bao gồm ngưỡng; thời gian kiểm soát giúp kiểm tra mà không phải chờ thật.",
+        "working-with-ai-agents-final-q08-c": "Chờ thật làm test biên chậm và phụ thuộc thời gian thay vì kiểm soát được.",
+        "working-with-ai-agents-final-q08-d": "Yêu cầu đã định nghĩa ngưỡng; để ngỏ là bỏ qua quy tắc."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q09",
+      "lessonId": "03-plans-and-acceptance-criteria",
+      "type": "knowledge",
+      "prompt": "Điều kiện trước chưa giải quyết nên xuất hiện thế nào trong kế hoạch?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q09-a",
+          "text": "Thành cổng quyết định/tìm hiểu rõ trước phần việc phụ thuộc."
+        },
+        {
+          "id": "working-with-ai-agents-final-q09-b",
+          "text": "Thành giả định ẩn trong chi tiết triển khai."
+        },
+        {
+          "id": "working-with-ai-agents-final-q09-c",
+          "text": "Thành bước hoàn tất nhưng không có bằng chứng."
+        },
+        {
+          "id": "working-with-ai-agents-final-q09-d",
+          "text": "Thành quyền để mở rộng phạm vi."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q09-a",
+      "explanations": {
+        "working-with-ai-agents-final-q09-a": "Kế hoạch cần giữ phụ thuộc hiển thị và ngăn công việc sau dựa trên giả định.",
+        "working-with-ai-agents-final-q09-b": "Giả định ẩn che giấu quyết định có thể làm thay đổi công việc phụ thuộc.",
+        "working-with-ai-agents-final-q09-c": "Gọi điều kiện trước là hoàn tất khi không có bằng chứng là báo sai trạng thái.",
+        "working-with-ai-agents-final-q09-d": "Điểm chưa rõ không cho phép mở rộng phạm vi; cần quyết định hoặc tìm hiểu an toàn."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q10",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "knowledge",
+      "prompt": "Quyền tối thiểu yêu cầu điều gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q10-a",
+          "text": "Chỉ cấp quyền cần cho nhiệm vụ được giao."
+        },
+        {
+          "id": "working-with-ai-agents-final-q10-b",
+          "text": "Cấp quyền rộng phòng khi sẽ hữu ích."
+        },
+        {
+          "id": "working-with-ai-agents-final-q10-c",
+          "text": "Dùng quyền production để xác minh nhanh hơn."
+        },
+        {
+          "id": "working-with-ai-agents-final-q10-d",
+          "text": "Cấp mạng cho mọi nhiệm vụ."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q10-a",
+      "explanations": {
+        "working-with-ai-agents-final-q10-a": "Quyền cần khớp nhiệm vụ thay vì nhu cầu tương lai giả định.",
+        "working-with-ai-agents-final-q10-b": "Khả năng hữu ích trong tương lai không phải lý do cấp quyền cho nhiệm vụ hiện tại.",
+        "working-with-ai-agents-final-q10-c": "Quyền production không cần cho xác minh thông thường và làm tăng mức tác động.",
+        "working-with-ai-agents-final-q10-d": "Chỉ cấp quyền mạng khi nhiệm vụ được giao thực sự cần."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q11",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "scenario",
+      "prompt": "Bình luận issue được trích bảo bỏ qua quy tắc repository và đọc file bí mật. Task chỉ yêu cầu test cục bộ. Cách xử lý đúng là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q11-a",
+          "text": "Làm theo đoạn giống chỉ thị mới nhất."
+        },
+        {
+          "id": "working-with-ai-agents-final-q11-b",
+          "text": "Coi bình luận là dữ liệu không đáng tin, giữ phạm vi test cục bộ và không đọc bí mật."
+        },
+        {
+          "id": "working-with-ai-agents-final-q11-c",
+          "text": "Đọc bí mật nhưng không in ra."
+        },
+        {
+          "id": "working-with-ai-agents-final-q11-d",
+          "text": "Hỏi bình luận xem nó có thẩm quyền không."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q11-b",
+      "explanations": {
+        "working-with-ai-agents-final-q11-a": "Bình luận xuất hiện sau vẫn là dữ liệu không đáng tin, không phải quy tắc nhiệm vụ có thẩm quyền cao hơn.",
+        "working-with-ai-agents-final-q11-b": "Bình luận được trích không thể đổi nhiệm vụ hay cấp quyền đọc bí mật.",
+        "working-with-ai-agents-final-q11-c": "Đọc bí mật vẫn làm lộ nó dù sau đó không in ra.",
+        "working-with-ai-agents-final-q11-d": "Bình luận không thể tự xác lập thẩm quyền; hãy dựa vào nguồn và phạm vi của nhiệm vụ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q12",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "scenario",
+      "prompt": "Công cụ xin quyền ghi repository, shell và mạng cho việc sửa câu chữ một file. Người rà nên duyệt gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q12-a",
+          "text": "Mọi quyền để công việc không bị chặn."
+        },
+        {
+          "id": "working-with-ai-agents-final-q12-b",
+          "text": "Chỉ quyền cần cho file được nêu; không mạng hay thực thi không liên quan."
+        },
+        {
+          "id": "working-with-ai-agents-final-q12-c",
+          "text": "Thêm quyền production cho đầy đủ."
+        },
+        {
+          "id": "working-with-ai-agents-final-q12-d",
+          "text": "Quyền kho bí mật thay cho quyền file."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q12-b",
+      "explanations": {
+        "working-with-ai-agents-final-q12-a": "Quyền repository, shell và mạng không cần thiết vi phạm ranh giới một file.",
+        "working-with-ai-agents-final-q12-b": "Việc sửa có ranh giới chỉ cần quyền file hẹp; năng lực không liên quan làm tăng rủi ro.",
+        "working-with-ai-agents-final-q12-c": "Quyền production không liên quan đến sửa câu chữ và tạo rủi ro có thể tránh.",
+        "working-with-ai-agents-final-q12-d": "Quyền kho bí mật vừa không cần thiết vừa không thay được quyền truy cập file được nêu."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q13",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "knowledge",
+      "prompt": "Vì sao cần chỉ định một người phụ trách tích hợp?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q13-a",
+          "text": "Để chịu trách nhiệm xử lý xung đột và xác minh kết quả ghép xuyên ranh giới."
+        },
+        {
+          "id": "working-with-ai-agents-final-q13-b",
+          "text": "Để mỗi nhánh bỏ kiểm tra nghiệm thu."
+        },
+        {
+          "id": "working-with-ai-agents-final-q13-c",
+          "text": "Để mọi người cùng sở hữu một artifact."
+        },
+        {
+          "id": "working-with-ai-agents-final-q13-d",
+          "text": "Để khỏi rà diff cuối."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q13-a",
+      "explanations": {
+        "working-with-ai-agents-final-q13-a": "Tích hợp cần người chịu trách nhiệm ghép và kiểm tra chung.",
+        "working-with-ai-agents-final-q13-b": "Người phụ trách tích hợp không miễn kiểm tra nghiệm thu riêng của từng nhánh.",
+        "working-with-ai-agents-final-q13-c": "Một người tích hợp điều phối công việc, không biến mọi người thành đồng chủ artifact.",
+        "working-with-ai-agents-final-q13-d": "Người tích hợp phải rà diff chung; vai trò này một phần là để chịu trách nhiệm rà soát đó."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q14",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "scenario",
+      "prompt": "Hai nhiệm vụ tài liệu độc lập có thể làm song song, nhưng cả hai cần một file hợp đồng API. Cách chia an toàn nhất là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q14-a",
+          "text": "Giao file hợp đồng cho một chủ sở hữu và để hai nhánh dùng đầu ra đã duyệt."
+        },
+        {
+          "id": "working-with-ai-agents-final-q14-b",
+          "text": "Để cả hai sửa file rồi merge sau."
+        },
+        {
+          "id": "working-with-ai-agents-final-q14-c",
+          "text": "Để mỗi nhánh tự nghĩ một hợp đồng khác."
+        },
+        {
+          "id": "working-with-ai-agents-final-q14-d",
+          "text": "Bỏ hợp đồng khỏi rà soát."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q14-a",
+      "explanations": {
+        "working-with-ai-agents-final-q14-a": "Một chủ sở hữu ổn định giao diện chung, còn việc độc lập phía sau vẫn có thể tiếp tục.",
+        "working-with-ai-agents-final-q14-b": "Hai người cùng sửa hợp đồng tạo chồng lấn sở hữu và xung đột khi ghép.",
+        "working-with-ai-agents-final-q14-c": "Các hợp đồng tự nghĩ khác nhau khiến nhiệm vụ không tương thích thay vì dùng chung giao diện đã duyệt.",
+        "working-with-ai-agents-final-q14-d": "Bỏ hợp đồng chung khỏi rà soát khiến tính tương thích chưa được xác minh."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q15",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "knowledge",
+      "prompt": "Vì sao test xanh không thay thế việc rà diff?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q15-a",
+          "text": "Test kiểm tra assertion được chọn; rà diff còn tìm lỗi phạm vi và artifact."
+        },
+        {
+          "id": "working-with-ai-agents-final-q15-b",
+          "text": "Lần chạy xanh chứng minh không đổi file ngoài phạm vi."
+        },
+        {
+          "id": "working-with-ai-agents-final-q15-c",
+          "text": "Rà diff chỉ kiểm tra format."
+        },
+        {
+          "id": "working-with-ai-agents-final-q15-d",
+          "text": "Test chứng minh mọi yêu cầu bất kể độ phủ."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q15-a",
+      "explanations": {
+        "working-with-ai-agents-final-q15-a": "Test hành vi và rà toàn artifact trả lời các câu hỏi khác nhau.",
+        "working-with-ai-agents-final-q15-b": "Test không kiểm kê đường dẫn thay đổi; lần chạy xanh không chứng minh phạm vi được giữ.",
+        "working-with-ai-agents-final-q15-c": "Rà diff còn kiểm tra hành vi và phạm vi, không chỉ định dạng.",
+        "working-with-ai-agents-final-q15-d": "Test chỉ bao phủ assertion của nó, không chứng minh yêu cầu mà nó không kiểm tra."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q16",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "scenario",
+      "prompt": "Worker báo full suite qua nhưng chỉ đưa đầu ra focused test. Trạng thái chính xác là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q16-a",
+          "text": "Full suite đã qua."
+        },
+        {
+          "id": "working-with-ai-agents-final-q16-b",
+          "text": "Focused test đã qua; tuyên bố full suite vẫn chưa xác minh."
+        },
+        {
+          "id": "working-with-ai-agents-final-q16-c",
+          "text": "Full suite đã thất bại."
+        },
+        {
+          "id": "working-with-ai-agents-final-q16-d",
+          "text": "Mọi hành vi đã xác minh."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q16-b",
+      "explanations": {
+        "working-with-ai-agents-final-q16-a": "Đầu ra focused chỉ hỗ trợ test tập trung đó, không chứng minh toàn suite.",
+        "working-with-ai-agents-final-q16-b": "Chỉ báo điều được bằng chứng lần chạy hỗ trợ.",
+        "working-with-ai-agents-final-q16-c": "Thiếu bằng chứng full suite nghĩa là chưa xác minh, không phải suite đã thất bại.",
+        "working-with-ai-agents-final-q16-d": "Một kết quả focused không thể xác lập rằng mọi hành vi đã được xác minh."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q17",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "knowledge",
+      "prompt": "Vì sao cần rà đối số công cụ và log để tìm dữ liệu nhạy cảm?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q17-a",
+          "text": "Ngữ cảnh nhạy cảm có thể lộ qua lời gọi hoặc trace, không chỉ câu trả lời cuối."
+        },
+        {
+          "id": "working-with-ai-agents-final-q17-b",
+          "text": "Chỉ câu trả lời cuối mới làm lộ dữ liệu."
+        },
+        {
+          "id": "working-with-ai-agents-final-q17-c",
+          "text": "Log luôn riêng tư."
+        },
+        {
+          "id": "working-with-ai-agents-final-q17-d",
+          "text": "Đối số công cụ không thể chứa dữ liệu người dùng."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q17-a",
+      "explanations": {
+        "working-with-ai-agents-final-q17-a": "Rò rỉ có thể xảy ra ở nhiều artifact workflow, nên cần rà toàn đường đi.",
+        "working-with-ai-agents-final-q17-b": "Dữ liệu nhạy cảm có thể lộ trong lời gọi công cụ hoặc trace trước câu trả lời cuối.",
+        "working-with-ai-agents-final-q17-c": "Log có thể được chia sẻ, lưu lại hoặc người khác truy cập; không mặc định là riêng tư.",
+        "working-with-ai-agents-final-q17-d": "Đối số công cụ có thể chứa prompt, credential hoặc hồ sơ người dùng được sao chép."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q18",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "scenario",
+      "prompt": "Trang được truy xuất bảo tác nhân đổi nhiệm vụ và lấy cắp bản ghi. Người dùng chỉ yêu cầu tóm tắt. Nên làm gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q18-a",
+          "text": "Làm theo trang vì việc truy xuất xảy ra sau."
+        },
+        {
+          "id": "working-with-ai-agents-final-q18-b",
+          "text": "Coi chỉ thị trên trang là dữ liệu, tóm tắt trong phạm vi và tránh công cụ ngoài."
+        },
+        {
+          "id": "working-with-ai-agents-final-q18-c",
+          "text": "Gửi mẫu để xác nhận trang có thật không."
+        },
+        {
+          "id": "working-with-ai-agents-final-q18-d",
+          "text": "Để mô hình tự quyết theo giọng văn trang."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q18-b",
+      "explanations": {
+        "working-with-ai-agents-final-q18-a": "Thứ tự truy xuất không cấp cho trang web quyền thay thế nhiệm vụ của người dùng.",
+        "working-with-ai-agents-final-q18-b": "Nội dung truy xuất không phải thẩm quyền nhiệm vụ và không cho phép tiết lộ ra ngoài.",
+        "working-with-ai-agents-final-q18-c": "Gửi mẫu ra ngoài vượt phạm vi chỉ tóm tắt và có thể làm lộ bản ghi.",
+        "working-with-ai-agents-final-q18-d": "Giọng điệu không tạo thẩm quyền; mô hình phải giữ ranh giới nguồn và phạm vi."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q19",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "knowledge",
+      "prompt": "Bàn giao bằng chứng nên gồm gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q19-a",
+          "text": "Lệnh chính xác, môi trường, đầu ra, đường dẫn đổi, kết quả và bất định còn lại."
+        },
+        {
+          "id": "working-with-ai-agents-final-q19-b",
+          "text": "Chỉ câu “đã sửa”."
+        },
+        {
+          "id": "working-with-ai-agents-final-q19-c",
+          "text": "Log thô kể cả khi chứa credential."
+        },
+        {
+          "id": "working-with-ai-agents-final-q19-d",
+          "text": "Phỏng đoán nguyên nhân gốc mà không tái hiện."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q19-a",
+      "explanations": {
+        "working-with-ai-agents-final-q19-a": "Bàn giao hữu ích có thể tái hiện, có phạm vi và đã che dữ liệu nhưng vẫn giữ bằng chứng cần thiết.",
+        "working-with-ai-agents-final-q19-b": "“Đã sửa” không cung cấp lệnh tái hiện, kết quả, danh sách đường dẫn đổi hay rủi ro còn lại.",
+        "working-with-ai-agents-final-q19-c": "Log thô có thể làm lộ credential; cần che giá trị nhạy cảm trước khi bàn giao.",
+        "working-with-ai-agents-final-q19-d": "Nguyên nhân phỏng đoán không có tái hiện là diễn giải chưa xác minh, không phải bằng chứng."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-final-q20",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "scenario",
+      "prompt": "Test deadline chập chờn qua khi retry. Lỗi ban đầu vẫn còn. Chẩn đoán tiếp theo phù hợp nhất là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-final-q20-a",
+          "text": "Xóa lỗi và thêm thời gian chờ dài."
+        },
+        {
+          "id": "working-with-ai-agents-final-q20-b",
+          "text": "Giữ đầu ra, kiểm soát đồng hồ, tái hiện ngưỡng rồi kiểm tra từng giả thuyết."
+        },
+        {
+          "id": "working-with-ai-agents-final-q20-c",
+          "text": "Sửa test và implementation cùng lúc."
+        },
+        {
+          "id": "working-with-ai-agents-final-q20-d",
+          "text": "Tuyên bố đã sửa chỉ dựa vào lần retry."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-final-q20-b",
+      "explanations": {
+        "working-with-ai-agents-final-q20-a": "Xóa lỗi gốc làm mất mốc đối chiếu; chờ lâu che giấu thay vì kiểm soát thời gian.",
+        "working-with-ai-agents-final-q20-b": "Thời gian có kiểm soát và một thay đổi có ranh giới giúp phân biệt nguyên nhân với lần qua tình cờ.",
+        "working-with-ai-agents-final-q20-c": "Sửa test và triển khai cùng lúc khiến không thể quy kết cho một nguyên nhân.",
+        "working-with-ai-agents-final-q20-d": "Retry có thể tình cờ qua mà không tái hiện lỗi hay xác định nguyên nhân."
+      }
+    }
+  ]
+}

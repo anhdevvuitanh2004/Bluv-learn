@@ -1,0 +1,245 @@
+---
+title: "Safe inputs and access boundaries"
+summary: "Keep untrusted values out of SQL syntax, validate the request shape, and scope every private-row lookup to the authenticated user."
+level: "beginner"
+estimatedMinutes: 50
+prerequisites: ["02-modeling-keys-and-constraints", "03-filtering-sorting-and-joins"]
+tags: ["database", "security", "parameterized-queries", "authorization", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html", "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "https://www.postgresql.org/docs/18/sql-prepare.html", "https://orm.drizzle.team/docs/select", "https://orm.drizzle.team/docs/sql"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can explain three separate controls: input validation, SQL parameterization, and authorization. You can bind a quote-containing search value without turning it into SQL syntax, recognize why a sort-column name needs an application-owned allow-list, and trace a private progress lookup from a signed-in session to the rows the response is allowed to contain.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Treat every request value as data that may be malformed or hostile. Then ask three independent questions:
+
+1. **Validation:** Does this request have the shape and size this operation accepts? A search might require a string no longer than a chosen limit; a progress-record ID might need a UUID or a known identifier format. Validation creates a clear input contract and useful error boundary. It does not prove that the caller owns the selected row.
+2. **Parameterization:** Does the database receive values separately from the SQL command structure? A bound value containing an apostrophe remains a value. It cannot close a quoted string and append a new predicate to the statement. Do not build SQL by concatenating request values or try to make concatenation safe by deleting punctuation.
+3. **Authorization:** Is this signed-in principal allowed to read this particular row now? The principal comes from the server-validated session. The query includes that principal in its ownership predicate on every request. A correctly bound owner ID supplied by the browser is still not proof of permission.
+
+These controls answer different questions. Validation does not replace binding; binding does not replace access checks; an access check does not make unsafe SQL construction safe. A small request schema should accept only fields the operation needs. For a progress read, the browser may provide a progress-record ID, while the server obtains user U1 from the session. The browser must not choose the query's owner.
+
+In a parameterized statement, the SQL template is fixed and each data value occupies a parameter position. PostgreSQL uses positions such as $1 and $2 in prepared statements. Drizzle's filter operators and SQL template values also bind dynamic values. A value like ' OR '1'='1 is therefore compared as one value; its quote characters do not become query delimiters.
+
+Not every SQL token is a value. A parameter cannot stand for a table name, column name, or ASC/DESC keyword because those are parts of the command structure. If a user may choose a sort order, map a small validated public choice such as newest or title to one of several fixed application-owned expressions. Never splice an arbitrary column name into SQL. A fixed allow-list controls structure; a bound parameter controls a value.
+
+Pattern matching has another layer of meaning. In LIKE or ILIKE, percent and underscore are pattern operators even when they are bound safely. They do not escape the parameter boundary or become SQL syntax, but they can broaden the search. If the product promises literal substring search, define and test the required pattern escaping separately. Do not confuse that product behavior with SQL-injection prevention.
+
+For private data, keep the ownership condition in the database lookup and return only fields the screen needs. For example, select a progress-record ID and lesson ID, not every column. If U1 asks for P2, which belongs to U2, the combined predicate for U1 and P2 returns no row. Checking ownership only in the page after fetching P2 is weaker: the unauthorized data has already crossed the query boundary and may leak through logs, caches, or a later response change.
+
+<h2 id="contextual-worked-example">Worked example: a learner's progress row</h2>
+
+Imagine a progress table with records P1 owned by U1 and P2 owned by U2. U1 sends a request for P2 and also adds a body field that says userId is U2. The record ID may identify what U1 is asking about; the submitted owner field cannot grant permission. The server validates the request fields, obtains U1 from the session, and asks the database for both conditions:
+
+~~~sql
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = $1 AND id = $2;
+~~~
+
+For a request made by U1, the server supplies parameters U1 and P2. There is no matching row, so the response contains no P2 fields. Supplying U2 in the request body must either be rejected as an unknown field or have no effect; it must never replace the session-derived parameter.
+
+Here is the same boundary with the project's locked Drizzle ORM version, 0.45.4. The example compiles queries to SQL and parameters only; the placeholder callback cannot connect to a database.
+
+~~~ts
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pg-proxy";
+import { pgTable, text } from "drizzle-orm/pg-core";
+
+const lesson = pgTable("lesson_demo", {
+  id: text("id"),
+  title: text("title"),
+});
+const progress = pgTable("progress_demo", {
+  id: text("id"),
+  userId: text("user_id"),
+  lessonId: text("lesson_id"),
+});
+const db = drizzle(async () => ({ rows: [] }));
+const untrustedTitle = "' OR '1'='1";
+const sessionUserId = "U1";
+const requestedProgressId = "P2";
+
+const search = db
+  .select({ id: lesson.id, title: lesson.title })
+  .from(lesson)
+  .where(eq(lesson.title, untrustedTitle));
+const ownedProgress = db
+  .select({ id: progress.id, lessonId: progress.lessonId })
+  .from(progress)
+  .where(and(
+    eq(progress.userId, sessionUserId),
+    eq(progress.id, requestedProgressId),
+  ));
+
+console.log(search.toSQL());
+console.log(ownedProgress.toSQL());
+~~~
+
+The relevant output is:
+
+~~~text
+search:
+  select "id", "title" from "lesson_demo" where "lesson_demo"."title" = $1
+  params: ["' OR '1'='1"]
+
+owned progress:
+  select "id", "lesson_id" from "progress_demo"
+  where ("progress_demo"."user_id" = $1 and "progress_demo"."id" = $2)
+  params: ["U1", "P2"]
+~~~
+
+This compiler output shows that the quote-containing string is outside the SQL text and that the progress query receives the server's U1 value as its owner parameter. It does not prove that a route authenticates correctly, that an actual database returns a particular row, or that the full HTTP response is safe. Those are separate checks in the exercise below.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use the isolated PostgreSQL 18.7 database below. It contains three synthetic lesson rows and two progress rows: P1 belongs to U1, and P2 belongs to U2. You will prepare one exact-slug lookup and one owner-scoped progress lookup, then execute normal and hostile-looking values against the same fixed statements.
+
+Start the pinned disposable image in a dedicated terminal. The container has no network and publishes no port. The script records Docker's exact container ID in a new temporary cidfile. Its exit trap uses that ID if interrupted during startup, stops only that container, verifies it is gone, and removes the private temporary directory only after the verification succeeds. If Docker cannot start the requested name, the script exits without stopping a container that already exists.
+
+~~~sh
+(
+  set -eu
+  container_name=bluv-db08-lab
+  run_dir=$(mktemp -d /tmp/bluv-db08.XXXXXXXX)
+  cid_file="$run_dir/container-id"
+  printf 'Run directory %s\n' "$run_dir"
+  container_id=
+  cleanup() {
+    cleanup_id=$container_id
+    if [ -f "$cid_file" ]; then
+      cleanup_id=$(cat "$cid_file")
+    fi
+    if [ -n "$cleanup_id" ] && docker inspect "$cleanup_id" >/dev/null 2>&1; then
+      docker stop "$cleanup_id" >/dev/null
+    fi
+    if [ -n "$cleanup_id" ]; then
+      if ! remaining_id=$(docker ps -a --no-trunc --filter "id=$cleanup_id" --format '{{.ID}}'); then
+        printf 'Could not verify container %s cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+      if [ -n "$remaining_id" ]; then
+        printf 'Container %s remains after cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+    fi
+    rm -f "$cid_file"
+    rmdir "$run_dir"
+  }
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  container_id=$(docker run --detach --rm --network none --cidfile "$cid_file" --name "$container_name" --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db08_lab postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328)
+  printf 'Started container %s\n' "$container_id"
+  attempt=0
+  until docker exec "$container_id" pg_isready --timeout=1 --username=postgres --dbname=bluv_db08_lab; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 15 ]; then
+      docker logs "$container_id"
+      exit 1
+    fi
+    sleep 1
+  done
+
+  docker exec --interactive "$container_id" psql --no-psqlrc --set=ON_ERROR_STOP=1 --username=postgres --dbname=bluv_db08_lab <<'SQL'
+SHOW server_version;
+SELECT inet_server_addr() IS NULL AS using_private_socket;
+
+CREATE TABLE lesson_demo (
+  id text PRIMARY KEY,
+  slug text NOT NULL UNIQUE,
+  title text NOT NULL
+);
+CREATE TABLE progress_demo (
+  id text PRIMARY KEY,
+  user_id text NOT NULL,
+  lesson_id text NOT NULL REFERENCES lesson_demo(id),
+  completed_at timestamptz NOT NULL
+);
+INSERT INTO lesson_demo (id, slug, title) VALUES
+  ('L1', 'relational-foundations', 'Relational foundations'),
+  ('L2', 'lesson', 'SQL lesson'),
+  ('L3', 'safe-inputs', 'Safe inputs');
+INSERT INTO progress_demo (id, user_id, lesson_id, completed_at) VALUES
+  ('P1', 'U1', 'L1', '2026-12-16 09:00:00+00'),
+  ('P2', 'U2', 'L1', '2026-12-16 09:05:00+00');
+
+PREPARE find_lesson_08(text) AS
+  SELECT id, title FROM lesson_demo WHERE slug = $1 ORDER BY id;
+PREPARE read_progress_08(text, text) AS
+  SELECT id, lesson_id FROM progress_demo
+  WHERE user_id = $1 AND id = $2
+  ORDER BY id;
+
+\echo 'Normal search: expected one row, L2'
+EXECUTE find_lesson_08('lesson');
+\echo 'Quote-like search: expected zero rows; the input remains one value'
+EXECUTE find_lesson_08($$' OR '1'='1$$);
+\echo 'U1 reading P1: expected one row, P1'
+EXECUTE read_progress_08('U1', 'P1');
+\echo 'U1 reading U2-owned P2: expected zero rows'
+EXECUTE read_progress_08('U1', 'P2');
+SQL
+
+  docker stop "$container_id" >/dev/null
+  if docker inspect "$container_id" >/dev/null 2>&1; then
+    printf 'Container %s still exists after stop\n' "$container_id" >&2
+    exit 1
+  fi
+  container_id=
+  remaining=$(docker ps -a --filter "name=$container_name" --format '{{.Names}}')
+  if printf '%s\n' "$remaining" | grep -Fxq "$container_name"; then
+    printf 'Container %s remains after cleanup\n' "$container_name" >&2
+    exit 1
+  fi
+)
+~~~
+
+Run the statements in order and record the result in this small case table:
+
+| Request | Session principal | Submitted values | Expected database rows | Expected response |
+| --- | --- | --- | --- | --- |
+| Search lesson | U1 | slug = lesson | L2 | Only L2's allowed fields |
+| Search crafted value | U1 | slug = ' OR '1'='1 | none | Empty result, not extra rows |
+| Read P1 | U1 | progress ID = P1 | P1 | Only the selected progress fields |
+| Read P2 with a forged body owner | U1 | progress ID = P2; body also says userId = U2 | none when the server still binds U1 | No P2 fields |
+
+The SQL lab makes the database binding and ownership predicate visible. In an application request, only the authenticated server session can supply the principal parameter; a standalone SQL caller choosing U2 does not demonstrate that HTTP boundary. The pass condition is both that the quote-like value cannot alter the statement and that U1 receives no row or response field belonging to U2.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+You should see PostgreSQL 18.7 and true for using_private_socket. The normal slug search returns exactly L2 and SQL lesson; the quote-like value returns no rows. The U1/P1 query returns P1 and L1; the U1/P2 query returns no rows. After the block exits, Docker should have no entry with the captured container ID or the exact bluv-db08-lab name, and the private temporary directory should be removed. These observations prove behavior for this small synthetic fixture, not the application's full authentication boundary; that boundary needs route tests that derive U1 from a real validated session.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and safe recovery</h2>
+
+- **Symptom:** the quote-containing value returns every row or changes the predicate. **Likely cause:** the value was concatenated into the SQL string. **Diagnose:** inspect the final SQL separately from its parameter list. **Recover:** replace concatenation with the driver's parameter API and repeat both search cases.
+- **Symptom:** U1 can read P2. **Likely cause:** the query filters by the submitted progress ID but omits the session owner, or accepts userId from the request. **Diagnose:** trace the session principal into the owner predicate and inspect the complete response, not only the status code. **Recover:** derive the owner from the validated session, include it in the database predicate, and repeat the U1/P1 and U1/P2 cases.
+- **Symptom:** a sort option causes SQL syntax errors or changes query structure unexpectedly. **Likely cause:** an identifier or direction was treated as a bindable value or copied from arbitrary input. **Diagnose:** list the supported choices and find the mapping from each public choice to a fixed query fragment. **Recover:** validate an enum and select only from an application-owned map.
+- **Symptom:** a valid apostrophe is rejected even though the query is parameterized. **Likely cause:** a blocklist or overly narrow validation rule is being used as the security boundary. **Diagnose:** separate the product's allowed text rules from the database binding. **Recover:** accept legitimate text according to the product contract, keep it bound, and test a quote-containing value.
+- **Symptom:** percent or underscore returns more titles than a literal search should. **Likely cause:** the product's LIKE-pattern semantics were not specified. **Diagnose:** test these characters separately from quote-based SQL syntax cases. **Recover:** implement and test the database-specific literal-pattern escaping required by the product.
+
+The script prints its run-directory path before Docker starts. If the trap reports cleanup failure, use that printed path to read the container-id file and inspect the exact ID and name with docker inspect. Stop only if the ID matches the file and the name is exactly /bluv-db08-lab; confirm that exact ID is absent before removing the temporary directory. Do not stop a container by a broad name filter.
+
+<h2 id="recap-reflection">Recap and transfer</h2>
+
+Validation defines acceptable input; parameterization keeps its value separate from SQL syntax; authorization decides whether the signed-in principal may see the selected row. For a private query, derive the owner from the server session, include that owner in the database predicate, and return only the required fields. Transfer this review to an API you use: mark each input as data or identity, find its binding point, and identify where the row owner comes from.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+**Likely agent mistakes:** an agent may propose hand-escaping quotes, treat a UUID check as authorization, bind a user-supplied owner ID correctly but still trust it, or report a denied status without checking returned data.
+
+**Review:** ask the agent to show the fixed SQL structure and parameter list; trace the authenticated principal from session validation into every owner predicate; inspect an explicit response-field allow-list; and run both normal and cross-user cases with synthetic U1/U2 records. Treat an ORM query compilation example as evidence about SQL generation only, not proof of route authorization or database results.
+
+**Sample prompt/spec:** “Review this search and progress lookup. Separate input validation, SQL parameterization, and authorization. Show which values become parameters, which query structures come from a fixed allow-list, where the principal is obtained, how every private-row query scopes its owner, and which fields the response may disclose. Design one quote-containing search case and one U1-versus-U2 case, then state what their results do and do not prove.”
+
+<h2 id="sources">Sources</h2>
+
+- OWASP, [SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html): parameterized values and application-owned allow-lists for SQL structure.
+- OWASP, [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): deny by default and validate permissions on each request.
+- PostgreSQL 18, [PostgreSQL PREPARE statement](https://www.postgresql.org/docs/18/sql-prepare.html): positional values such as $1 are supplied when the prepared statement is executed.
+- Drizzle ORM, [Drizzle Select guide](https://orm.drizzle.team/docs/select) and [Drizzle SQL template guide](https://orm.drizzle.team/docs/sql): filter and template values are parameterized by the documented API. The source documentation is current and unversioned; the query compilation shown above was separately checked with the project's locked drizzle-orm 0.45.4.

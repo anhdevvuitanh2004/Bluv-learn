@@ -1,0 +1,65 @@
+---
+title: "Capabilities and limits"
+summary: "Use an agent for a bounded task while separating supported facts, assumptions, and unknowns."
+level: "beginner"
+estimatedMinutes: 30
+prerequisites: ["none"]
+tags: ["ai-agents", "evidence", "uncertainty"]
+lastVerified: "2026-12-17"
+sources: ["https://model-spec.openai.com/", "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can decide whether a bounded agent task is appropriate, identify what context and permissions it needs, and label claims as supported, assumed, or unresolved. This is lesson 1 of 8; no agent-specific experience is required, but you should be able to compare a statement with a task or source.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+An AI agent combines a model with supplied context and, depending on its setup, tools that can inspect or change things. The agent can draft, summarize, compare, or propose; its output is not automatically true, complete, authorized, or executed. A fluent explanation is still a claim to verify.
+
+Decide suitability by comparing **task clarity, consequence, and verification cost**. A bounded read-only summary with an authoritative source is easier to review than an instruction to “fix everything” with broad write access. If the task has ambiguous rules, sensitive data, irreversible actions, or high impact, add a human decision gate or choose a safer workflow. A system can also fail because supplied context is incomplete, a tool is unavailable, a source is stale, or an assertion does not check the intended behavior.
+
+Use a claim-evidence matrix: list each factual claim, its source, and its status. “Supported” means the source actually says it; “assumption” is a choice not established by the source; “unresolved” is a gap that blocks a dependent conclusion. Testing guidance likewise treats evidence as scoped to the check that produced it; one checked example does not prove every untested case.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A task asks an agent to summarize whether a lesson is complete. The supplied rule says completion requires an explicit learner action. The supplied observation says the page loaded, but it says nothing about activation or saved state.
+
+An agent summary says “complete because the page loaded.” Compare claim to source: the rule contradicts that conclusion, and the observation does not show the required action. The accurate result is “not established”; the missing evidence is the learner action and resulting state. The issue is not writing quality. It is that the conclusion outruns the evidence.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use the task card: “Report whether completion is verified.” It includes a rule requiring explicit action, one observation that the page loaded, and a read-only tool list.
+
+1. Ask for a summary that separates claims, cited evidence, assumptions, and missing information.
+2. Classify every sentence in the agent output in a claim-evidence table.
+3. Identify the single observation needed to verify the rule.
+4. State where the task should stop if the tool cannot observe learner state.
+
+**Artifact:** the completed matrix and one-sentence conclusion. It passes when no claim exceeds its source, the missing action/state evidence is named, and the report does not claim completion without it.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **A confident answer is accepted as proof.** Trace each factual sentence to a supplied source and label unsupported claims.
+- **A missing rule is filled from convention.** Compare task wording with the assumption; ask a bounded question before relying on it.
+- **The agent says it ran a tool but no output exists.** Mark execution unverified and request the exact artifact or rerun safely yourself.
+- **A low-risk drafting task receives broad access.** Compare each permission with a necessary action and remove unrelated capability.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+Your matrix should let another reader distinguish sourced facts, assumptions, and gaps. Agent usefulness depends on whether the work is clear, permissions fit, and the result can be checked; it is not a substitute for judgment.
+
+Transfer: decide whether an agent should draft a public help-page summary or make an irreversible billing change. State the verification burden and human decision point for each.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may treat fluency as proof, hide missing tool context, or invent a completion rule. Review source coverage, task scope, and permission before accepting the answer. Require uncertainty to remain visible.
+
+Sample prompt/spec:
+
+> Answer from the supplied rule and observations only. Separate supported claims, assumptions, and missing evidence. Do not infer completion from page load; stop and name the observation needed if the evidence is insufficient.
+
+<h2 id="sources">Sources</h2>
+
+- [OpenAI Model Spec](https://model-spec.openai.com/) — instruction authority, third-party manipulation, and the need to communicate consequential side effects; this lesson uses it as a general behavior framework, not a guarantee that every deployed agent has identical features.
+- [ISTQB CTFL Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) — testing evidence and the limits of conclusions drawn from selected checks.

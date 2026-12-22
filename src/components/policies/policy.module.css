@@ -1,0 +1,115 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.document {
+  width: min(100%, 82ch);
+  margin: 0 auto 3rem;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--border));
+  border-radius: clamp(1rem, 3vw, 1.75rem);
+  background: color-mix(in srgb, var(--surface) 94%, white);
+  box-shadow: var(--surface-shadow);
+  animation: policy-arrive 380ms ease-out both;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.document h1 {
+  max-width: 20ch;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.introduction {
+  max-width: 68ch;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.75;
+}
+
+.updated {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sections {
+  display: grid;
+  gap: 1rem;
+  margin-top: clamp(1.5rem, 4vw, 2.75rem);
+}
+
+.section {
+  max-width: 76ch;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--border));
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 0.9rem;
+  background: linear-gradient(140deg, var(--surface), var(--surface-soft));
+}
+
+.section h2 {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.section p,
+.section ul {
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.section ul {
+  padding-inline-start: 1.4rem;
+}
+
+.section li + li {
+  margin-top: 0.4rem;
+}
+
+.returnLink {
+  margin: 1.5rem 0 0;
+  font-weight: 700;
+}
+
+.returnLink a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+
+@keyframes policy-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .document {
+    animation: none;
+  }
+}

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { listPublishedBooks } from '../../modules/content';
 import { routing } from '../../i18n';
-import { ThemeToggle } from '../../components/theme-toggle';
+import { PublicHeader } from '../../components/public-header';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -36,17 +36,14 @@ export default async function BookshelfPage({ params }: Props) {
         {t('navigation.skipToContent')}
       </a>
       <main id="main-content" tabIndex={-1} className="site-shell">
-        <header className="site-header">
-          <Link href={`/${locale}`} aria-label={t('navigation.home')}>
-            {t('navigation.home')}
-          </Link>
-          <nav className="site-actions" aria-label={t('navigation.language')}>
+        <PublicHeader
+          locale={locale}
+          localeSwitch={
             <Link href={locale === 'en' ? '/vi' : '/en'} lang={locale === 'en' ? 'vi' : 'en'}>
               {t(locale === 'en' ? 'navigation.switchToVietnamese' : 'navigation.switchToEnglish')}
             </Link>
-            <ThemeToggle />
-          </nav>
-        </header>
+          }
+        />
         <section className="bookshelf-section" aria-labelledby="bookshelf-heading">
           {books.length === 0 ? (
             <div className="empty-state">
@@ -65,7 +62,7 @@ export default async function BookshelfPage({ params }: Props) {
                 {books.map((book) => (
                   <article className="book-card" key={book.id}>
                     <h2>
-                      <Link href={`/${locale}/books/${book.slug}/lessons/${book.firstLessonId}`}>{book.title}</Link>
+                      <Link href={`/${locale}/books/${book.slug}`}>{book.title}</Link>
                     </h2>
                     <p>{book.description}</p>
                     {book.contentLocale !== locale && <p role="status">{t('home.fallback')}</p>}

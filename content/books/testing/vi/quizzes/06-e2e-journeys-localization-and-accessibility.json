@@ -1,0 +1,68 @@
+{
+  "id": "testing-06-e2e-journeys-localization-and-accessibility",
+  "lessonId": "06-e2e-journeys-localization-and-accessibility",
+  "questions": [
+    {
+      "id": "testing-06-q01",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "knowledge",
+      "prompt": "Vì sao nên ưu tiên locator theo vai trò và tên khi thao tác nút E2E?",
+      "options": [
+        {
+          "id": "testing-06-q01-a",
+          "text": "Nó bảo đảm cả trang web truy cập được."
+        },
+        {
+          "id": "testing-06-q01-b",
+          "text": "Nó mô tả điều khiển theo góc nhìn truy cập được của người dùng."
+        },
+        {
+          "id": "testing-06-q01-c",
+          "text": "Nó giúp khỏi cần kiểm tra kết quả."
+        },
+        {
+          "id": "testing-06-q01-d",
+          "text": "Nó tự động làm mọi locator thành duy nhất."
+        }
+      ],
+      "correctOptionId": "testing-06-q01-b",
+      "explanations": {
+        "testing-06-q01-a": "Locator theo vai trò/tên nhận diện một điều khiển từ giao diện truy cập được; nó không đánh giá khả năng truy cập toàn site.",
+        "testing-06-q01-b": "Locator vai trò/tên thể hiện test muốn dùng điều khiển nào theo cách người dùng nhìn thấy.",
+        "testing-06-q01-c": "Locator tìm đúng nút, nhưng cần assertion riêng để kiểm tra kết quả sau khi kích hoạt.",
+        "testing-06-q01-d": "Trang có thể có nhiều nút cùng vai trò và tên; test vẫn cần scope hoặc đếm kết quả khớp."
+      }
+    },
+    {
+      "id": "testing-06-q02",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "scenario",
+      "prompt": "Hành trình đổi locale cần xác minh bàn phím và tính liên tục trạng thái. Bằng chứng nào mạnh nhất?",
+      "options": [
+        {
+          "id": "testing-06-q02-a",
+          "text": "Ảnh chụp trang sau cú click chuột."
+        },
+        {
+          "id": "testing-06-q02-b",
+          "text": "Chỉ điểm số từ quét tự động."
+        },
+        {
+          "id": "testing-06-q02-c",
+          "text": "Test chỉ kiểm tra tiêu đề đã dịch."
+        },
+        {
+          "id": "testing-06-q02-d",
+          "text": "Ghi lại focus/thao tác, route và thuộc tính ngôn ngữ, cùng trạng thái bài học giữ nguyên sau đổi locale."
+        }
+      ],
+      "correctOptionId": "testing-06-q02-d",
+      "explanations": {
+        "testing-06-q02-a": "Ảnh chụp sau thao tác chuột chỉ cho thấy một trạng thái; nó không ghi lại focus bàn phím hay trạng thái bài học được giữ.",
+        "testing-06-q02-b": "Quét tự động kiểm tra một số quy tắc; điểm số không cho thấy hành trình bàn phím hay tính liên tục của trạng thái đã lưu.",
+        "testing-06-q02-c": "Tiêu đề đã dịch chỉ xác nhận phần chữ; nó không kiểm tra thao tác bàn phím, ngôn ngữ route hoặc tiến độ được giữ lại.",
+        "testing-06-q02-d": "Bộ bằng chứng này kiểm tra hành trình bàn phím thật, metadata locale và trạng thái đã lưu."
+      }
+    }
+  ]
+}

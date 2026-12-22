@@ -1,0 +1,418 @@
+.shell {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, 62rem);
+  margin: 1.5rem auto 4rem;
+  isolation: isolate;
+  animation: quiz-enter 420ms ease-out both;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  top: -3rem;
+  left: -3rem;
+  width: min(54vw, 24rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--canvas-glow), transparent 68%);
+  filter: blur(0.3rem);
+  pointer-events: none;
+}
+
+.hero,
+.assessment,
+.resultCard,
+.history,
+.messageCard {
+  border: 1px solid color-mix(in srgb, var(--accent) 23%, var(--border));
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, var(--surface) 96%, white);
+  box-shadow: var(--surface-shadow);
+}
+
+.hero {
+  overflow: hidden;
+  padding: clamp(1.4rem, 5vw, 3rem);
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      color-mix(in srgb, var(--canvas-warm-glow) 85%, transparent),
+      transparent 21rem
+    ),
+    linear-gradient(140deg, color-mix(in srgb, var(--surface) 95%, var(--accent)), var(--surface));
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hero h1,
+.resultCard h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  line-height: 1.08;
+}
+
+.intro {
+  max-width: 48rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.4rem;
+}
+
+.rules span,
+.count {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.assessment,
+.resultCard,
+.history,
+.messageCard {
+  padding: clamp(1.1rem, 4vw, 2rem);
+}
+
+.sectionHeading,
+.submitRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sectionHeading p,
+.submitRow p {
+  margin-bottom: 0;
+}
+
+.helper,
+.questionNumber {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.questionList,
+.resultList {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.questionCard,
+.resultQuestion {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--border));
+  border-radius: 1rem;
+  background: var(--surface-soft);
+  animation: quiz-card-enter 380ms ease-out both;
+}
+
+.questionCard:nth-child(2n) {
+  animation-delay: 45ms;
+}
+
+.question {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+  border-radius: 0.5rem;
+}
+
+.question legend {
+  width: 100%;
+  font-size: 1.15rem;
+  font-weight: 720;
+  line-height: 1.45;
+}
+
+.questionNumber {
+  margin: 0.35rem 0 1rem;
+  font-size: 0.8rem;
+}
+
+.options {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.option {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  min-height: 2.875rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease,
+    background-color 180ms ease;
+}
+
+.option:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px -18px var(--accent-shadow);
+}
+
+.option input {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--accent);
+}
+
+.option:has(input:checked) {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--surface-soft) 65%, var(--canvas-glow));
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.submitRow {
+  align-items: end;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
+}
+
+.submitButton,
+.primaryLink {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.8rem;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.submitButton:hover,
+.primaryLink:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 12px 24px -18px var(--accent-shadow);
+}
+
+.status,
+.error,
+.messageCard {
+  padding: 1rem 1.2rem;
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.status {
+  color: var(--muted);
+}
+
+.error,
+.reviewCopy {
+  color: var(--danger);
+}
+
+.error {
+  border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+}
+
+.messageCard {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  box-shadow: var(--surface-shadow);
+}
+
+.messageCard p {
+  margin: 0;
+}
+
+.resultCard {
+  animation: quiz-result-enter 350ms ease-out both;
+}
+
+.resultCard h2 {
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.score {
+  width: fit-content;
+  margin: 1rem 0 0.4rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.success {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.resultQuestion h3 {
+  margin-top: 0;
+}
+
+.explanationList {
+  display: grid;
+  gap: 0.7rem;
+  padding-left: 1.2rem;
+}
+
+.explanationList li {
+  padding-left: 0.2rem;
+}
+
+.explanationList strong {
+  display: inline-block;
+  margin-inline-start: 0.55rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.explanationList p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+
+.correctOption::marker {
+  color: var(--accent);
+}
+
+.history h2 {
+  margin-top: 0;
+  font-family: var(--font-heading);
+}
+
+.history ol {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
+}
+
+.history time {
+  color: var(--muted);
+}
+
+@keyframes quiz-enter {
+  from {
+    transform: translateY(0.6rem);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes quiz-card-enter {
+  from {
+    transform: translateY(0.35rem);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes quiz-result-enter {
+  from {
+    transform: translateY(0.4rem) scale(0.99);
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 42rem) {
+  .sectionHeading,
+  .submitRow {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .questionCard,
+  .resultCard {
+    animation: none;
+  }
+
+  .option,
+  .submitButton,
+  .primaryLink {
+    transition: none;
+  }
+
+  .option:hover,
+  .submitButton:hover,
+  .primaryLink:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "id": "database-07-indexes-and-query-plans",
+  "lessonId": "07-indexes-and-query-plans",
+  "questions": [
+    {
+      "id": "db07-q01",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "What is the main role of an index in this lesson?",
+      "options": [
+        {
+          "id": "db07-q01-a",
+          "text": "It replaces the table as the only authoritative copy of every row."
+        },
+        {
+          "id": "db07-q01-b",
+          "text": "It adds a maintained lookup path that the planner may choose for a matching query."
+        },
+        {
+          "id": "db07-q01-c",
+          "text": "It guarantees every matching query runs in constant time."
+        },
+        {
+          "id": "db07-q01-d",
+          "text": "It forces PostgreSQL to use it whenever it exists."
+        }
+      ],
+      "correctOptionId": "db07-q01-b",
+      "explanations": {
+        "db07-q01-a": "The table remains the stored relation; the index is an additional structure kept in sync with it.",
+        "db07-q01-b": "An index can offer another path to matching rows, but the planner decides whether that path fits this query and data.",
+        "db07-q01-c": "Lookup work still depends on the index type, matching rows, table access, and other plan operations.",
+        "db07-q01-d": "Indexes are available paths, not commands; PostgreSQL may prefer a sequential scan."
+      }
+    },
+    {
+      "id": "db07-q02",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "How should you read the cost and rows estimate printed by EXPLAIN?",
+      "options": [
+        {
+          "id": "db07-q02-a",
+          "text": "Cost is milliseconds, and rows is the exact number returned."
+        },
+        {
+          "id": "db07-q02-b",
+          "text": "Cost is the index's storage size, and rows is the number of pages read."
+        },
+        {
+          "id": "db07-q02-c",
+          "text": "Cost is in planner units, and rows estimates how many rows a node emits."
+        },
+        {
+          "id": "db07-q02-d",
+          "text": "Cost is measured runtime; rows is always the number of table rows scanned."
+        }
+      ],
+      "correctOptionId": "db07-q02-c",
+      "explanations": {
+        "db07-q02-a": "Planner cost is not elapsed time, and the row count is an estimate rather than an exact result count.",
+        "db07-q02-b": "EXPLAIN cost is neither index size nor a page count.",
+        "db07-q02-c": "EXPLAIN reports planner cost units and estimated output rows for plan nodes; actual row observations require EXPLAIN ANALYZE, which executes the statement.",
+        "db07-q02-d": "Cost is not measured runtime, and estimated output rows are not necessarily all rows examined."
+      }
+    },
+    {
+      "id": "db07-q03",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "A 1,000-row fixture has a matching index, but EXPLAIN still chooses a Seq Scan for a filter returning 25 rows. What is the best interpretation?",
+      "options": [
+        {
+          "id": "db07-q03-a",
+          "text": "That can be reasonable for this small table; verify the result and record the chosen plan."
+        },
+        {
+          "id": "db07-q03-b",
+          "text": "The index is corrupt because PostgreSQL did not use it."
+        },
+        {
+          "id": "db07-q03-c",
+          "text": "Turn off sequential scans and report that the index is faster."
+        },
+        {
+          "id": "db07-q03-d",
+          "text": "The query must have returned the wrong rows."
+        }
+      ],
+      "correctOptionId": "db07-q03-a",
+      "explanations": {
+        "db07-q03-a": "The planner compares estimated work; scanning a small table may cost less than using an index and visiting table pages.",
+        "db07-q03-b": "An available index does not have to appear in every plan; first verify its definition and the query predicate.",
+        "db07-q03-c": "Forcing a plan does not prove that it is preferable for the real workload.",
+        "db07-q03-d": "The access path and result correctness are separate questions; compare the returned IDs directly."
+      }
+    },
+    {
+      "id": "db07-q04",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "After adding an index, the before/after identifier lists differ. What should you do first?",
+      "options": [
+        {
+          "id": "db07-q04-a",
+          "text": "Ignore the difference because indexes can change result order."
+        },
+        {
+          "id": "db07-q04-b",
+          "text": "Compare only the execution times and choose the faster run."
+        },
+        {
+          "id": "db07-q04-c",
+          "text": "Disable the planner's preferred node until both lists match."
+        },
+        {
+          "id": "db07-q04-d",
+          "text": "Stop the performance comparison and verify the same query, fixture, and result correctness."
+        }
+      ],
+      "correctOptionId": "db07-q04-d",
+      "explanations": {
+        "db07-q04-a": "ORDER BY id should define the result order here; a changed list needs investigation, not dismissal.",
+        "db07-q04-b": "Timing cannot make a correctness mismatch acceptable.",
+        "db07-q04-c": "Forcing plan nodes hides the real question and does not repair incorrect output.",
+        "db07-q04-d": "A before/after claim is meaningful only when the query and data are fixed and returned rows still agree."
+      }
+    },
+    {
+      "id": "db07-q05",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "For the query filtering by user_id = 7 and state = 'completed', which candidate most directly matches both equality predicates?",
+      "options": [
+        {
+          "id": "db07-q05-a",
+          "text": "A B-tree on lesson_id only."
+        },
+        {
+          "id": "db07-q05-b",
+          "text": "A B-tree on (user_id, state)."
+        },
+        {
+          "id": "db07-q05-c",
+          "text": "A B-tree on an unrelated created_at column."
+        },
+        {
+          "id": "db07-q05-d",
+          "text": "No index can help an equality predicate."
+        }
+      ],
+      "correctOptionId": "db07-q05-b",
+      "explanations": {
+        "db07-q05-a": "The query does not filter by lesson_id, so this index does not directly match the stated predicates.",
+        "db07-q05-b": "The candidate's columns match the two equality filters; the planner still decides whether to use it.",
+        "db07-q05-c": "An unrelated column does not provide a direct lookup path for these filters.",
+        "db07-q05-d": "PostgreSQL B-tree indexes can be considered for supported equality predicates."
+      }
+    },
+    {
+      "id": "db07-q06",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "A teammate sees a tiny EXPLAIN ANALYZE time on the toy fixture and claims the index will speed up production. What is the sound response?",
+      "options": [
+        {
+          "id": "db07-q06-a",
+          "text": "The result is not enough: EXPLAIN ANALYZE executes the statement and has timing caveats; ANALYZE alone collects statistics, and representative workload evidence is still needed."
+        },
+        {
+          "id": "db07-q06-b",
+          "text": "Any time below one millisecond proves a production speedup."
+        },
+        {
+          "id": "db07-q06-c",
+          "text": "Planner cost and actual runtime are interchangeable."
+        },
+        {
+          "id": "db07-q06-d",
+          "text": "A toy fixture is more reliable than real workload data."
+        }
+      ],
+      "correctOptionId": "db07-q06-a",
+      "explanations": {
+        "db07-q06-a": "EXPLAIN ANALYZE runs the statement, omits normal client result delivery, and adds measurement overhead; test representative data and repeated workload before making a performance claim.",
+        "db07-q06-b": "One tiny-fixture timing cannot predict a different table size, distribution, cache, or write workload.",
+        "db07-q06-c": "Planner cost uses internal units; actual runtime is a separate observation with measurement limitations.",
+        "db07-q06-d": "A synthetic fixture answers only questions about that fixture; production claims need representative data and workload."
+      }
+    }
+  ]
+}

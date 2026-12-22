@@ -5,12 +5,16 @@
   },
   "navigation": {
     "home": "Bookshelf",
+    "accountSignIn": "Sign in",
+    "accountProfile": "Account profile",
+    "siteActions": "Site actions",
     "language": "Switch language",
     "skipToContent": "Skip to main content",
     "themeLight": "Use light theme",
     "themeDark": "Use dark theme",
     "switchToVietnamese": "Tiếng Việt",
-    "switchToEnglish": "English"
+    "switchToEnglish": "English",
+    "bookFinalTestLink": "Open the book final test"
   },
   "home": {
     "heading": "Developer handbook",
@@ -19,8 +23,415 @@
     "fallback": "This book is currently available in English."
   },
   "lesson": {
-    "back": "Back to bookshelf",
     "fallback": "This lesson is currently available in English."
+  },
+  "policies": {
+    "navigationLabel": "Site information",
+    "localPreviewLabel": "Product information · Local preview",
+    "lastUpdated": "Product copy last updated December 20, 2026.",
+    "privacy": {
+      "navigationTitle": "Privacy",
+      "title": "Privacy",
+      "introduction": "This page summarizes information used by Bluv-learn’s current account and learning features. It is draft local-preview copy and still needs legal and editorial review before publication.",
+      "sections": {
+        "account": {
+          "heading": "Account information",
+          "paragraph1": "When you create an account, Bluv-learn stores your name, email address, preferred language for account email, and account state. Authentication records are used to sign you in and protect access to your account. You can download an account export with profile information and completed lessons. The export includes completed lessons imported from your browser into your account, but does not include guest progress still stored in this browser, assessment attempts, or certificates."
+        },
+        "learning": {
+          "heading": "Learning activity",
+          "paragraph1": "Signed-in lesson completions and assessment attempts are linked to your account so the service can show your progress and results. Guest progress may remain in this browser. Importing it adds valid completions to your account and does not remove the browser copy."
+        },
+        "certificates": {
+          "heading": "Certificates and public verification",
+          "paragraph1": "A certificate record stores the display name you select separately from your public-display consent. Your name appears on Bluv-learn verification pages, including pages opened from a share link, only while that consent is active. A public verification page shows limited certificate details; email, account ID, and assessment history are not part of it.",
+          "paragraph2": "You can withdraw public-name consent from your certificate controls. Withdrawal removes your name from verification pages opened from a share link and from later platform downloads, but it does not revoke the certificate. Copies or cached pages held by third parties, or saved outside Bluv-learn, cannot be recalled."
+        },
+        "storage": {
+          "heading": "Browser storage and account email",
+          "paragraph1": "The browser can keep guest learning progress and your theme preference. The signed-in service uses a session cookie to maintain account access. Email templates and instructions exist for verification, password reset, and deletion cancellation. The sender is not configured in this local preview, so their presence does not mean an email is delivered."
+        },
+        "deletion": {
+          "heading": "Deletion and items requiring review",
+          "paragraph1": "Account deletion is unavailable in this local preview because the email sender is not configured. With the current unconfigured sender, an otherwise valid deletion request returns an unavailable response and does not start deletion, revoke access, or send a cancellation email. The designed 30-day cancellation window applies only after a request succeeds with an email sender configured; after that window, the local implementation uses an operator-run purge to remove active account-linked records. Production purge scheduling, backup retention, data location, and jurisdiction-specific requirements have not been established."
+        }
+      }
+    },
+    "terms": {
+      "navigationTitle": "Terms",
+      "title": "Terms of use",
+      "introduction": "This page describes the current learning product and expected use of its local preview. It is draft copy and requires legal and editorial review before publication.",
+      "sections": {
+        "learning": {
+          "heading": "Learning materials and practice",
+          "paragraph1": "Bluv-learn provides topic books, lessons, examples, exercises, and assessments for educational practice. Assessment results show how a particular attempt performed against the content version used in that attempt; they do not promise a particular job, exam, or professional outcome."
+        },
+        "accounts": {
+          "heading": "Accounts and learning records",
+          "paragraph1": "Use an account that you control and keep its sign-in details private. Progress and assessment results saved while signed in are associated with that account. In this local preview, account deletion is unavailable because the email sender is not configured. With the current unconfigured sender, an otherwise valid deletion request returns an unavailable response and does not disable account access or start the deletion period. The designed 30-day cancellation period applies only after a request succeeds with an email sender configured."
+        },
+        "certificates": {
+          "heading": "Platform completion certificates",
+          "paragraph1": "A Bluv-learn certificate is a platform completion certificate recording completion of a specific book version. It is not an accredited qualification, academic degree, or professional license. Public display of your selected name is optional; the certificate stores that name separately from consent, and the name appears on Bluv-learn verification pages, including pages opened from your share link, only while that consent is active. You can withdraw consent. Withdrawal removes the name from those verification pages and later platform downloads. Copies or cached pages held by third parties, or saved outside Bluv-learn, cannot be recalled."
+        },
+        "use": {
+          "heading": "Respectful and safe use",
+          "paragraph1": "Use only your own account and the features made available to you. Do not try to access another person’s account or records, interfere with the service, or submit content intended to compromise other users or systems."
+        },
+        "changes": {
+          "heading": "Product changes",
+          "paragraph1": "Lessons and interface details may be updated. A certificate remains associated with the content version recorded when it was issued. This local preview does not establish service availability, legal jurisdiction, or a complete set of contractual terms."
+        }
+      }
+    },
+    "about": {
+      "navigationTitle": "About",
+      "title": "About Bluv-learn",
+      "introduction": "Bluv-learn is a bilingual handbook for fullstack developers learning to build and review software in the AI-agent era.",
+      "sections": {
+        "purpose": {
+          "heading": "A practical developer handbook",
+          "paragraph1": "The handbook is organized into topic books. Each learning path pairs explanations with worked examples and guided practice so readers can apply an idea, check the result, and recover when something goes wrong."
+        },
+        "learning": {
+          "heading": "Learn, practise, and review",
+          "paragraph1": "Lessons, quizzes, and final assessments are designed to help learners build and check understanding. Signed-in progress can follow a learner between devices. Guest progress may be stored in browser storage and can be transferred to an account while that data remains available; it may be lost if browser storage is cleared or unavailable."
+        },
+        "languages": {
+          "heading": "English and Vietnamese",
+          "paragraph1": "The interface and learning materials are being prepared in English and Vietnamese. If a translation is not available for an item, the site identifies when English content is shown."
+        },
+        "certificates": {
+          "heading": "Certificates are platform records",
+          "paragraph1": "Eligible learners can receive a completion record tied to the book version they completed. These platform certificates are not accredited qualifications or professional licenses."
+        }
+      }
+    }
+  },
+  "identityEmail": {
+    "verification": {
+      "subject": "Verify your email address",
+      "body": "Open this link to verify your email address:\n{url}"
+    },
+    "passwordReset": {
+      "subject": "Reset your password",
+      "body": "Open this link to reset your password:\n{url}"
+    },
+    "accountDeletion": {
+      "subject": "Account deletion requested",
+      "body": "Your account deletion was requested. Open this link to cancel before the deadline:\n{url}"
+    }
+  },
+  "identityAccount": {
+    "brand": "Account access",
+    "backToHome": "Back to the bookshelf",
+    "signUpTitle": "Create your account",
+    "signUpDescription": "Create an account to keep your learning progress across devices.",
+    "signInTitle": "Sign in",
+    "signInDescription": "Sign in to continue learning.",
+    "verificationTitle": "Email verification",
+    "verificationDescription": "Check your inbox for a verification link. You can request another link below.",
+    "verificationSuccess": "Your email is verified. You can sign in now.",
+    "verificationFailed": "This verification link is invalid, expired, or already used. Request a new one.",
+    "resetRequestTitle": "Reset your password",
+    "resetRequestDescription": "Enter your account email and we will send reset instructions if it matches an account.",
+    "resetTitle": "Choose a new password",
+    "resetDescription": "Use a password between 12 and 128 characters.",
+    "nameLabel": "Name",
+    "emailLabel": "Email address",
+    "passwordLabel": "Password",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm new password",
+    "passwordHelp": "Use 12–128 characters.",
+    "createAccountButton": "Create account",
+    "signInButton": "Sign in",
+    "resendVerificationButton": "Resend verification email",
+    "sendResetButton": "Send reset instructions",
+    "savePasswordButton": "Save new password",
+    "verifyPending": "Check your email to verify your account.",
+    "emailNotVerified": "Verify your email before signing in.",
+    "invalidCredentials": "Email or password is incorrect.",
+    "resendGeneric": "If this account needs verification, an email will be sent.",
+    "signedIn": "You are signed in.",
+    "resetGeneric": "If an account matches that email, reset instructions will be sent.",
+    "passwordReset": "Your password was reset. Sign in with your new password.",
+    "passwordMismatch": "The passwords do not match.",
+    "invalidResetLink": "This reset link is invalid or expired. Request a new link.",
+    "requestFailed": "We could not complete that request. Please try again.",
+    "githubButton": "Continue with GitHub",
+    "githubSubmitting": "Connecting to GitHub…",
+    "githubUnavailable": "GitHub sign-in is unavailable here. Use email and password instead.",
+    "githubRequestFailed": "GitHub sign-in could not start. Please try again or use email and password.",
+    "githubFailed": "GitHub sign-in did not finish. Please try again or use email and password.",
+    "submitting": "Working…",
+    "linkSignIn": "Already have an account? Sign in",
+    "linkSignUp": "Create an account",
+    "linkRequestReset": "Forgot your password? Reset it",
+    "linkVerification": "Need another verification link?"
+  },
+  "identityProfile": {
+    "title": "Account profile",
+    "displayName": "Display name",
+    "email": "Email address",
+    "preferredLocale": "Preferred language for account email",
+    "english": "English",
+    "vietnamese": "Tiếng Việt",
+    "save": "Save language preference",
+    "saving": "Saving language preference…",
+    "saved": "Your preferred language was saved.",
+    "rateLimited": "Too many changes. Wait before trying again.",
+    "error": "We could not update your profile. Please try again.",
+    "transferTitle": "Move your learning progress",
+    "transferDescription": "Import lessons saved in this browser into your account, or download a copy of your account data. The progress saved on this device stays here.",
+    "importFromDevice": "Import this device’s progress",
+    "importWorking": "Importing your progress…",
+    "exportWorking": "Preparing your account export…",
+    "empty": "There are no completed lessons saved in this browser.",
+    "localUnavailable": "This browser’s progress is unavailable or needs recovery. Your account data was not changed.",
+    "importSummary": "Import complete: {accepted} new, {alreadyComplete} already complete, {rejected} unavailable.",
+    "importConflict": "This import key was already used for different progress. No account data was changed.",
+    "importError": "We could not import this device’s progress. Your saved copy is unchanged; please try again.",
+    "downloadAccountExport": "Download account export",
+    "exported": "Your account export was downloaded.",
+    "exportError": "We could not download your account export. Please try again.",
+    "transferRateLimited": "Too many transfer requests. Try again in {seconds} seconds.",
+    "deletionTitle": "Delete account",
+    "deletionDescription": "Your account will be disabled immediately. You can cancel using the link sent to your verified email before the original 30-day deadline.",
+    "requestDeletion": "Request account deletion",
+    "deletionConfirm": "I understand that my account will be disabled and scheduled for deletion.",
+    "confirmDeletion": "Confirm account deletion",
+    "deletionRequesting": "Scheduling account deletion…",
+    "deletionScheduled": "Your account is scheduled for deletion.",
+    "deletionRateLimited": "Too many deletion requests. Wait before trying again.",
+    "deletionError": "We could not schedule account deletion. Please try again.",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
+  },
+  "identityDeletion": {
+    "title": "Cancel account deletion?",
+    "description": "Confirming this request restores your account. This link can be used only once and expires at the original deletion deadline.",
+    "checking": "Checking this cancellation link…",
+    "cancelButton": "Cancel deletion and keep my account",
+    "working": "Restoring your account…",
+    "cancelled": "Your account deletion was cancelled. Sign in to continue.",
+    "unavailable": "This cancellation link is invalid, expired, or already used.",
+    "rateLimited": "Too many cancellation attempts. Wait before trying again.",
+    "error": "We could not cancel account deletion. Request a new link if the deadline has not passed."
+  },
+  "reader": {
+    "breadcrumbSeparator": " › ",
+    "bookCrumb": "Book overview",
+    "lessonCount": "{count, plural, one {# available lesson} other {# available lessons}}",
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "readingMinutes": "{count, plural, one {# minute} other {# minutes}}",
+    "roadmapHeading": "Roadmap",
+    "availableLessons": "Available lessons",
+    "startLesson": "Start lesson: {title}",
+    "searchResultsHeading": "Matching lessons",
+    "searchHeading": "Search this book",
+    "searchLabel": "Search available lessons",
+    "searchSubmit": "Search",
+    "clearSearch": "Clear search",
+    "searchResultCount": "{count, plural, one {# lesson found} other {# lessons found}}",
+    "noSearchResults": "No lessons match that search. Try another title or topic.",
+    "searchQueryTooLong": "Search is limited to 100 Unicode code points after normalization. Shorten your query and submit again.",
+    "englishFallback": "English content",
+    "switchToVietnamese": "Switch to Vietnamese",
+    "switchToEnglish": "Switch to English",
+    "tableOfContents": "Lesson contents",
+    "prerequisitesLabel": "Prerequisites:",
+    "prerequisitesSeparator": " ",
+    "prerequisitesItemSeparator": ", ",
+    "fallbackContentLabel": "({label})",
+    "lastVerified": "Last verified {date}",
+    "quizHeading": "Put the ideas into practice",
+    "quizDescription": "Try a short, server-graded check. Your quiz result is separate from marking this lesson complete.",
+    "startQuiz": "Start lesson quiz",
+    "deviceProgressHeading": "Device progress",
+    "deviceProgressDescription": "Completion is stored only in this browser. Export a copy to move it to another device.",
+    "exportProgress": "Export progress",
+    "exportUnavailable": "Export becomes available after you complete at least one lesson on this device.",
+    "importProgress": "Import progress JSON",
+    "importProgressGuidance": "Supported format: version 1 JSON; maximum file size: 16 KiB.",
+    "chooseProgressFile": "Choose progress file",
+    "downloadRecoveryCopy": "Download recovery copy",
+    "markComplete": "Mark lesson complete",
+    "completionHeading": "Lesson completion",
+    "lessonCompletedAction": "Lesson completed on this device",
+    "completionStatus": {
+      "checking": "Checking this lesson's completion on this device.",
+      "incomplete": "This lesson is not completed on this device.",
+      "completed": "This lesson is completed on this device.",
+      "saving": "Saving this lesson's completion on this device.",
+      "saved": "This lesson's completion was saved on this device.",
+      "error": "This lesson's completion could not be confirmed or saved on this device. Reading remains available; resolve storage and retry to confirm."
+    },
+    "serverCompletionHeading": "Account progress",
+    "serverLessonCompletedAction": "Lesson completed on your account",
+    "serverCompletionStatus": {
+      "checking": "Checking your account progress.",
+      "incomplete": "This lesson is not complete on your account.",
+      "completed": "This lesson is complete on your account.",
+      "saving": "Saving this lesson to your account.",
+      "saved": "This lesson was saved to your account.",
+      "rateLimited": "Account progress is temporarily rate limited. Try again soon.",
+      "rateLimitedRetry": "Account progress is temporarily rate limited. Try again in {seconds} seconds.",
+      "error": "Account progress could not be confirmed or saved. Try again; reading remains available."
+    },
+    "copyCode": "Copy code",
+    "codeSample": "Code sample ({language})",
+    "codeSampleUnspecified": "code",
+    "codeScrollHint": "Swipe code samples sideways to see full lines.",
+    "codeCopied": "Code copied.",
+    "codeCopyFailed": "Could not copy code. Select and copy it manually.",
+    "progressStatus": {
+      "loading": "Checking same-device storage ({count} completed).",
+      "ready": "{count, plural, =0 {No lessons complete on this device.} one {# lesson complete on this device.} other {# lessons complete on this device.}}",
+      "corrupt": "Saved progress could not be read. The original is preserved; a valid import can replace it after a recovery copy is saved.",
+      "unavailable": "Browser storage is unavailable. Reading remains available, but progress was not saved.",
+      "saved": "Progress saved on this device ({count} completed).",
+      "already-complete": "No new lessons were added ({count} complete).",
+      "imported": "Import added {added, plural, =0 {0 new lessons} one {# new lesson} other {# new lessons}} ({count} total).",
+      "imported-total-unknown": "Import saved: added {added, plural, =0 {0 new lessons} one {# new lesson} other {# new lessons}}; total could not be confirmed.",
+      "recovery-failed": "Progress was not replaced because its recovery copy could not be saved safely. The original remains unchanged.",
+      "invalid": "That progress file is invalid, unsupported, too large, or includes unavailable lessons. Nothing was changed.",
+      "exported": "Progress file exported ({count} complete)."
+    }
+  },
+  "certificate": {
+    "eyebrow": "Course completion",
+    "issueTitle": "Check certificate eligibility",
+    "issueDescription": "A certificate requires every lesson completed for the current book version and a passing book final test. Your account records are checked on the server.",
+    "displayName": "Name on certificate",
+    "issueLocale": "Certificate language",
+    "english": "English",
+    "vietnamese": "Tiếng Việt",
+    "publicNameConsent": "Allow this name to appear on the public verification page. This is optional and starts off.",
+    "issueAction": "Check eligibility and issue",
+    "issuing": "Checking eligibility…",
+    "eligibility": {
+      "noLessons": "This book has no eligible lessons in the current published version.",
+      "lessonsIncomplete": "Complete all lessons in the current book version first ({completed} of {required}).",
+      "finalTestNotPassed": "Pass the current version’s book final test with at least 16 of 20 correct."
+    },
+    "issued": "Your certificate was issued. The verification link is shown once here; save it somewhere you control.",
+    "alreadyIssued": "A certificate already exists for this book version. Its previous verification link cannot be recovered; create a new one from your certificate list.",
+    "issueError": "We could not issue the certificate. Check your progress and try again.",
+    "rateLimited": "Too many certificate requests. Wait before trying again.",
+    "rateLimitedRetry": "Too many certificate requests. Try again in {seconds} seconds.",
+    "openVerification": "Open certificate verification",
+    "viewCertificates": "View my certificates",
+    "accountTitle": "My certificates",
+    "accountDescription": "View your issued certificates and create a replacement verification link when needed.",
+    "listTitle": "Issued certificates",
+    "emptyList": "You have no certificates yet. Pass a book final test and complete every lesson to check eligibility.",
+    "issueDate": "Issued",
+    "statusLabel": "Status",
+    "status": {
+      "valid": "Valid",
+      "revoked": "Revoked"
+    },
+    "publicNameStatus": "Public name display",
+    "publicNameEnabled": "Allowed",
+    "publicNameDisabled": "Not allowed",
+    "withdrawPublicNameConsent": "Stop showing my name publicly",
+    "confirmWithdrawPublicNameConsent": "Confirm withdrawal",
+    "cancelWithdrawPublicNameConsent": "Keep permission",
+    "withdrawingPublicNameConsent": "Updating permission…",
+    "withdrawPublicNameExplanation": "This removes your name from new verification pages and downloads. The certificate stays valid. Copies already downloaded or shared elsewhere cannot be recalled.",
+    "publicNameConsentWithdrawn": "Your name will no longer appear on new certificate verification pages or downloads.",
+    "publicNameConsentWithdrawalError": "We could not update this permission. Please try again.",
+    "publicNameConsentWithdrawalRateLimited": "Too many permission changes. Wait before trying again.",
+    "publicNameConsentWithdrawalRateLimitedRetry": "Too many permission changes. Try again in {seconds} seconds.",
+    "downloadCertificate": "Download certificate SVG",
+    "refreshShareLink": "Create a new verification link",
+    "refreshingShareLink": "Creating a new link…",
+    "shareLinkRefreshed": "A new link was created. The previous link no longer works.",
+    "shareLinkError": "We could not create a verification link. Please try again.",
+    "download": {
+      "title": "Certificate of course completion",
+      "book": "Book",
+      "issued": "Issued",
+      "valid": "Valid",
+      "revoked": "Revoked",
+      "disclaimer": "This is a platform completion certificate. It is not an accredited qualification or professional license."
+    },
+    "verification": {
+      "pageTitle": "Certificate verification",
+      "eyebrow": "Public verification",
+      "title": "Completion certificate",
+      "valid": "This certificate is valid.",
+      "revoked": "This certificate has been revoked.",
+      "nameLabel": "Name shown with permission",
+      "book": "Book",
+      "issueDate": "Issued",
+      "issueLocale": "Certificate language",
+      "disclaimer": "This is a platform completion certificate. It is not an accredited qualification or professional license."
+    }
+  },
+  "quiz": {
+    "rulesHeading": "Quiz rules",
+    "eyebrow": "Lesson check",
+    "title": "Check what you understand",
+    "intro": "Answer from the lesson ideas. Your choices are graded on the server, and the answers stay hidden until the result is saved.",
+    "finalRulesHeading": "Final test rules",
+    "finalEyebrow": "Book final test",
+    "finalTitle": "Book final test",
+    "finalIntro": "Answer 20 questions drawn from the book. This test is untimed; the server grades your choices and reveals explanations after saving the result.",
+    "finalThresholdRule": "16 of 20 correct to pass",
+    "finalNoTimerRule": "No countdown or time limit",
+    "finalSignInRequired": "Sign in to start the book final test and save your result with your account.",
+    "finalSubmit": "Submit final test",
+    "finalStartError": "The final test could not be loaded. Your book is still available; try again.",
+    "finalStartRateLimited": "Final-test requests are temporarily limited. Try again soon.",
+    "finalStartRateLimitedRetry": "Final-test requests are temporarily limited. Try again in {seconds} seconds.",
+    "finalSubmitError": "Your answers are still here, but the final-test result could not be confirmed. Retry when the connection is ready.",
+    "finalRouteRateLimited": "Final-test submission requests are temporarily limited.",
+    "finalRouteRateLimitedRetry": "Final-test submission requests are temporarily limited. Try again in {seconds} seconds.",
+    "finalPassed": "You met this assessment’s passing threshold.",
+    "finalNotPassed": "Review the explanations, then start another attempt when it is available.",
+    "finalCompletionIndependent": "A final-test result does not create lesson mastery or mark lessons complete.",
+    "masteryRule": "70% earns lesson mastery",
+    "attemptRule": "Up to 5 accepted attempts per 24 hours",
+    "cooldownRule": "Wait 60 seconds between accepted attempts",
+    "loading": "Preparing your quiz and checking your recent attempts.",
+    "signInRequired": "Sign in to start a quiz and keep your result with your account.",
+    "signInAction": "Sign in",
+    "startError": "The quiz could not be loaded. Your lesson is still available; try again.",
+    "startRateLimited": "Quiz requests are temporarily limited. Try again soon.",
+    "startRateLimitedRetry": "Quiz requests are temporarily limited. Try again in {seconds} seconds.",
+    "retry": "Try loading again",
+    "answerPrompt": "Your turn",
+    "answerGuidance": "Choose one answer for every question. You can review your choices before submitting.",
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "questionPosition": "Question {current} of {total}",
+    "answerAll": "Choose an answer for every question before submitting.",
+    "submit": "Check my answers",
+    "submitting": "Saving your attempt and checking your answers.",
+    "submitError": "Your answers are still here, but the result could not be confirmed. Retry when the connection is ready.",
+    "attemptLimit": "You have {remaining, plural, one {# accepted attempt remaining} other {# accepted attempts remaining}}. Try again when the cooldown ends.",
+    "attemptLimitRetry": "You have {remaining, plural, one {# accepted attempt remaining} other {# accepted attempts remaining}}. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+    "routeRateLimited": "Quiz submission requests are temporarily limited.",
+    "routeRateLimitedRetry": "Quiz submission requests are temporarily limited. Try again in {seconds} seconds.",
+    "completionIndependent": "Quiz mastery and lesson completion are separate. Passing this quiz does not mark the lesson complete.",
+    "resultEyebrow": "Attempt saved",
+    "resultTitle": "Your result",
+    "score": "{score} of {total} correct",
+    "passed": "You met this assessment’s passing threshold.",
+    "notPassed": "Review the explanations, then start another attempt when it is available.",
+    "passedShort": "Passed",
+    "notPassedShort": "Review",
+    "masteryRecorded": "Lesson mastery is recorded for this content version.",
+    "correct": "Correct answer",
+    "reviewAnswer": "Review this answer",
+    "correctOption": "Correct",
+    "selectedOption": "Your choice",
+    "tryAgain": "Start another attempt",
+    "historyTitle": "Recent attempts"
   },
   "errors": {
     "title": "Something went wrong",

@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-01-quiz",
+  "lessonId": "01-capabilities-and-limits",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-01-q01",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "knowledge",
+      "prompt": "Which statement is supported when an agent reports that a lesson page loaded, while the rule requires an explicit completion action?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-01-q01-a",
+          "text": "The learner completed the lesson."
+        },
+        {
+          "id": "working-with-ai-agents-01-q01-b",
+          "text": "The page loaded, but completion is not yet verified."
+        },
+        {
+          "id": "working-with-ai-agents-01-q01-c",
+          "text": "The completion rule can be inferred from the URL."
+        },
+        {
+          "id": "working-with-ai-agents-01-q01-d",
+          "text": "The agent must have activated the control."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-01-q01-b",
+      "explanations": {
+        "working-with-ai-agents-01-q01-a": "A loaded page does not show the learner took the required action or that completion was saved.",
+        "working-with-ai-agents-01-q01-b": "The observation proves page loading only; it does not prove the required learner action or saved state.",
+        "working-with-ai-agents-01-q01-c": "A URL cannot establish the task’s explicit completion rule.",
+        "working-with-ai-agents-01-q01-d": "The observation says nothing about whether the agent activated the control."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-01-q02",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "scenario",
+      "prompt": "A reviewer finds a confident summary but no source for its completion claim. What is the best next step?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-01-q02-a",
+          "text": "Accept it because the summary is detailed."
+        },
+        {
+          "id": "working-with-ai-agents-01-q02-b",
+          "text": "Label the claim unverified and request the missing observable evidence."
+        },
+        {
+          "id": "working-with-ai-agents-01-q02-c",
+          "text": "Treat the agent’s confidence as a second source."
+        },
+        {
+          "id": "working-with-ai-agents-01-q02-d",
+          "text": "Broaden the claim to cover every lesson."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-01-q02-b",
+      "explanations": {
+        "working-with-ai-agents-01-q02-a": "A detailed summary still lacks the source or observable state needed to support its claim.",
+        "working-with-ai-agents-01-q02-b": "Claims should be traced to evidence; a missing observation stays an open question.",
+        "working-with-ai-agents-01-q02-c": "The same agent’s confidence is not independent evidence.",
+        "working-with-ai-agents-01-q02-d": "Evidence about one completion claim cannot support a claim about every lesson."
+      }
+    }
+  ]
+}

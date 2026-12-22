@@ -1,0 +1,246 @@
+---
+title: "Đầu vào an toàn và ranh giới truy cập"
+summary: "Giữ giá trị không đáng tin cậy ngoài cú pháp SQL, kiểm tra hình dạng yêu cầu và giới hạn mọi truy vấn dữ liệu riêng tư theo người dùng đã xác thực."
+level: "beginner"
+estimatedMinutes: 50
+prerequisites: ["02-modeling-keys-and-constraints", "03-filtering-sorting-and-joins"]
+tags: ["database", "security", "parameterized-queries", "authorization", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html", "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "https://www.postgresql.org/docs/18/sql-prepare.html", "https://orm.drizzle.team/docs/select", "https://orm.drizzle.team/docs/sql"]
+sourceHash: "eb7707e298fdc15e12529f0d6085159509b8599ac73ff6d4a519271b94bbd7b9"
+---
+
+<h2 id="outcomes">Mục tiêu học tập</h2>
+
+Sau bài học, bạn có thể giải thích ba biện pháp riêng biệt: kiểm tra đầu vào, parameterization SQL và authorization. Bạn có thể bind một giá trị tìm kiếm chứa dấu nháy mà không biến nó thành cú pháp SQL, nhận ra tên cột sắp xếp cần allow-list do ứng dụng sở hữu, và lần theo một truy vấn progress riêng tư từ session đăng nhập đến các hàng mà response được phép trả về.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hãy coi mọi giá trị trong request là dữ liệu có thể sai định dạng hoặc có chủ ý gây hại. Sau đó đặt ba câu hỏi độc lập:
+
+1. **Validation:** Request có đúng hình dạng và kích thước mà thao tác này chấp nhận không? Ô tìm kiếm có thể yêu cầu chuỗi không vượt quá giới hạn đã chọn; ID của progress record có thể cần UUID hoặc một định dạng nhận dạng cụ thể. Validation tạo hợp đồng đầu vào rõ ràng và ranh giới báo lỗi hữu ích. Nó không chứng minh người gọi sở hữu hàng được chọn.
+2. **Parameterization:** Database có nhận các giá trị tách biệt khỏi cấu trúc lệnh SQL không? Giá trị được bind có dấu nháy vẫn là giá trị. Nó không thể đóng chuỗi đang mở rồi nối thêm một predicate mới. Đừng tạo SQL bằng cách ghép request vào chuỗi, cũng đừng nghĩ rằng xóa dấu câu sẽ làm phép ghép đó an toàn.
+3. **Authorization:** Principal đang đăng nhập có được phép đọc chính hàng này vào lúc này không? Principal phải lấy từ session đã được server xác thực. Mỗi request cần đưa principal đó vào predicate sở hữu của truy vấn. Owner ID được bind đúng cách nhưng do trình duyệt gửi lên vẫn không phải bằng chứng về quyền truy cập.
+
+Ba biện pháp trả lời ba câu hỏi khác nhau. Validation không thay binding; binding không thay kiểm tra quyền; kiểm tra quyền không làm cách tạo SQL không an toàn trở nên an toàn. Schema của request nên chỉ nhận các trường cần cho thao tác. Với thao tác đọc progress, trình duyệt có thể gửi ID của progress record, còn server lấy U1 từ session. Trình duyệt không được chọn owner cho truy vấn.
+
+Trong câu lệnh có parameter, mẫu SQL cố định và mỗi giá trị dữ liệu nằm ở một vị trí parameter. PostgreSQL dùng các vị trí như $1 và $2 trong prepared statement. Các filter operator và giá trị trong SQL template của Drizzle cũng bind giá trị động. Vì vậy, giá trị như ' OR '1'='1 được so sánh như một giá trị; dấu nháy không trở thành dấu phân cách của truy vấn.
+
+Không phải token SQL nào cũng là giá trị. Parameter không thể thay cho tên bảng, tên cột hoặc từ khóa ASC/DESC vì chúng thuộc cấu trúc lệnh. Nếu người dùng được chọn cách sắp xếp, hãy ánh xạ một lựa chọn công khai nhỏ như mới nhất hoặc tiêu đề sang một trong vài biểu thức cố định do ứng dụng sở hữu. Đừng chèn trực tiếp tên cột tùy ý vào SQL. Allow-list cố định kiểm soát cấu trúc; parameter bind kiểm soát giá trị.
+
+Pattern matching còn một lớp ngữ nghĩa khác. Trong LIKE hoặc ILIKE, phần trăm và dấu gạch dưới là toán tử pattern ngay cả khi được bind an toàn. Chúng không vượt qua ranh giới parameter hay trở thành cú pháp SQL, nhưng có thể mở rộng kết quả tìm kiếm. Nếu sản phẩm hứa tìm chuỗi con theo nghĩa đen, hãy định nghĩa và kiểm thử cách escape pattern riêng. Đừng nhầm hành vi sản phẩm này với việc ngăn SQL injection.
+
+Với dữ liệu riêng tư, hãy đặt điều kiện sở hữu ngay trong truy vấn database và chỉ trả về các trường mà giao diện cần. Ví dụ, chọn ID progress record và lesson ID thay vì mọi cột. Nếu U1 hỏi P2 thuộc U2, predicate kết hợp U1 với P2 sẽ không tìm thấy hàng. Chỉ kiểm tra quyền ở page sau khi đã lấy P2 là yếu hơn: dữ liệu không được phép đã vượt qua ranh giới truy vấn và có thể rò qua log, cache hoặc một thay đổi response về sau.
+
+<h2 id="contextual-worked-example">Ví dụ theo ngữ cảnh: progress của một người học</h2>
+
+Giả sử bảng progress có P1 thuộc U1 và P2 thuộc U2. U1 gửi request xin P2, đồng thời thêm vào body trường userId có giá trị U2. Record ID có thể nêu tài nguyên U1 muốn đọc; trường owner gửi lên không thể cấp quyền. Server kiểm tra các trường của request, lấy U1 từ session và yêu cầu database thỏa cả hai điều kiện:
+
+~~~sql
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = $1 AND id = $2;
+~~~
+
+Với request do U1 thực hiện, server truyền U1 và P2 làm parameters. Không có hàng phù hợp nên response không chứa trường nào của P2. Trường U2 trong request body phải bị từ chối như trường không được phép hoặc không gây ảnh hưởng; nó tuyệt đối không được thay parameter lấy từ session.
+
+Đây là cùng ranh giới đó bằng phiên bản Drizzle ORM 0.45.4 đang khóa trong dự án. Ví dụ chỉ biên dịch truy vấn thành SQL và parameters; callback giả không thể kết nối database.
+
+~~~ts
+import { and, eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/pg-proxy";
+import { pgTable, text } from "drizzle-orm/pg-core";
+
+const lesson = pgTable("lesson_demo", {
+  id: text("id"),
+  title: text("title"),
+});
+const progress = pgTable("progress_demo", {
+  id: text("id"),
+  userId: text("user_id"),
+  lessonId: text("lesson_id"),
+});
+const db = drizzle(async () => ({ rows: [] }));
+const untrustedTitle = "' OR '1'='1";
+const sessionUserId = "U1";
+const requestedProgressId = "P2";
+
+const search = db
+  .select({ id: lesson.id, title: lesson.title })
+  .from(lesson)
+  .where(eq(lesson.title, untrustedTitle));
+const ownedProgress = db
+  .select({ id: progress.id, lessonId: progress.lessonId })
+  .from(progress)
+  .where(and(
+    eq(progress.userId, sessionUserId),
+    eq(progress.id, requestedProgressId),
+  ));
+
+console.log(search.toSQL());
+console.log(ownedProgress.toSQL());
+~~~
+
+Phần output liên quan:
+
+~~~text
+search:
+  select "id", "title" from "lesson_demo" where "lesson_demo"."title" = $1
+  params: ["' OR '1'='1"]
+
+owned progress:
+  select "id", "lesson_id" from "progress_demo"
+  where ("progress_demo"."user_id" = $1 and "progress_demo"."id" = $2)
+  params: ["U1", "P2"]
+~~~
+
+Output biên dịch cho thấy chuỗi có dấu nháy nằm ngoài SQL text và truy vấn progress nhận U1 của server làm owner parameter. Output này không chứng minh một route đã xác thực đúng, database thật sẽ trả hàng cụ thể hay toàn bộ HTTP response an toàn. Đó là các kiểm tra riêng trong bài thực hành bên dưới.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Sử dụng database PostgreSQL 18.7 cô lập bên dưới. Database có ba lesson row và hai progress row giả lập: P1 thuộc U1, P2 thuộc U2. Bạn sẽ chuẩn bị một truy vấn tra slug chính xác và một truy vấn progress có điều kiện owner, rồi chạy giá trị bình thường và có vẻ gây hại trên cùng câu lệnh cố định.
+
+Khởi động image dùng một lần đã pin trong terminal riêng. Container không có network và không publish port. Script ghi chính xác container ID của Docker vào cidfile trong thư mục tạm mới. Exit trap dùng ID đó nếu bị ngắt trong lúc khởi động, chỉ dừng container này, xác nhận container đã biến mất, rồi mới xóa thư mục riêng. Nếu Docker không thể khởi động với tên yêu cầu, script thoát mà không dừng một container đã tồn tại.
+
+~~~sh
+(
+  set -eu
+  container_name=bluv-db08-lab
+  run_dir=$(mktemp -d /tmp/bluv-db08.XXXXXXXX)
+  cid_file="$run_dir/container-id"
+  printf 'Run directory %s\n' "$run_dir"
+  container_id=
+  cleanup() {
+    cleanup_id=$container_id
+    if [ -f "$cid_file" ]; then
+      cleanup_id=$(cat "$cid_file")
+    fi
+    if [ -n "$cleanup_id" ] && docker inspect "$cleanup_id" >/dev/null 2>&1; then
+      docker stop "$cleanup_id" >/dev/null
+    fi
+    if [ -n "$cleanup_id" ]; then
+      if ! remaining_id=$(docker ps -a --no-trunc --filter "id=$cleanup_id" --format '{{.ID}}'); then
+        printf 'Could not verify container %s cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+      if [ -n "$remaining_id" ]; then
+        printf 'Container %s remains after cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+    fi
+    rm -f "$cid_file"
+    rmdir "$run_dir"
+  }
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  container_id=$(docker run --detach --rm --network none --cidfile "$cid_file" --name "$container_name" --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db08_lab postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328)
+  printf 'Started container %s\n' "$container_id"
+  attempt=0
+  until docker exec "$container_id" pg_isready --timeout=1 --username=postgres --dbname=bluv_db08_lab; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 15 ]; then
+      docker logs "$container_id"
+      exit 1
+    fi
+    sleep 1
+  done
+
+  docker exec --interactive "$container_id" psql --no-psqlrc --set=ON_ERROR_STOP=1 --username=postgres --dbname=bluv_db08_lab <<'SQL'
+SHOW server_version;
+SELECT inet_server_addr() IS NULL AS using_private_socket;
+
+CREATE TABLE lesson_demo (
+  id text PRIMARY KEY,
+  slug text NOT NULL UNIQUE,
+  title text NOT NULL
+);
+CREATE TABLE progress_demo (
+  id text PRIMARY KEY,
+  user_id text NOT NULL,
+  lesson_id text NOT NULL REFERENCES lesson_demo(id),
+  completed_at timestamptz NOT NULL
+);
+INSERT INTO lesson_demo (id, slug, title) VALUES
+  ('L1', 'relational-foundations', 'Relational foundations'),
+  ('L2', 'lesson', 'SQL lesson'),
+  ('L3', 'safe-inputs', 'Safe inputs');
+INSERT INTO progress_demo (id, user_id, lesson_id, completed_at) VALUES
+  ('P1', 'U1', 'L1', '2026-12-16 09:00:00+00'),
+  ('P2', 'U2', 'L1', '2026-12-16 09:05:00+00');
+
+PREPARE find_lesson_08(text) AS
+  SELECT id, title FROM lesson_demo WHERE slug = $1 ORDER BY id;
+PREPARE read_progress_08(text, text) AS
+  SELECT id, lesson_id FROM progress_demo
+  WHERE user_id = $1 AND id = $2
+  ORDER BY id;
+
+\echo 'Normal search: expected one row, L2'
+EXECUTE find_lesson_08('lesson');
+\echo 'Quote-like search: expected zero rows; the input remains one value'
+EXECUTE find_lesson_08($$' OR '1'='1$$);
+\echo 'U1 reading P1: expected one row, P1'
+EXECUTE read_progress_08('U1', 'P1');
+\echo 'U1 reading U2-owned P2: expected zero rows'
+EXECUTE read_progress_08('U1', 'P2');
+SQL
+
+  docker stop "$container_id" >/dev/null
+  if docker inspect "$container_id" >/dev/null 2>&1; then
+    printf 'Container %s still exists after stop\n' "$container_id" >&2
+    exit 1
+  fi
+  container_id=
+  remaining=$(docker ps -a --filter "name=$container_name" --format '{{.Names}}')
+  if printf '%s\n' "$remaining" | grep -Fxq "$container_name"; then
+    printf 'Container %s remains after cleanup\n' "$container_name" >&2
+    exit 1
+  fi
+)
+~~~
+
+Jalankan các câu lệnh theo thứ tự và ghi kết quả vào bảng nhỏ này:
+
+| Request | Principal trong session | Giá trị gửi lên | Hàng database mong đợi | Response mong đợi |
+| --- | --- | --- | --- | --- |
+| Tìm lesson | U1 | slug = lesson | L2 | Chỉ các trường được phép của L2 |
+| Tìm bằng giá trị được tạo có chủ ý | U1 | slug = ' OR '1'='1 | không có | Kết quả rỗng, không thêm hàng |
+| Đọc P1 | U1 | progress ID = P1 | P1 | Chỉ các trường progress được chọn |
+| Đọc P2 với owner giả trong body | U1 | progress ID = P2; body cũng ghi userId = U2 | không có nếu server vẫn bind U1 | Không có trường của P2 |
+
+Bài lab SQL làm rõ ranh giới binding trong database và predicate ownership. Trong request ứng dụng, chỉ session đã được server xác thực mới được cung cấp principal parameter; tự chọn U2 trong một lời gọi SQL độc lập không chứng minh ranh giới HTTP đó. Điều kiện đạt là giá trị có dấu nháy không đổi được câu lệnh, đồng thời U1 không nhận hàng hay trường response nào thuộc U2.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Bạn sẽ thấy PostgreSQL 18.7 và true cho using_private_socket. Tìm slug thông thường trả đúng L2 và SQL lesson; giá trị có dấu nháy trả về không hàng nào. Truy vấn U1/P1 trả P1 và L1; truy vấn U1/P2 không trả hàng nào. Khi block kết thúc, Docker không còn entry với container ID đã ghi hoặc tên chính xác bluv-db08-lab, và thư mục tạm riêng đã bị xóa. Đây là bằng chứng cho fixture nhỏ này, không phải bằng chứng về toàn bộ ranh giới xác thực của ứng dụng; cần kiểm thử route lấy U1 từ session thật để chứng minh phần đó.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục an toàn</h2>
+
+- **Triệu chứng:** giá trị có dấu nháy trả mọi hàng hoặc thay đổi predicate. **Nguyên nhân có thể:** giá trị được ghép vào chuỗi SQL. **Chẩn đoán:** xem riêng SQL cuối cùng và danh sách parameter. **Khôi phục:** thay phép ghép bằng API parameter của driver rồi chạy lại hai trường hợp tìm kiếm.
+- **Triệu chứng:** U1 đọc được P2. **Nguyên nhân có thể:** truy vấn lọc theo progress ID gửi lên nhưng thiếu owner trong session, hoặc tin userId từ request. **Chẩn đoán:** lần theo principal trong session đến owner predicate và kiểm tra toàn bộ response, không chỉ status code. **Khôi phục:** lấy owner từ session đã xác thực, thêm owner vào predicate database và chạy lại hai trường hợp U1/P1, U1/P2.
+- **Triệu chứng:** tùy chọn sắp xếp gây lỗi cú pháp SQL hoặc thay đổi cấu trúc ngoài dự kiến. **Nguyên nhân có thể:** tên cột hoặc chiều sắp xếp bị coi là giá trị có thể bind hoặc được chép trực tiếp từ input. **Chẩn đoán:** liệt kê lựa chọn hỗ trợ và tìm nơi ánh xạ từng lựa chọn công khai sang query fragment cố định. **Khôi phục:** validation enum rồi chọn từ map do ứng dụng sở hữu.
+- **Triệu chứng:** một dấu nháy hợp lệ bị từ chối dù query đã parameterize. **Nguyên nhân có thể:** blocklist hoặc quy tắc validation quá hẹp đang bị dùng như ranh giới bảo mật. **Chẩn đoán:** tách quy tắc văn bản sản phẩm khỏi database binding. **Khôi phục:** cho phép văn bản hợp lệ theo hợp đồng sản phẩm, tiếp tục bind và kiểm thử giá trị có dấu nháy.
+- **Triệu chứng:** phần trăm hoặc dấu gạch dưới tìm thấy nhiều tiêu đề hơn mong đợi khi tìm literal. **Nguyên nhân có thể:** chưa định nghĩa ngữ nghĩa pattern của LIKE. **Chẩn đoán:** kiểm thử riêng các ký tự này với trường hợp cú pháp SQL có dấu nháy. **Khôi phục:** cài đặt và kiểm thử cách escape literal-pattern đúng với database.
+
+Script in đường dẫn run directory trước khi Docker khởi chạy. Nếu trap báo cleanup thất bại, dùng đường dẫn đã in để đọc file container-id rồi kiểm tra đúng ID và tên bằng docker inspect. Chỉ dừng nếu ID khớp file và tên chính xác là /bluv-db08-lab; xác nhận đúng ID đã biến mất rồi mới xóa thư mục tạm. Không dừng container bằng name filter rộng.
+
+<h2 id="recap-reflection">Tóm tắt và vận dụng</h2>
+
+Validation xác định đầu vào được chấp nhận; parameterization giữ giá trị tách khỏi cú pháp SQL; authorization quyết định principal đang đăng nhập được xem hàng đã chọn hay không. Với truy vấn dữ liệu riêng tư, lấy owner từ session server, đưa owner vào predicate database và chỉ trả về trường cần thiết. Hãy áp dụng cách rà soát này cho API bạn dùng: đánh dấu input nào là dữ liệu, input nào là identity, xác định nơi binding diễn ra và tìm nguồn của row owner.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agents</h2>
+
+**Lỗi AI agent thường mắc:** agent có thể đề xuất tự escape dấu nháy, coi kiểm tra UUID là authorization, bind đúng một owner ID do user gửi nhưng vẫn tin giá trị đó, hoặc chỉ báo status bị từ chối mà không kiểm tra dữ liệu trả về.
+
+**Cách review:** yêu cầu agent trình bày SQL structure cố định và danh sách parameter; lần theo principal đã xác thực từ session đến mọi owner predicate; kiểm tra response-field allow-list; và chạy các ca thông thường cùng ca cross-user bằng U1/U2 giả lập. Hãy coi ví dụ biên dịch ORM là bằng chứng về SQL generation, không phải bằng chứng về route authorization hay kết quả database.
+
+**Prompt/spec mẫu:** “Rà soát lookup tìm kiếm và progress này. Phân biệt input validation, SQL parameterization và authorization. Chỉ ra giá trị nào thành parameter, cấu trúc query nào đến từ allow-list cố định, principal được lấy ở đâu, mọi truy vấn hàng riêng tư giới hạn owner ra sao và response được phép tiết lộ trường nào. Thiết kế một ca tìm kiếm có dấu nháy và một ca U1 so với U2, rồi nêu rõ kết quả chứng minh được và không chứng minh được điều gì.”
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- OWASP, [SQL Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html): parameterized values và allow-list do ứng dụng sở hữu cho cấu trúc SQL.
+- OWASP, [Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): mặc định từ chối và kiểm tra quyền trên từng request.
+- PostgreSQL 18, [PostgreSQL PREPARE statement](https://www.postgresql.org/docs/18/sql-prepare.html): giá trị vị trí như $1 được truyền khi thực thi prepared statement.
+- Drizzle ORM, [Drizzle Select guide](https://orm.drizzle.team/docs/select) và [Drizzle SQL template guide](https://orm.drizzle.team/docs/sql): filter và template values được parameterize theo API tài liệu. Tài liệu nguồn hiện hành không gắn version; phần query compilation phía trên được kiểm tra riêng với drizzle-orm 0.45.4 đang khóa trong dự án.

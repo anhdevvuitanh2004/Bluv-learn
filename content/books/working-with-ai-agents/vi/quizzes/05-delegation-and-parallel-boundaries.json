@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-05-quiz",
+  "lessonId": "05-delegation-and-parallel-boundaries",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-05-q01",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "knowledge",
+      "prompt": "Điều gì cần có để giao việc song song an toàn?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-05-q01-a",
+          "text": "Mỗi artifact có một chủ sở hữu chịu trách nhiệm, phụ thuộc rõ và có người tích hợp."
+        },
+        {
+          "id": "working-with-ai-agents-05-q01-b",
+          "text": "Tên chủ đề khác nhau cho từng người, bất kể file có trùng."
+        },
+        {
+          "id": "working-with-ai-agents-05-q01-c",
+          "text": "Chạy song song mọi nhiệm vụ để rút ngắn thời gian."
+        },
+        {
+          "id": "working-with-ai-agents-05-q01-d",
+          "text": "Hợp đồng chung để mọi người tự sửa độc lập."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-05-q01-a",
+      "explanations": {
+        "working-with-ai-agents-05-q01-a": "Chủ sở hữu, phụ thuộc và tích hợp giúp tránh sửa xung đột và ghép kết quả chưa rà.",
+        "working-with-ai-agents-05-q01-b": "Tên chủ đề khác nhau không ngăn hai người cùng sửa một artifact.",
+        "working-with-ai-agents-05-q01-c": "Một số việc phụ thuộc quyết định chung; chạy song song tất cả dễ tạo xung đột.",
+        "working-with-ai-agents-05-q01-d": "Nhiều người cùng sửa hợp đồng chung tạo phiên bản cạnh tranh và mơ hồ chủ sở hữu."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-05-q02",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "scenario",
+      "prompt": "Hai nhiệm vụ cùng nhận schema chung; nhiệm vụ UI giả định dạng API chưa duyệt. Nên chia việc thế nào?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-05-q02-a",
+          "text": "Để cả hai sửa schema rồi xử lý xung đột cuối cùng."
+        },
+        {
+          "id": "working-with-ai-agents-05-q02-b",
+          "text": "Giao một người sở hữu hợp đồng schema/API; UI chờ artifact đó và chỉ định người tích hợp."
+        },
+        {
+          "id": "working-with-ai-agents-05-q02-c",
+          "text": "Bảo người làm UI tự đoán rồi ghi chú lại."
+        },
+        {
+          "id": "working-with-ai-agents-05-q02-d",
+          "text": "Bỏ kiểm tra tích hợp vì mỗi nhánh đã có test riêng."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-05-q02-b",
+      "explanations": {
+        "working-with-ai-agents-05-q02-a": "Hai chủ sở hữu schema chỉ dời xung đột đến cuối, không chốt một hợp đồng có người chịu trách nhiệm.",
+        "working-with-ai-agents-05-q02-b": "Chốt chủ sở hữu chung trước, bàn giao giao diện rồi nêu rõ phụ thuộc và tích hợp.",
+        "working-with-ai-agents-05-q02-c": "Dạng response tự đoán vẫn chưa được duyệt và có thể không khớp API.",
+        "working-with-ai-agents-05-q02-d": "Test riêng từng nhánh không chứng minh tính năng ghép hoạt động xuyên ranh giới."
+      }
+    }
+  ]
+}

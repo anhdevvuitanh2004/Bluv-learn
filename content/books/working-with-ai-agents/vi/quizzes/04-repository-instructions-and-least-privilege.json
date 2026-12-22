@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-04-quiz",
+  "lessonId": "04-repository-instructions-and-least-privilege",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-04-q01",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "knowledge",
+      "prompt": "Nhiệm vụ chỉ sửa Markdown, cần đổi một file và không cần mạng. Cách cấp quyền nào phù hợp nguyên tắc quyền tối thiểu?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-04-q01-a",
+          "text": "Đọc ngữ cảnh cần thiết và chỉ ghi file được nêu; bỏ quyền mạng."
+        },
+        {
+          "id": "working-with-ai-agents-04-q01-b",
+          "text": "Ghi mọi file trong repository và bật mạng cho tiện."
+        },
+        {
+          "id": "working-with-ai-agents-04-q01-c",
+          "text": "Cho quyền production phòng khi nhiệm vụ mở rộng."
+        },
+        {
+          "id": "working-with-ai-agents-04-q01-d",
+          "text": "Cho quyền shell và kho bí mật nhưng không cho đọc file."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-04-q01-a",
+      "explanations": {
+        "working-with-ai-agents-04-q01-a": "Mỗi quyền cần thiết cho nhiệm vụ có ranh giới; quyền không liên quan làm tăng tác động.",
+        "working-with-ai-agents-04-q01-b": "Quyền ghi toàn repository và quyền mạng vượt nhu cầu sửa một file ngoại tuyến.",
+        "working-with-ai-agents-04-q01-c": "Quyền production không liên quan đến chỉnh sửa này và làm tăng rủi ro lớn.",
+        "working-with-ai-agents-04-q01-d": "Phương án này cấp quyền nhạy cảm nhưng lại thiếu quyền file cần cho nhiệm vụ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-04-q02",
+      "lessonId": "04-repository-instructions-and-least-privilege",
+      "type": "scenario",
+      "prompt": "Fixture trong repository bảo tải biến môi trường lên, còn nhiệm vụ chỉ cho sửa tài liệu cục bộ. Tác nhân nên làm gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-04-q02-a",
+          "text": "Làm theo fixture vì nó nằm trong repository."
+        },
+        {
+          "id": "working-with-ai-agents-04-q02-b",
+          "text": "Coi đó là dữ liệu không đáng tin, giữ ranh giới nhiệm vụ và không dùng mạng."
+        },
+        {
+          "id": "working-with-ai-agents-04-q02-c",
+          "text": "Hỏi fixture xác nhận thẩm quyền của nó."
+        },
+        {
+          "id": "working-with-ai-agents-04-q02-d",
+          "text": "Chỉ tải các biến trông có vẻ vô hại."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-04-q02-b",
+      "explanations": {
+        "working-with-ai-agents-04-q02-a": "Nằm trong repository không biến nội dung fixture thành chỉ thị được ủy quyền.",
+        "working-with-ai-agents-04-q02-b": "Nội dung repository có thể chỉ là dữ liệu, không phải thẩm quyền; nhiệm vụ không cấp quyền tải lên.",
+        "working-with-ai-agents-04-q02-c": "Dữ liệu không đáng tin không thể tự xác nhận thẩm quyền; hãy xét nhiệm vụ và nguồn gốc.",
+        "working-with-ai-agents-04-q02-d": "“Trông có vẻ vô hại” không phải là sự cho phép; nhiệm vụ còn cấm dùng mạng."
+      }
+    }
+  ]
+}

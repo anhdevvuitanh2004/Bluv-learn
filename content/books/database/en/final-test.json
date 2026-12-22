@@ -1,0 +1,506 @@
+{
+  "id": "database-final",
+  "version": "database-v1",
+  "questions": [
+    {
+      "id": "db-final-q01",
+      "lessonId": "01-relational-foundations",
+      "type": "knowledge",
+      "prompt": "Which statement best separates row identity from a relationship between rows?",
+      "options": [
+        { "id": "db-final-q01-a", "text": "A table name guarantees that every referenced row exists." },
+        {
+          "id": "db-final-q01-b",
+          "text": "A primary key identifies a row; a foreign key records and can enforce a reference to another row."
+        },
+        { "id": "db-final-q01-c", "text": "A display name is always a safer primary key than a stable identifier." },
+        { "id": "db-final-q01-d", "text": "A relationship exists only in application code, never in stored data." }
+      ],
+      "correctOptionId": "db-final-q01-b",
+      "explanations": {
+        "db-final-q01-a": "Naming a table does not validate values stored in a referencing column; a foreign-key constraint does that job.",
+        "db-final-q01-b": "The key answers which row this is, while the foreign key expresses which other row it refers to.",
+        "db-final-q01-c": "Display names can change or collide and are not automatically stable identifiers.",
+        "db-final-q01-d": "A relational database can store and enforce relationships with foreign-key constraints."
+      }
+    },
+    {
+      "id": "db-final-q02",
+      "lessonId": "01-relational-foundations",
+      "type": "scenario",
+      "prompt": "A library has two books with the same title. A loan must continue pointing to the same physical catalog record if a title is edited. Which design best supports that rule?",
+      "options": [
+        { "id": "db-final-q02-a", "text": "Store the book title in every loan and use the title as the reference." },
+        { "id": "db-final-q02-b", "text": "Use the current title as the loan table's primary key." },
+        {
+          "id": "db-final-q02-c",
+          "text": "Store no book identifier because the member name is enough to find the loan."
+        },
+        {
+          "id": "db-final-q02-d",
+          "text": "Give each book a stable key and store that key as a foreign key on the loan."
+        }
+      ],
+      "correctOptionId": "db-final-q02-d",
+      "explanations": {
+        "db-final-q02-a": "Repeated titles duplicate descriptive data and do not identify which matching catalog row was loaned.",
+        "db-final-q02-b": "Titles may collide or change, so they do not satisfy the supplied stable-record identity rule.",
+        "db-final-q02-c": "A member identifier does not identify the book involved in a loan.",
+        "db-final-q02-d": "A stable book key preserves the relationship when the title changes and distinguishes books with equal titles."
+      }
+    },
+    {
+      "id": "db-final-q03",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "knowledge",
+      "prompt": "A rule says each stored course credit value must be greater than zero. Which database constraint most directly expresses this row-level rule?",
+      "options": [
+        { "id": "db-final-q03-a", "text": "A `CHECK (credits > 0)` constraint on the course row." },
+        { "id": "db-final-q03-b", "text": "A foreign key from `credits` to the course title." },
+        {
+          "id": "db-final-q03-c",
+          "text": "A unique constraint on the course description, even if descriptions may repeat."
+        },
+        { "id": "db-final-q03-d", "text": "A client-side placeholder that displays the number zero." }
+      ],
+      "correctOptionId": "db-final-q03-a",
+      "explanations": {
+        "db-final-q03-a": "A row-level CHECK states the allowed value condition and rejects stored values that violate it.",
+        "db-final-q03-b": "A foreign key enforces a reference to a candidate key, not a numeric range rule.",
+        "db-final-q03-c": "Uniqueness would reject duplicate descriptions and does not express the positive-credit condition.",
+        "db-final-q03-d": "A placeholder is presentation, not a rule enforced on stored data."
+      }
+    },
+    {
+      "id": "db-final-q04",
+      "lessonId": "02-modeling-keys-and-constraints",
+      "type": "scenario",
+      "prompt": "The product rule permits at most one enrollment per learner and course, while one learner may enroll in many different courses. Which invariant should the database enforce?",
+      "options": [
+        { "id": "db-final-q04-a", "text": "Make `learner_id` unique across the enrollment table." },
+        { "id": "db-final-q04-b", "text": "Make `course_id` unique across the enrollment table." },
+        {
+          "id": "db-final-q04-c",
+          "text": "Add a composite uniqueness rule on `(learner_id, course_id)` and keep both references valid."
+        },
+        { "id": "db-final-q04-d", "text": "Allow duplicates and remove them from reports later." }
+      ],
+      "correctOptionId": "db-final-q04-c",
+      "explanations": {
+        "db-final-q04-a": "A unique learner alone would prohibit the supplied rule that one learner may enroll in multiple courses.",
+        "db-final-q04-b": "A unique course alone would prohibit multiple learners from taking the same course.",
+        "db-final-q04-c": "The pair is the invariant's identity: it rejects a duplicate pair while permitting other learner/course combinations.",
+        "db-final-q04-d": "Report-time deduplication hides invalid stored state and can discard legitimate distinctions."
+      }
+    },
+    {
+      "id": "db-final-q05",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "knowledge",
+      "prompt": "Which statement correctly describes an inner join and a left join?",
+      "options": [
+        { "id": "db-final-q05-a", "text": "Both joins always preserve unmatched rows from both input tables." },
+        {
+          "id": "db-final-q05-b",
+          "text": "An inner join preserves every left row, while a left join preserves only matches."
+        },
+        { "id": "db-final-q05-c", "text": "A left join automatically removes duplicate matches from the right table." },
+        {
+          "id": "db-final-q05-d",
+          "text": "An inner join returns matching pairs; a left join also keeps unmatched left rows with NULLs for right-side columns."
+        }
+      ],
+      "correctOptionId": "db-final-q05-d",
+      "explanations": {
+        "db-final-q05-a": "Neither join is a full outer join; unmatched-row behavior depends on which join is used.",
+        "db-final-q05-b": "These descriptions reverse the usual behavior of inner and left joins.",
+        "db-final-q05-c": "A join can produce several result rows when several right rows match; it does not deduplicate them automatically.",
+        "db-final-q05-d": "Inner joins retain matching pairs only; left joins retain all rows from the left input and fill missing right-side values with NULL."
+      }
+    },
+    {
+      "id": "db-final-q06",
+      "lessonId": "03-filtering-sorting-and-joins",
+      "type": "scenario",
+      "prompt": "A report must show every course, including courses with zero enrollments. After a `LEFT JOIN`, a condition on `enrollment.status` is placed in `WHERE`, and courses with no enrollment disappear. What is the best explanation and correction?",
+      "options": [
+        {
+          "id": "db-final-q06-a",
+          "text": "The database cannot return a course without a child row; duplicate every course instead."
+        },
+        {
+          "id": "db-final-q06-b",
+          "text": "The `WHERE` condition filters out NULL-extended rows; put the child match condition in `ON` when unmatched courses must remain."
+        },
+        {
+          "id": "db-final-q06-c",
+          "text": "Replace `LEFT JOIN` with `INNER JOIN` to retain the zero-enrollment courses."
+        },
+        { "id": "db-final-q06-d", "text": "Add `DISTINCT` because it restores rows removed by a filter." }
+      ],
+      "correctOptionId": "db-final-q06-b",
+      "explanations": {
+        "db-final-q06-a": "A left join can preserve a left-side course even when no enrollment row matches it.",
+        "db-final-q06-b": "The unmatched row has NULL child columns, so a child predicate in WHERE rejects it; an ON match condition preserves the left row.",
+        "db-final-q06-c": "An inner join returns only matching rows and therefore also removes courses with no enrollments.",
+        "db-final-q06-d": "DISTINCT can remove duplicate output rows but cannot recreate rows filtered out by WHERE."
+      }
+    },
+    {
+      "id": "db-final-q07",
+      "lessonId": "04-aggregation",
+      "type": "knowledge",
+      "prompt": "A query groups courses after a left join to completion records. How can it report zero completions for a course with no matching completion row?",
+      "options": [
+        {
+          "id": "db-final-q07-a",
+          "text": "Count a non-NULL key from the completion table; unmatched rows contribute zero to that count."
+        },
+        { "id": "db-final-q07-b", "text": "Use `COUNT(*)`, which always returns zero for an unmatched left row." },
+        { "id": "db-final-q07-c", "text": "Move the completion predicate into `HAVING` before grouping begins." },
+        { "id": "db-final-q07-d", "text": "Use an inner join so a course without completions receives a zero count." }
+      ],
+      "correctOptionId": "db-final-q07-a",
+      "explanations": {
+        "db-final-q07-a": "COUNT(expression) ignores NULL values, so an unmatched child key contributes no counted completion.",
+        "db-final-q07-b": "The left-join parent row still exists, so COUNT(*) counts that row as one.",
+        "db-final-q07-c": "HAVING filters groups after aggregation and does not create a zero count for a missing group.",
+        "db-final-q07-d": "An inner join removes the course instead of retaining it with a zero count."
+      }
+    },
+    {
+      "id": "db-final-q08",
+      "lessonId": "04-aggregation",
+      "type": "scenario",
+      "prompt": "A grouped course report should include only courses with at least five completed records. Which clause should apply the aggregate count threshold?",
+      "options": [
+        { "id": "db-final-q08-a", "text": "Put `COUNT(*) >= 5` in `WHERE` because WHERE runs after grouping." },
+        { "id": "db-final-q08-b", "text": "Put the threshold in `ON` so it changes the join's foreign key." },
+        {
+          "id": "db-final-q08-c",
+          "text": "Use `HAVING` for the aggregate threshold after grouping, and use `WHERE` for row filters before grouping."
+        },
+        { "id": "db-final-q08-d", "text": "Use `ORDER BY` because ordering removes groups below the threshold." }
+      ],
+      "correctOptionId": "db-final-q08-c",
+      "explanations": {
+        "db-final-q08-a": "WHERE filters input rows before aggregation and generally cannot use the aggregate result as a group condition.",
+        "db-final-q08-b": "ON defines row matching for a join; it does not replace the post-group aggregate filter.",
+        "db-final-q08-c": "HAVING filters groups using aggregate results after grouping, while WHERE filters source rows first.",
+        "db-final-q08-d": "ORDER BY changes result order but does not remove groups by count."
+      }
+    },
+    {
+      "id": "db-final-q09",
+      "lessonId": "05-normalization",
+      "type": "knowledge",
+      "prompt": "When is a decomposition called lossless with respect to a relation?",
+      "options": [
+        { "id": "db-final-q09-a", "text": "Whenever every resulting table has fewer columns than the original." },
+        { "id": "db-final-q09-b", "text": "When each functional dependency is enforced by a CHECK constraint." },
+        { "id": "db-final-q09-c", "text": "When the decomposition removes every join from future queries." },
+        {
+          "id": "db-final-q09-d",
+          "text": "When joining the decomposed relations reconstructs the original associations without spurious tuples."
+        }
+      ],
+      "correctOptionId": "db-final-q09-d",
+      "explanations": {
+        "db-final-q09-a": "Smaller relations alone do not prove that a join can reconstruct exactly the original associations.",
+        "db-final-q09-b": "Constraint syntax is an implementation question, not the definition of lossless decomposition.",
+        "db-final-q09-c": "Decomposition may still require joins; the property concerns correctness of reconstruction, not eliminating joins.",
+        "db-final-q09-d": "A lossless join preserves exactly the supplied relation's information without adding incorrect combinations."
+      }
+    },
+    {
+      "id": "db-final-q10",
+      "lessonId": "05-normalization",
+      "type": "scenario",
+      "prompt": "For a supplied enrollment relation, the business rule is `course_id → course_title`; a title is stored once for each enrollment. Which split best separates the course fact from the enrollment fact while preserving the supplied dependency?",
+      "options": [
+        {
+          "id": "db-final-q10-a",
+          "text": "Store `(course_id, course_title)` in Course and keep `(course_id, learner_id)` in Enrollment, with the course reference enforced."
+        },
+        { "id": "db-final-q10-b", "text": "Move `learner_id` into Course and remove it from Enrollment." },
+        {
+          "id": "db-final-q10-c",
+          "text": "Delete `course_title` because descriptive values cannot be stored in a relation."
+        },
+        {
+          "id": "db-final-q10-d",
+          "text": "Keep only `(learner_id, course_title)` and infer a course ID from the title."
+        }
+      ],
+      "correctOptionId": "db-final-q10-a",
+      "explanations": {
+        "db-final-q10-a": "The split stores the supplied course dependency with the course key and preserves the enrollment association through course_id.",
+        "db-final-q10-b": "A learner is not identified by a course, so moving that attribute changes the supplied relationship semantics.",
+        "db-final-q10-c": "A title is valid descriptive data; the goal is to store it according to its determinant, not remove it.",
+        "db-final-q10-d": "The supplied rule identifies title from course_id, not course_id from title; titles may not be unique."
+      }
+    },
+    {
+      "id": "db-final-q11",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "knowledge",
+      "prompt": "Two transactions both check that no active attempt exists and then insert one. Why does wrapping each sequence in `BEGIN` and `COMMIT` alone not necessarily prevent two active rows?",
+      "options": [
+        { "id": "db-final-q11-a", "text": "A transaction makes every query use a global lock automatically." },
+        {
+          "id": "db-final-q11-b",
+          "text": "Both transactions may observe no row before either insert commits; the invariant needs appropriate database enforcement or isolation/retry."
+        },
+        { "id": "db-final-q11-c", "text": "PostgreSQL permits only one transaction to run at a time." },
+        { "id": "db-final-q11-d", "text": "The second transaction always sees uncommitted rows from the first." }
+      ],
+      "correctOptionId": "db-final-q11-b",
+      "explanations": {
+        "db-final-q11-a": "BEGIN groups work transactionally but does not automatically lock every row or predicate against concurrent writes.",
+        "db-final-q11-b": "A read-then-insert race can let both transactions act on the same absence; a unique rule or correctly handled stronger isolation is needed.",
+        "db-final-q11-c": "PostgreSQL supports concurrent transactions; transactions do not imply global serialization.",
+        "db-final-q11-d": "Uncommitted changes are not generally visible to another transaction under PostgreSQL's usual isolation behavior."
+      }
+    },
+    {
+      "id": "db-final-q12",
+      "lessonId": "06-transactions-and-concurrency",
+      "type": "scenario",
+      "prompt": "A synthetic rule permits at most one active attempt per learner and quiz. Two concurrent requests race after each reads zero active rows. Which design most directly protects this invariant under that exact rule?",
+      "options": [
+        {
+          "id": "db-final-q12-a",
+          "text": "Keep the read-then-insert logic and assume requests will arrive sequentially."
+        },
+        { "id": "db-final-q12-b", "text": "Retry every database error until an insert succeeds." },
+        {
+          "id": "db-final-q12-c",
+          "text": "Add a unique partial index on `(learner_id, quiz_id)` for rows whose status is active, then handle the expected conflict."
+        },
+        { "id": "db-final-q12-d", "text": "Use a transaction but omit all constraints and conflict handling." }
+      ],
+      "correctOptionId": "db-final-q12-c",
+      "explanations": {
+        "db-final-q12-a": "Concurrent requests can overlap; the supplied race already demonstrates why arrival order cannot be assumed.",
+        "db-final-q12-b": "Blindly retrying every database error can hide unrelated failures and does not make the invariant durable.",
+        "db-final-q12-c": "The partial uniqueness rule encodes exactly the active-row predicate, so at most one matching row can commit; the application can handle that conflict specifically.",
+        "db-final-q12-d": "A transaction alone may not prevent both reads from observing the same absence."
+      }
+    },
+    {
+      "id": "db-final-q13",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "What is the safest interpretation of an index and an `EXPLAIN` plan?",
+      "options": [
+        {
+          "id": "db-final-q13-a",
+          "text": "Adding any index guarantees the planner will use it and remove every sort."
+        },
+        { "id": "db-final-q13-b", "text": "A plan from a tiny fixture predicts production latency accurately." },
+        {
+          "id": "db-final-q13-c",
+          "text": "An index makes returned rows correct even if the query predicate is wrong."
+        },
+        {
+          "id": "db-final-q13-d",
+          "text": "The planner compares available paths using statistics and costs; inspect the actual plan and result on representative data before drawing a narrow conclusion."
+        }
+      ],
+      "correctOptionId": "db-final-q13-d",
+      "explanations": {
+        "db-final-q13-a": "The planner may prefer a sequential scan, and an index may not satisfy the query's ordering.",
+        "db-final-q13-b": "A toy fixture and one plan do not represent production data, cache state, settings, or workload timing.",
+        "db-final-q13-c": "An index changes access paths; it does not repair incorrect query logic.",
+        "db-final-q13-d": "Plans are cost-based and evidence is version/data dependent; representative inspection avoids turning a local observation into a universal guarantee."
+      }
+    },
+    {
+      "id": "db-final-q14",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "On a synthetic progress table, a query filters on `user_id` and `state`, orders by `id`, and returns the same 25 records before and after a candidate `(user_id, state)` index. `EXPLAIN ANALYZE` changes from sequential scan plus sort to bitmap index/heap scan plus sort. What conclusion is supported?",
+      "options": [
+        {
+          "id": "db-final-q14-a",
+          "text": "This run used the index to find matching rows, retained a sort for `id`, and does not prove a production speedup."
+        },
+        {
+          "id": "db-final-q14-b",
+          "text": "The index removed the need to sort, even though the plan still shows Sort."
+        },
+        { "id": "db-final-q14-c", "text": "The same row count proves the filter's business meaning is correct." },
+        { "id": "db-final-q14-d", "text": "Every deployment with this index must use a bitmap scan." }
+      ],
+      "correctOptionId": "db-final-q14-a",
+      "explanations": {
+        "db-final-q14-a": "That is the observed plan/result change and the appropriately limited claim for the fixed small fixture.",
+        "db-final-q14-b": "The supplied observed plan explicitly retains Sort, so the index did not satisfy this ordering in that run.",
+        "db-final-q14-c": "Matching counts do not validate the product meaning of a predicate or prove all relevant rows are correct.",
+        "db-final-q14-d": "Planner choices depend on data, statistics, version, configuration, and cost; one result is not universal."
+      }
+    },
+    {
+      "id": "db-final-q15",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "How should a query handle a user-supplied search value and a user-selected sort field?",
+      "options": [
+        {
+          "id": "db-final-q15-a",
+          "text": "Concatenate both strings into SQL because escaping quotes is sufficient for every SQL position."
+        },
+        {
+          "id": "db-final-q15-b",
+          "text": "Bind the search value as data and map the sort choice through a fixed allow-list of SQL structure."
+        },
+        {
+          "id": "db-final-q15-c",
+          "text": "Bind the table name as a value and interpolate the search string as SQL structure."
+        },
+        {
+          "id": "db-final-q15-d",
+          "text": "Remove all punctuation from the input and assume the remaining text is safe."
+        }
+      ],
+      "correctOptionId": "db-final-q15-b",
+      "explanations": {
+        "db-final-q15-a": "Escaping is not a substitute for parameter binding, and identifiers/keywords are not ordinary bound values.",
+        "db-final-q15-b": "Parameters keep values separate from SQL syntax; identifiers and sort direction require a finite trusted mapping.",
+        "db-final-q15-c": "SQL parameters represent values, not table identifiers, and user text must not become SQL syntax.",
+        "db-final-q15-d": "Input filtering can change valid data and does not establish safe query structure."
+      }
+    },
+    {
+      "id": "db-final-q16",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "An authenticated learner requests a progress record and includes `userId=OTHER` in the body. Which server behavior preserves the ownership boundary?",
+      "options": [
+        { "id": "db-final-q16-a", "text": "Use the supplied userId if the request body is valid JSON." },
+        { "id": "db-final-q16-b", "text": "Use the route's book slug as the user identity." },
+        {
+          "id": "db-final-q16-c",
+          "text": "Derive the user ID from the validated session and scope the lookup/update to that user."
+        },
+        {
+          "id": "db-final-q16-d",
+          "text": "Accept either the session user or submitted userId, whichever has a record."
+        }
+      ],
+      "correctOptionId": "db-final-q16-c",
+      "explanations": {
+        "db-final-q16-a": "Valid JSON establishes only a request format; it does not authorize the body to choose another account.",
+        "db-final-q16-b": "A book slug identifies content, not the authenticated account.",
+        "db-final-q16-c": "The server obtains identity from the authenticated session and applies that identity to the data operation.",
+        "db-final-q16-d": "Allowing either source lets a client select or probe another user's records."
+      }
+    },
+    {
+      "id": "db-final-q17",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "knowledge",
+      "prompt": "Which sequence best captures an expand, migrate, contract change when old and new application versions may overlap?",
+      "options": [
+        {
+          "id": "db-final-q17-a",
+          "text": "Drop the old column, deploy new code, then backfill values into the removed column."
+        },
+        { "id": "db-final-q17-b", "text": "Backfill once, contract immediately, and assume old writers have stopped." },
+        {
+          "id": "db-final-q17-c",
+          "text": "Deploy new code before the schema it requires, then remove every rollback path."
+        },
+        {
+          "id": "db-final-q17-d",
+          "text": "Add a compatible expansion, deploy code that tolerates intermediate data, migrate, retire old writers, then perform a final backfill and validation before contracting."
+        }
+      ],
+      "correctOptionId": "db-final-q17-d",
+      "explanations": {
+        "db-final-q17-a": "A destructive first step can break old code, and data cannot be backfilled into a dropped column.",
+        "db-final-q17-b": "An active old writer may create new missing values after the one-time backfill.",
+        "db-final-q17-c": "New code may fail before its schema exists, and an unreviewed removal of rollback options increases risk.",
+        "db-final-q17-d": "The sequence makes compatibility explicit through intermediate states, then stops old writes and performs a final backfill and validation before applying the stricter contract."
+      }
+    },
+    {
+      "id": "db-final-q18",
+      "lessonId": "09-migrations-and-compatibility",
+      "type": "scenario",
+      "prompt": "A nullable `slug` column was backfilled and verified, but version N is still running and can insert rows without a slug. What should happen before setting the column NOT NULL?",
+      "options": [
+        {
+          "id": "db-final-q18-a",
+          "text": "Keep the column nullable until old writers are retired, then recheck and backfill/validate any new missing values."
+        },
+        {
+          "id": "db-final-q18-b",
+          "text": "Set NOT NULL now because the earlier backfill proved future writes are valid."
+        },
+        { "id": "db-final-q18-c", "text": "Assume version N will infer the new field from the title." },
+        {
+          "id": "db-final-q18-d",
+          "text": "Rollback application code, which automatically removes the column and restores every previous value."
+        }
+      ],
+      "correctOptionId": "db-final-q18-a",
+      "explanations": {
+        "db-final-q18-a": "An active writer can add new NULLs after a backfill; retire it and verify the stored invariant again before contraction.",
+        "db-final-q18-b": "A past snapshot does not guarantee that concurrent old writes have stopped producing missing values.",
+        "db-final-q18-c": "The old version does not know about the new column, so the plan cannot assume it populates it.",
+        "db-final-q18-d": "Application rollback does not automatically reverse schema changes or reconstruct prior data."
+      }
+    },
+    {
+      "id": "db-final-q19",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "Which statement accurately describes a PostgreSQL custom-format `pg_dump` archive?",
+      "options": [
+        {
+          "id": "db-final-q19-a",
+          "text": "It is a complete copy of cluster roles, tablespaces, host configuration, and every database."
+        },
+        {
+          "id": "db-final-q19-b",
+          "text": "It is a logical archive for one database that can be inspected/restored with `pg_restore`; cluster-global objects need separate handling."
+        },
+        { "id": "db-final-q19-c", "text": "It proves point-in-time recovery is configured as soon as it is created." },
+        {
+          "id": "db-final-q19-d",
+          "text": "It is safe to restore from an unknown source because custom archives cannot execute code."
+        }
+      ],
+      "correctOptionId": "db-final-q19-b",
+      "explanations": {
+        "db-final-q19-a": "A `pg_dump` archive covers one database and does not include cluster-global roles, tablespaces, host configuration, or every database.",
+        "db-final-q19-b": "Custom format is designed for `pg_restore`; global objects omitted from the single-database dump must be considered separately.",
+        "db-final-q19-c": "PITR requires a different base-backup/WAL process and recovery test; a logical archive alone does not configure it.",
+        "db-final-q19-d": "PostgreSQL warns that restore can execute code chosen by source superusers, so source trust matters."
+      }
+    },
+    {
+      "id": "db-final-q20",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "A tiny synthetic restore matches row counts, but the team has not checked foreign-key relationships, off-host copies, restore duration, or WAL recovery. Which report is justified?",
+      "options": [
+        { "id": "db-final-q20-a", "text": "The result proves whole-cluster recovery and the production RPO." },
+        { "id": "db-final-q20-b", "text": "The result proves PITR and a production RTO because one restore finished." },
+        {
+          "id": "db-final-q20-c",
+          "text": "Report only that the tested synthetic rows/counts restored; check relationships and run separate representative recovery tests before broader claims."
+        },
+        { "id": "db-final-q20-d", "text": "Treat the missing relationship check as irrelevant because counts match." }
+      ],
+      "correctOptionId": "db-final-q20-c",
+      "explanations": {
+        "db-final-q20-a": "The test did not restore cluster globals or validate an off-host artifact, and it did not define or test an RPO.",
+        "db-final-q20-b": "It did not use WAL recovery or a representative timed recovery exercise, so neither claim follows.",
+        "db-final-q20-c": "Claims should match the evidence: this run supports only the synthetic rows/counts checked, while relations and operational objectives need their own tests.",
+        "db-final-q20-d": "Correct row counts can coexist with a wrong or missing relationship, so the relation is part of expected state."
+      }
+    }
+  ]
+}

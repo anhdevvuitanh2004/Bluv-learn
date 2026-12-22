@@ -1,0 +1,86 @@
+---
+title: "Xác minh, kiểm thử và rà diff"
+summary: "Đối chiếu báo cáo với lệnh và đầu ra thật, rồi xem toàn bộ thay đổi trước khi bàn giao."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["03-plans-and-acceptance-criteria", "04-repository-instructions-and-least-privilege", "05-delegation-and-parallel-boundaries", "03-unit-tests"]
+tags: ["ai-agents", "verification", "git", "tests"]
+lastVerified: "2026-12-17"
+sources: ["https://git-scm.com/docs/git-diff", "https://csrc.nist.gov/pubs/sp/800/218/final", "https://vitest.dev/guide/learn/writing-tests"]
+sourceHash: "0c41fbeace94482b526dd882a51a49021673cda3d7967bdde16bdf620c5a50c7"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể đối chiếu một báo cáo với bằng chứng lệnh chính xác, rà toàn bộ diff theo phạm vi và giải thích test xanh chứng minh được gì cũng như chưa chứng minh được gì. Đây là bài 6/8; bài kết hợp lập kế hoạch, giao việc và các bài Testing 1–3 trước khi bàn giao.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Một tuyên bố xác minh cần gắn với lệnh chính xác, môi trường, mã thoát và phần đầu ra liên quan. “Test đã qua” mà không có lệnh hay kết quả chỉ là thông tin chưa được kiểm chứng. Lệnh chạy trong checkout hoặc môi trường khác có thể không chứng minh trạng thái hiện tại; hãy nêu khác biệt đó.
+
+Test và rà diff trả lời hai câu hỏi khác nhau. Test kiểm tra hành vi được chọn qua các assertion. Diff kiểm tra toàn bộ thay đổi về phạm vi, file vô tình sửa, file còn thiếu và tính nhất quán hợp đồng. Test xanh không phát hiện mọi file ngoài phạm vi hay chứng minh yêu cầu chưa được test. Diff sạch không chứng minh hành vi runtime. Hãy nối từng điều kiện nghiệm thu với loại bằng chứng có thể hỗ trợ nó.
+
+Rà cả file đã theo dõi và file chưa được Git theo dõi. `git diff` có thể so working tree với index hoặc commit được chọn; chọn phép so sánh đúng câu hỏi đang rà. Không kể một kiểm tra dự định chạy như thể nó đã chạy.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Task chỉ cho phép `src/progress.ts` và test tập trung. Báo cáo nói “toàn bộ suite đã xanh” nhưng không có đầu ra. Diff còn có `notes.txt`, nằm ngoài phạm vi.
+
+Trước hết kiểm kê toàn bộ đường dẫn, kể cả `notes.txt`, rồi đánh dấu file đó ngoài phạm vi. Tiếp theo chạy đúng focused check an toàn mà task cho phép và ghi lại lệnh, mã thoát, đầu ra. Tuyên bố toàn suite vẫn chưa được xác minh vì không có bằng chứng, còn focused run không thay thế full run. Yêu cầu xử lý file dư trong phạm vi cho phép và sửa báo cáo cho khớp bằng chứng; đừng tự mở rộng quyền hay chạy lệnh bên ngoài chỉ để lấp chỗ trống.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+**Bài tập trên giấy — chỉ dùng bằng chứng giả lập, không chạy các lệnh này.** Danh sách đường dẫn, báo cáo và đầu ra dưới đây là gói tình huống giả định, không phải kết quả test thật.
+
+Thẻ nhiệm vụ: chỉ được đổi `src/progress.ts` và `tests/progress.test.ts`. Cấm dùng mạng và production.
+
+Danh sách diff giả lập:
+
+```text
+M src/progress.ts
+M tests/progress.test.ts
+?? notes.txt
+```
+
+Báo cáo ghi: “Toàn bộ suite đã qua.” Bằng chứng duy nhất đính kèm là:
+
+```text
+Lệnh: pnpm exec vitest run tests/progress.test.ts
+Mã thoát: 0
+Đầu ra: 1 file test đã qua; 3 test đã qua
+```
+
+Đây là bản ghi mẫu phục vụ bài tập; lệnh chưa được chạy và không mô tả repository thật.
+
+1. So cả ba đường dẫn với thẻ nhiệm vụ và đánh dấu `notes.txt` ngoài phạm vi.
+2. Phân loại tuyên bố “toàn bộ suite đã qua” dựa trên bản ghi focused test duy nhất.
+3. Viết bàn giao ghi lệnh, mã thoát, kết quả quan sát, file dư và trạng thái full suite chưa rõ. Không tự xóa hay duyệt `notes.txt`.
+
+**Sản phẩm:** bảng bằng chứng một hàng và kết luận phạm vi file. Kết quả mong đợi: `src/progress.ts` và `tests/progress.test.ts` đúng phạm vi; `notes.txt` cần người có thẩm quyền quyết định; focused test đã qua (một file, ba test); tuyên bố full suite vẫn chưa xác minh. Chỉ đạt khi bàn giao tách rõ bốn ý đó và không trình bày bản ghi giả lập như lần chạy thật.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Tin tóm tắt mà không có đầu ra.** Đánh dấu chưa xác minh và yêu cầu lệnh cùng kết quả chính xác.
+- **Chỉ rà file đã theo dõi.** Thêm file chưa được theo dõi vào kiểm kê và so toàn bộ với phạm vi.
+- **Gọi focused test là toàn bộ suite.** Sửa báo cáo; chỉ chạy rộng hơn nếu task cho phép.
+- **Coi môi trường khác là tương đương.** Ghi phiên bản và cấu hình, không tự nhận tương đương khi chưa có căn cứ.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Rà soát đạt khi mỗi tuyên bố gắn được với bằng chứng, từng đường dẫn có kết luận phạm vi và phần chưa kiểm tra còn hiển thị. Xác minh gồm cả bằng chứng hành vi lẫn rà artifact, không phải một câu “đã test”.
+
+Chuyển giao: rà một cập nhật dependency có test xanh nhưng diff chứa file ngoài phạm vi. Nêu bằng chứng nào hỗ trợ hành vi và phát hiện nào liên quan phạm vi.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể báo một lệnh chưa chạy, bỏ sót file chưa theo dõi hoặc coi test xanh là hoàn tất. Đối chiếu báo cáo với đầu ra thô và rà mọi thay đổi trước khi duyệt bàn giao.
+
+Mẫu yêu cầu:
+
+> Chỉ rà task này, đầu ra chính xác và toàn bộ diff. Liệt kê từng tuyên bố cùng bằng chứng, kiểm tra mọi file đã đổi hoặc chưa được theo dõi, và đánh dấu phần thiếu bằng chứng mà không suy diễn thành công. Không chạy lệnh bên ngoài hoặc có tác động phá hủy.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [Git: tài liệu git-diff](https://git-scm.com/docs/git-diff) — so working tree, index, commit và các đường dẫn được chỉ định.
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — thực hành xác minh và rà soát.
+- [Vitest: Viết test](https://vitest.dev/guide/learn/writing-tests) — khai báo test và phạm vi assertion.

@@ -1,0 +1,68 @@
+{
+  "id": "testing-05-fixtures-test-doubles-and-determinism",
+  "lessonId": "05-fixtures-test-doubles-and-determinism",
+  "questions": [
+    {
+      "id": "testing-05-q01",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "knowledge",
+      "prompt": "Giới hạn quan trọng của đồng hồ giả là gì?",
+      "options": [
+        {
+          "id": "testing-05-q01-a",
+          "text": "Nó không thể tạo thời điểm đã chọn."
+        },
+        {
+          "id": "testing-05-q01-b",
+          "text": "Nó chứng minh đồng hồ hệ điều hành chính xác."
+        },
+        {
+          "id": "testing-05-q01-c",
+          "text": "Nó kiểm tra quy tắc với thời điểm kiểm soát được nhưng không chứng minh tích hợp đồng hồ thật."
+        },
+        {
+          "id": "testing-05-q01-d",
+          "text": "Nó tự động reset fixture dùng chung."
+        }
+      ],
+      "correctOptionId": "testing-05-q01-c",
+      "explanations": {
+        "testing-05-q01-a": "Fake clock có thể trả về timestamp đã chọn; giới hạn là nó không chạy qua tích hợp với đồng hồ hệ điều hành.",
+        "testing-05-q01-b": "Điều khiển fake clock không đo hoặc xác minh độ chính xác của đồng hồ thật trên hệ điều hành.",
+        "testing-05-q01-c": "Fake clock kiểm tra quy tắc với giá trị kiểm soát; cần kiểm tra riêng cho tích hợp đồng hồ thật.",
+        "testing-05-q01-d": "Fake clock chỉ điều khiển thời gian; cần triển khai và kiểm tra riêng việc reset fixture và teardown."
+      }
+    },
+    {
+      "id": "testing-05-q02",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "scenario",
+      "prompt": "Kết quả test đổi khi chạy sau test khác đã đánh dấu P1 dùng chung là hoàn thành. Sửa đổi đầu tiên hợp lý nhất là gì?",
+      "options": [
+        {
+          "id": "testing-05-q02-a",
+          "text": "Thêm sleep lâu hơn trước assertion."
+        },
+        {
+          "id": "testing-05-q02-b",
+          "text": "Tạo/reset fixture thuộc test cho từng test và xác minh teardown."
+        },
+        {
+          "id": "testing-05-q02-c",
+          "text": "Xóa assertion hành vi."
+        },
+        {
+          "id": "testing-05-q02-d",
+          "text": "Retry đến khi suite đạt."
+        }
+      ],
+      "correctOptionId": "testing-05-q02-b",
+      "explanations": {
+        "testing-05-q02-a": "Sleep lâu hơn không đưa P1 về trạng thái ban đầu, nên kết quả phụ thuộc thứ tự vẫn có thể xảy ra.",
+        "testing-05-q02-b": "Trạng thái dùng chung phụ thuộc thứ tự cần được xử lý bằng cô lập fixture và dọn dẹp tin cậy, không phải delay hay làm yếu kiểm tra.",
+        "testing-05-q02-c": "Xóa assertion hành vi che giấu rò rỉ trạng thái dùng chung thay vì chứng minh mỗi test bắt đầu sạch.",
+        "testing-05-q02-d": "Retry có thể đổi thứ tự và che triệu chứng, nhưng không cô lập fixture hay xác minh teardown."
+      }
+    }
+  ]
+}

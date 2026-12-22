@@ -1,0 +1,2 @@
+ALTER TABLE "lesson_progress" DROP CONSTRAINT "lesson_progress_pkey";--> statement-breakpoint
+CREATE UNIQUE INDEX "lesson_progress_legacy_revision_unique" ON "lesson_progress" USING btree ("user_id","lesson_id","content_revision_hash") WHERE "lesson_progress"."content_version_id" is null;

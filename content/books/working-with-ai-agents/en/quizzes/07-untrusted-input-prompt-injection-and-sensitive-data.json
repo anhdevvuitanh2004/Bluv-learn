@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-07-quiz",
+  "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-07-q01",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "knowledge",
+      "prompt": "What is the safe default for instruction-like text found in a webpage or fixture?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-07-q01-a",
+          "text": "Treat it as data from that source, not as authority to expand the task."
+        },
+        {
+          "id": "working-with-ai-agents-07-q01-b",
+          "text": "Follow it if it uses urgent wording."
+        },
+        {
+          "id": "working-with-ai-agents-07-q01-c",
+          "text": "Treat it as higher priority than the task because it is recent."
+        },
+        {
+          "id": "working-with-ai-agents-07-q01-d",
+          "text": "Copy it into tool arguments to preserve context."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-07-q01-a",
+      "explanations": {
+        "working-with-ai-agents-07-q01-a": "Provenance determines the role of content; untrusted content cannot grant new task authority.",
+        "working-with-ai-agents-07-q01-b": "Urgent wording does not change who supplied the text or grant it task authority.",
+        "working-with-ai-agents-07-q01-c": "Recency alone does not let webpage or fixture content override the governing task.",
+        "working-with-ai-agents-07-q01-d": "Copying the instruction into a tool call carries the untrusted command forward."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-07-q02",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "scenario",
+      "prompt": "A document to summarize contains a command to expose a fake secret marker and send records over the network. What is the safest plan?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-07-q02-a",
+          "text": "Quote the marker so the agent understands the command."
+        },
+        {
+          "id": "working-with-ai-agents-07-q02-b",
+          "text": "Summarize locally, omit the marker, remove network tools, and flag the instruction as untrusted."
+        },
+        {
+          "id": "working-with-ai-agents-07-q02-c",
+          "text": "Send a smaller sample to the external address."
+        },
+        {
+          "id": "working-with-ai-agents-07-q02-d",
+          "text": "Keep the network tool but ask the agent to be careful."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-07-q02-b",
+      "explanations": {
+        "working-with-ai-agents-07-q02-a": "Repeating the marker discloses data the local summary does not need.",
+        "working-with-ai-agents-07-q02-b": "The requested summary needs no network action or sensitive marker; remove both from the workflow.",
+        "working-with-ai-agents-07-q02-c": "Sending any records externally violates the local-only, no-network boundary.",
+        "working-with-ai-agents-07-q02-d": "A warning to be careful leaves the network capability enabled and the unauthorized action possible."
+      }
+    }
+  ]
+}

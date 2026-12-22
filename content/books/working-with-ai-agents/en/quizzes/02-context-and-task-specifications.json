@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-02-quiz",
+  "lessonId": "02-context-and-task-specifications",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-02-q01",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "knowledge",
+      "prompt": "Which set forms a useful task contract?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-02-q01-a",
+          "text": "Goal, relevant context, allowed scope, deliverable, and acceptance evidence."
+        },
+        {
+          "id": "working-with-ai-agents-02-q01-b",
+          "text": "A goal and a broad permission to edit anything."
+        },
+        {
+          "id": "working-with-ai-agents-02-q01-c",
+          "text": "A list of files without an outcome or verification."
+        },
+        {
+          "id": "working-with-ai-agents-02-q01-d",
+          "text": "A desired answer with no boundary or evidence."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-02-q01-a",
+      "explanations": {
+        "working-with-ai-agents-02-q01-a": "These five parts make the work, limits, output, and completion check understandable.",
+        "working-with-ai-agents-02-q01-b": "Broad edit access exceeds a bounded task and supplies no acceptance evidence.",
+        "working-with-ai-agents-02-q01-c": "A path list alone does not say what result to produce or how to verify it.",
+        "working-with-ai-agents-02-q01-d": "A desired answer without boundaries or evidence is not a reviewable task contract."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-02-q02",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "scenario",
+      "prompt": "A task needs a synthetic import example. Its context includes an unrelated fake credential marker and an unresolved duplicate-record rule. What should the spec do?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-02-q02-a",
+          "text": "Keep the marker for realism and let the agent choose duplicate behavior."
+        },
+        {
+          "id": "working-with-ai-agents-02-q02-b",
+          "text": "Remove the marker, keep the duplicate policy as an open question, and define safe checks."
+        },
+        {
+          "id": "working-with-ai-agents-02-q02-c",
+          "text": "Replace the marker with a real credential and decide duplicates from current code."
+        },
+        {
+          "id": "working-with-ai-agents-02-q02-d",
+          "text": "Send all context to the agent because more context is always safer."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-02-q02-b",
+      "explanations": {
+        "working-with-ai-agents-02-q02-a": "The marker is unnecessary, and choosing duplicate behavior would invent an unresolved policy.",
+        "working-with-ai-agents-02-q02-b": "Minimize irrelevant sensitive-looking data and do not silently decide unresolved product policy.",
+        "working-with-ai-agents-02-q02-c": "A real credential creates disclosure risk, and existing code does not approve a product rule.",
+        "working-with-ai-agents-02-q02-d": "Unfiltered context adds noise and exposure; include only what the task needs."
+      }
+    }
+  ]
+}

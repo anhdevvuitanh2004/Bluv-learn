@@ -1,0 +1,72 @@
+---
+title: "Kiểm thử yếu, chập chờn và chẩn đoán CI"
+summary: "Phân biệt lỗi hành vi, assertion yếu, rò trạng thái giữa test và lỗi môi trường bằng chứng cứ được giữ lại."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["01-the-value-of-feedback", "02-requirements-to-cases-and-boundaries", "03-unit-tests", "04-integration-tests", "05-fixtures-test-doubles-and-determinism", "06-e2e-journeys-localization-and-accessibility"]
+tags: ["testing", "flaky-tests", "ci", "diagnosis"]
+lastVerified: "2026-12-17"
+sources: ["https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs", "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs", "https://playwright.dev/docs/test-assertions", "https://vitest.dev/guide/learn/setup-teardown"]
+sourceHash: "52534a90989e836e79120780458e282b632bc817b8559428a4bb703fdb538b35"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể phân biệt lỗi hành vi với assertion yếu, fixture phụ thuộc thứ tự hoặc lỗi thiết lập/môi trường; giữ lại bằng chứng ban đầu; và sửa một nguyên nhân có giới hạn trước khi chạy lại test trọng tâm cùng suite. Đây là bài 7/7 và là bài tổng kết lộ trình Testing.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Một lần thất bại là quan sát, chưa phải chẩn đoán. Hãy giữ tên test, lệnh chính xác, đầu ra, revision mã, tóm tắt môi trường và ngữ cảnh thứ tự/retry. Sau đó lập các giả thuyết giải thích được sự khác biệt. Thay đổi một nguyên nhân mỗi lần rồi so bằng chứng mới với bằng chứng ban đầu.
+
+Bốn nhóm hữu ích là: **lỗi hành vi** (triển khai vi phạm quy tắc đã nêu); **assertion yếu** (test vẫn đạt dù hành vi sai); **rò trạng thái/phụ thuộc thứ tự** (test trước thay đổi dữ liệu test sau nhìn thấy); và **lỗi môi trường/thiết lập** (test không đi đến hành vi dự định vì dịch vụ, dependency hoặc cấu hình khác). Đây là các giả thuyết cần kiểm tra, không phải nhãn để gắn cho mọi dấu đỏ.
+
+Test chạy riêng đạt nhưng chạy suite trượt là sự tương phản có ích. Khác biệt đó gợi ý thứ tự, trạng thái dùng chung, cạnh tranh tài nguyên hoặc môi trường suite — nhưng chưa xác định nguyên nhân. Hãy tái hiện thứ tự lỗi nếu có thể, kiểm tra fixture trước/sau. Rerun cung cấp thêm bằng chứng nhưng “retry đã xanh” không phải nguyên nhân gốc và không được xóa lần lỗi đầu. Log và artifact của CI giúp giữ ngữ cảnh; lần chạy lại là một lần thử khác gắn cùng revision, không thay thế lần đầu.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Test `lesson completion starts empty` đạt khi chạy riêng. Trong toàn suite, nó trượt sau test `completion can be saved` vì test trước để lại bản ghi dùng chung P1 ở trạng thái hoàn thành. Bằng chứng: lần chạy riêng bắt đầu với `complete=false`; lần suite bắt đầu với `complete=true`; đảo thứ tự thì test trượt cũng đổi theo.
+
+Khác biệt thứ tự ủng hộ giả thuyết fixture dùng chung. Kiểm tra setup/teardown và thấy P1 được tạo một lần cho cả file nhưng không reset. Sửa trong phạm vi nhỏ: tạo bản ghi mới trước từng test hoặc reset fixture thuộc test trong teardown chắc chắn. Giữ nguyên assertion hành vi. Sau đó chạy hai test ở cả hai thứ tự và chạy suite. Nếu chỉ suite vẫn lỗi, giữ đầu ra mới và thử giả thuyết khác; đừng thêm sleep hoặc làm yếu kỳ vọng.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: hồ sơ CI giả lập đầy đủ, không cần môi trường
+
+Đây là hồ sơ CI giả lập hoàn chỉnh để chẩn đoán, không phải gói tải về hay kết quả runner thật. Không cần repository, lệnh chạy, fixture trình duyệt hoặc artifact bên ngoài.
+
+**Đầu vào đầy đủ:** tóm tắt runner giả lập: Linux x86_64, Node.js 24.24.0, Vitest 5.1.2, không có service bên ngoài. Bản ghi dùng chung `P1` bắt đầu `complete=false`; các test không reset lúc setup. Test `lesson starts incomplete` mong đợi `false`; test `save completion` đổi P1 thành `true` và mong đợi `true`. Khi chạy riêng, `lesson starts incomplete` thấy `false` và đạt. Thứ tự suite `save completion` → `lesson starts incomplete` khiến test thứ hai thấy `true` và trượt với `expected false, received true`. Đảo thứ tự `lesson starts incomplete` → `save completion` thì cả hai đều đạt. Assertion không đổi trong các lần chạy.
+
+1. Chép các quan sát vào hồ sơ và tách sự kiện khỏi giả thuyết.
+2. Giải thích vì sao khác biệt thứ tự gợi ý rò fixture dùng chung nhưng chưa chỉ ra phiên bản runner là nguyên nhân.
+3. Thực hiện một sửa đổi trên giấy: tạo `P1` mới với `complete=false` trước mỗi test, không đổi assertion nào.
+4. Tính lại cả hai thứ tự và nêu bằng chứng CI thật nào vẫn cần thu thập.
+
+**Kết quả có thể kiểm tra:** sau sửa đổi trên giấy, `lesson starts incomplete` thấy `false` ở cả hai thứ tự và `save completion` thấy `true`; cả hai thứ tự đều đạt. Chẩn đoán đạt khi giữ chữ ký lỗi đỏ ban đầu, nêu việc thiếu reset fixture là nguyên nhân duy nhất đã sửa và ghi rõ kết quả giả lập chưa phải lần chạy lại CI thật. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Chạy đi chạy lại cho đến khi xanh.** Giữ lần lỗi đầu và so giữa các lần; retry không có giả thuyết không giải thích được lỗi.
+- **Làm yếu assertion.** Khôi phục hành vi cần kiểm tra, xem setup và trạng thái quan sát rồi chỉ sửa nguyên nhân có bằng chứng.
+- **Đổ lỗi cho CI mà không so sánh.** Ghi phiên bản, mức sẵn sàng dịch vụ, cấu hình và thứ tự test; nếu an toàn, tái hiện khác biệt còn thiếu.
+- **Coi test tập trung đạt là suite đạt.** Sau khi sửa test trọng tâm, chạy suite liên quan và giữ cả hai đầu ra.
+- **Thiếu log/artifact.** Ghi ngữ cảnh CI còn có thể truy xuất và nêu rõ dữ liệu bị thiếu; đừng bịa môi trường hay nguyên nhân gốc.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Chẩn đoán tốt tách điều quan sát được khỏi điều đang tin là đúng, giữ lỗi ban đầu, thay một nguyên nhân và báo kết quả test tập trung/toàn suite cùng điểm chưa chắc chắn. Test xanh có ích, nhưng không làm assertion yếu trở nên có ý nghĩa.
+
+Chuyển giao: viết kế hoạch chẩn đoán cho test chỉ lỗi trên một hệ điều hành. Liệt kê bằng chứng phân biệt khác biệt đường dẫn/ký tự dòng với hành vi sản phẩm trước khi sửa mã.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể retry nhiều lần mà không lưu đầu ra đầu, đổi nhiều giả thuyết cùng lúc, thêm sleep hoặc báo nguyên nhân không được bằng chứng hỗ trợ. Đối chiếu từng khẳng định với log chính xác, khả năng tái hiện, diff và kết quả chạy lại; yêu cầu nêu phần chưa giải quyết cùng lệnh thực sự đã chạy.
+
+Mẫu yêu cầu:
+
+> Chẩn đoán hồ sơ CI giả lập ở trên. Tách sự kiện quan sát được khỏi giả thuyết, đề xuất một sửa đổi có thể đảo ngược trong các đường dẫn đã nêu và liệt kê bằng chứng test tập trung/toàn suite cần có. Giữ lỗi ban đầu và không làm yếu assertion hành vi.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [GitHub Docs: Using workflow run logs](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs) và [Re-running workflows and jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) — xem log và phân biệt rerun với lần thử ban đầu.
+- [Playwright: Assertions](https://playwright.dev/docs/test-assertions) — assertion web có retry với thời gian chờ rõ ràng.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — hook dọn dẹp ngăn rò fixture.

@@ -5,12 +5,16 @@
   },
   "navigation": {
     "home": "Tủ sách",
+    "accountSignIn": "Đăng nhập",
+    "accountProfile": "Hồ sơ tài khoản",
+    "siteActions": "Thao tác trang",
     "language": "Đổi ngôn ngữ",
     "skipToContent": "Bỏ qua đến nội dung chính",
     "themeLight": "Dùng giao diện sáng",
     "themeDark": "Dùng giao diện tối",
     "switchToVietnamese": "Tiếng Việt",
-    "switchToEnglish": "English"
+    "switchToEnglish": "English",
+    "bookFinalTestLink": "Mở bài kiểm tra cuối sách"
   },
   "home": {
     "heading": "Sổ tay lập trình viên",
@@ -19,8 +23,415 @@
     "fallback": "Sách này hiện chỉ có bằng tiếng Anh."
   },
   "lesson": {
-    "back": "Quay lại tủ sách",
     "fallback": "Bài học này hiện chỉ có bằng tiếng Anh."
+  },
+  "policies": {
+    "navigationLabel": "Thông tin trang web",
+    "localPreviewLabel": "Thông tin sản phẩm · Bản xem trước cục bộ",
+    "lastUpdated": "Nội dung sản phẩm được cập nhật lần cuối ngày 20 tháng 12 năm 2026.",
+    "privacy": {
+      "navigationTitle": "Quyền riêng tư",
+      "title": "Quyền riêng tư",
+      "introduction": "Trang này tóm tắt thông tin được dùng trong các tính năng tài khoản và học tập hiện có của Bluv-learn. Đây là nội dung nháp cho bản xem trước cục bộ và cần được rà soát pháp lý, biên tập trước khi công bố.",
+      "sections": {
+        "account": {
+          "heading": "Thông tin tài khoản",
+          "paragraph1": "Khi tạo tài khoản, Bluv-learn lưu tên, địa chỉ email, ngôn ngữ ưu tiên cho email tài khoản và trạng thái tài khoản. Các bản ghi xác thực được dùng để đăng nhập và bảo vệ quyền truy cập tài khoản. Bạn có thể tải bản xuất tài khoản gồm thông tin hồ sơ và các bài học đã hoàn thành. Bản xuất bao gồm các bài học đã hoàn thành được nhập từ trình duyệt vào tài khoản, nhưng không bao gồm tiến độ khách vẫn còn lưu trong trình duyệt, các lần làm bài đánh giá hoặc chứng chỉ."
+        },
+        "learning": {
+          "heading": "Hoạt động học tập",
+          "paragraph1": "Bài học đã hoàn thành và các lần làm bài kiểm tra khi đăng nhập được liên kết với tài khoản để dịch vụ hiển thị tiến độ và kết quả. Tiến độ khách có thể còn trong bộ nhớ trình duyệt. Khi nhập, các bài học hợp lệ đã hoàn thành được thêm vào tài khoản và bản sao trong trình duyệt không bị xóa."
+        },
+        "certificates": {
+          "heading": "Chứng chỉ và trang xác minh công khai",
+          "paragraph1": "Bản ghi chứng chỉ lưu tên hiển thị bạn chọn riêng với sự đồng ý hiển thị công khai tên. Tên của bạn chỉ xuất hiện trên trang xác minh của Bluv-learn, bao gồm trang được mở từ liên kết chia sẻ, khi sự đồng ý đó còn hiệu lực. Trang xác minh công khai chỉ hiển thị thông tin chứng chỉ cần thiết; email, mã tài khoản và lịch sử làm bài không nằm trên trang đó.",
+          "paragraph2": "Bạn có thể rút lại sự đồng ý hiển thị tên trong phần quản lý chứng chỉ. Việc rút lại xóa tên khỏi trang xác minh được mở từ liên kết chia sẻ và các bản tải mới do nền tảng tạo, nhưng không thu hồi chứng chỉ. Bản sao hoặc trang được bên thứ ba lưu trong bộ nhớ đệm, hoặc bản sao được lưu bên ngoài Bluv-learn, thì không thể thu hồi."
+        },
+        "storage": {
+          "heading": "Lưu trữ trong trình duyệt và email tài khoản",
+          "paragraph1": "Trình duyệt có thể lưu tiến độ học của khách và tùy chọn giao diện. Dịch vụ khi đăng nhập dùng cookie phiên để duy trì quyền truy cập tài khoản. Ứng dụng có mẫu email và hướng dẫn xác minh, đặt lại mật khẩu và hủy yêu cầu xóa tài khoản. Bộ gửi email chưa được cấu hình trong bản xem trước cục bộ này, nên việc có mẫu và hướng dẫn không đồng nghĩa với email được gửi."
+        },
+        "deletion": {
+          "heading": "Xóa tài khoản và nội dung cần rà soát",
+          "paragraph1": "Hiện chưa thể yêu cầu xóa tài khoản trong bản xem trước cục bộ này vì bộ gửi email chưa được cấu hình. Khi bộ gửi email hiện tại chưa được cấu hình, một yêu cầu xóa tài khoản hợp lệ sẽ trả về trạng thái không khả dụng, không bắt đầu xóa tài khoản, không thu hồi quyền truy cập và không gửi email hướng dẫn hủy. Theo chính sách được thiết kế, thời hạn 30 ngày để hủy chỉ bắt đầu khi yêu cầu thành công sau khi cấu hình bộ gửi email; hết thời hạn đó, bản triển khai cục bộ dùng thao tác purge do người vận hành chạy để xóa các bản ghi đang hoạt động gắn với tài khoản. Lịch purge ở môi trường production, thời hạn lưu bản sao dự phòng, nơi lưu dữ liệu và các yêu cầu theo khu vực pháp lý chưa được xác định."
+        }
+      }
+    },
+    "terms": {
+      "navigationTitle": "Điều khoản",
+      "title": "Điều khoản sử dụng",
+      "introduction": "Trang này mô tả sản phẩm học tập hiện có và cách sử dụng bản xem trước cục bộ. Đây là nội dung nháp, cần được rà soát pháp lý và biên tập trước khi công bố.",
+      "sections": {
+        "learning": {
+          "heading": "Tài liệu học tập và thực hành",
+          "paragraph1": "Bluv-learn cung cấp sách theo chủ đề, bài học, ví dụ, bài thực hành và bài đánh giá phục vụ việc học. Kết quả đánh giá cho biết một lần làm cụ thể được chấm thế nào theo phiên bản nội dung được dùng trong chính lần làm đó; kết quả không bảo đảm công việc, kỳ thi hay kết quả nghề nghiệp cụ thể."
+        },
+        "accounts": {
+          "heading": "Tài khoản và dữ liệu học tập",
+          "paragraph1": "Hãy dùng tài khoản do bạn kiểm soát và giữ kín thông tin đăng nhập. Tiến độ và kết quả làm bài được lưu khi đăng nhập sẽ gắn với tài khoản đó. Trong bản xem trước cục bộ này, chưa thể yêu cầu xóa tài khoản vì bộ gửi email chưa được cấu hình. Khi bộ gửi email hiện tại chưa được cấu hình, một yêu cầu xóa tài khoản hợp lệ sẽ trả về trạng thái không khả dụng, không vô hiệu hóa quyền truy cập và không bắt đầu thời hạn xóa. Thời hạn 30 ngày để hủy là chính sách được thiết kế và chỉ áp dụng sau khi yêu cầu thành công với bộ gửi email đã cấu hình."
+        },
+        "certificates": {
+          "heading": "Chứng chỉ hoàn thành của nền tảng",
+          "paragraph1": "Chứng chỉ Bluv-learn là chứng chỉ hoàn thành do nền tảng cấp, ghi nhận việc hoàn thành một phiên bản sách cụ thể. Đây không phải văn bằng được công nhận, bằng cấp học thuật hoặc giấy phép hành nghề. Việc hiển thị công khai tên bạn chọn là tùy chọn; chứng chỉ lưu tên đó riêng với sự đồng ý hiển thị công khai, và tên chỉ xuất hiện trên trang xác minh của Bluv-learn, bao gồm trang được mở từ liên kết chia sẻ, khi sự đồng ý còn hiệu lực. Bạn có thể rút lại sự đồng ý. Sau khi rút lại, Bluv-learn xóa tên khỏi các trang xác minh đó và các bản tải mới do nền tảng tạo. Bản sao hoặc trang được bên thứ ba lưu trong bộ nhớ đệm, hoặc bản sao được lưu bên ngoài Bluv-learn, thì không thể thu hồi."
+        },
+        "use": {
+          "heading": "Sử dụng có trách nhiệm và an toàn",
+          "paragraph1": "Chỉ sử dụng tài khoản của bạn và các tính năng được cung cấp cho bạn. Không tìm cách truy cập tài khoản hoặc dữ liệu của người khác, cản trở dịch vụ, hay gửi nội dung nhằm xâm phạm người dùng hoặc hệ thống khác."
+        },
+        "changes": {
+          "heading": "Thay đổi sản phẩm",
+          "paragraph1": "Bài học và chi tiết giao diện có thể được cập nhật. Chứng chỉ vẫn gắn với phiên bản nội dung được ghi nhận khi cấp. Bản xem trước cục bộ này không xác lập mức độ sẵn sàng của dịch vụ, khu vực pháp lý hay một bộ điều khoản hợp đồng hoàn chỉnh."
+        }
+      }
+    },
+    "about": {
+      "navigationTitle": "Giới thiệu",
+      "title": "Về Bluv-learn",
+      "introduction": "Bluv-learn là sổ tay song ngữ dành cho lập trình viên fullstack muốn học cách xây dựng và rà soát phần mềm trong kỷ nguyên AI agent.",
+      "sections": {
+        "purpose": {
+          "heading": "Sổ tay thực hành cho lập trình viên",
+          "paragraph1": "Sổ tay được tổ chức thành các sách theo chủ đề. Mỗi lộ trình kết hợp phần giải thích, ví dụ có hướng dẫn và bài thực hành để người đọc áp dụng ý tưởng, kiểm tra kết quả và xử lý khi có lỗi."
+        },
+        "learning": {
+          "heading": "Học, thực hành và tự rà soát",
+          "paragraph1": "Bài học, câu đố và bài đánh giá cuối sách giúp người học xây dựng và kiểm tra kiến thức. Tiến độ khi đăng nhập có thể theo người học giữa các thiết bị. Tiến độ khách có thể được lưu trong bộ nhớ trình duyệt và có thể nhập vào tài khoản khi dữ liệu đó còn truy cập được; dữ liệu này có thể mất nếu bộ nhớ trình duyệt bị xóa hoặc không khả dụng."
+        },
+        "languages": {
+          "heading": "Tiếng Anh và tiếng Việt",
+          "paragraph1": "Giao diện và tài liệu học tập đang được chuẩn bị bằng tiếng Anh và tiếng Việt. Nếu một nội dung chưa có bản dịch, trang web sẽ thông báo khi đang hiển thị nội dung tiếng Anh."
+        },
+        "certificates": {
+          "heading": "Chứng chỉ là bản ghi của nền tảng",
+          "paragraph1": "Người học đủ điều kiện có thể nhận bản ghi hoàn thành gắn với phiên bản sách đã học. Các chứng chỉ của nền tảng không phải văn bằng được công nhận hoặc giấy phép hành nghề."
+        }
+      }
+    }
+  },
+  "identityEmail": {
+    "verification": {
+      "subject": "Xác minh địa chỉ email",
+      "body": "Mở đường dẫn này để xác minh địa chỉ email của bạn:\n{url}"
+    },
+    "passwordReset": {
+      "subject": "Đặt lại mật khẩu",
+      "body": "Mở đường dẫn này để đặt lại mật khẩu của bạn:\n{url}"
+    },
+    "accountDeletion": {
+      "subject": "Yêu cầu xóa tài khoản",
+      "body": "Bạn đã yêu cầu xóa tài khoản. Mở đường dẫn này để hủy trước thời hạn:\n{url}"
+    }
+  },
+  "identityAccount": {
+    "brand": "Truy cập tài khoản",
+    "backToHome": "Quay lại tủ sách",
+    "signUpTitle": "Tạo tài khoản",
+    "signUpDescription": "Tạo tài khoản để đồng bộ tiến độ học giữa các thiết bị.",
+    "signInTitle": "Đăng nhập",
+    "signInDescription": "Đăng nhập để tiếp tục học.",
+    "verificationTitle": "Xác minh email",
+    "verificationDescription": "Hãy kiểm tra hộp thư để tìm liên kết xác minh. Bạn có thể yêu cầu gửi lại bên dưới.",
+    "verificationSuccess": "Email đã được xác minh. Bạn có thể đăng nhập.",
+    "verificationFailed": "Liên kết xác minh không hợp lệ, đã hết hạn hoặc đã dùng. Hãy yêu cầu liên kết mới.",
+    "resetRequestTitle": "Đặt lại mật khẩu",
+    "resetRequestDescription": "Nhập email tài khoản để nhận hướng dẫn đặt lại nếu email khớp với tài khoản.",
+    "resetTitle": "Chọn mật khẩu mới",
+    "resetDescription": "Mật khẩu cần có từ 12 đến 128 ký tự.",
+    "nameLabel": "Tên",
+    "emailLabel": "Địa chỉ email",
+    "passwordLabel": "Mật khẩu",
+    "newPasswordLabel": "Mật khẩu mới",
+    "confirmPasswordLabel": "Xác nhận mật khẩu mới",
+    "passwordHelp": "Sử dụng từ 12 đến 128 ký tự.",
+    "createAccountButton": "Tạo tài khoản",
+    "signInButton": "Đăng nhập",
+    "resendVerificationButton": "Gửi lại email xác minh",
+    "sendResetButton": "Gửi hướng dẫn đặt lại",
+    "savePasswordButton": "Lưu mật khẩu mới",
+    "verifyPending": "Hãy kiểm tra email để xác minh tài khoản.",
+    "emailNotVerified": "Hãy xác minh email trước khi đăng nhập.",
+    "invalidCredentials": "Email hoặc mật khẩu không chính xác.",
+    "resendGeneric": "Nếu tài khoản cần xác minh, email sẽ được gửi.",
+    "signedIn": "Bạn đã đăng nhập.",
+    "resetGeneric": "Nếu email khớp với tài khoản, hướng dẫn đặt lại sẽ được gửi.",
+    "passwordReset": "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
+    "passwordMismatch": "Hai mật khẩu không trùng khớp.",
+    "invalidResetLink": "Liên kết đặt lại không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới.",
+    "requestFailed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
+    "githubButton": "Tiếp tục bằng GitHub",
+    "githubSubmitting": "Đang kết nối với GitHub…",
+    "githubUnavailable": "Đăng nhập bằng GitHub hiện không khả dụng. Hãy dùng email và mật khẩu.",
+    "githubRequestFailed": "Không thể bắt đầu đăng nhập bằng GitHub. Hãy thử lại hoặc dùng email và mật khẩu.",
+    "githubFailed": "Không thể hoàn tất đăng nhập bằng GitHub. Hãy thử lại hoặc dùng email và mật khẩu.",
+    "submitting": "Đang xử lý…",
+    "linkSignIn": "Đã có tài khoản? Đăng nhập",
+    "linkSignUp": "Tạo tài khoản",
+    "linkRequestReset": "Quên mật khẩu? Đặt lại mật khẩu",
+    "linkVerification": "Cần một liên kết xác minh khác?"
+  },
+  "identityProfile": {
+    "title": "Hồ sơ tài khoản",
+    "displayName": "Tên hiển thị",
+    "email": "Địa chỉ email",
+    "preferredLocale": "Ngôn ngữ ưu tiên cho email tài khoản",
+    "english": "English",
+    "vietnamese": "Tiếng Việt",
+    "save": "Lưu ngôn ngữ ưu tiên",
+    "saving": "Đang lưu ngôn ngữ ưu tiên…",
+    "saved": "Đã lưu ngôn ngữ ưu tiên.",
+    "rateLimited": "Bạn đã thay đổi quá nhiều lần. Hãy chờ rồi thử lại.",
+    "error": "Không thể cập nhật hồ sơ. Vui lòng thử lại.",
+    "transferTitle": "Chuyển tiến độ học tập",
+    "transferDescription": "Nhập các bài đã hoàn thành trên trình duyệt này vào tài khoản hoặc tải bản sao dữ liệu tài khoản. Bản tiến độ trên thiết bị vẫn được giữ nguyên.",
+    "importFromDevice": "Nhập tiến độ từ thiết bị này",
+    "importWorking": "Đang nhập tiến độ học tập…",
+    "exportWorking": "Đang chuẩn bị bản xuất tài khoản…",
+    "empty": "Trình duyệt này chưa lưu bài học nào đã hoàn thành.",
+    "localUnavailable": "Không thể đọc tiến độ trên trình duyệt hoặc dữ liệu cần được khôi phục. Tài khoản chưa thay đổi.",
+    "importSummary": "Đã nhập: {accepted} bài mới, {alreadyComplete} bài đã hoàn thành, {rejected} bài không khả dụng.",
+    "importConflict": "Mã nhập này đã được dùng cho bộ tiến độ khác. Dữ liệu tài khoản chưa thay đổi.",
+    "importError": "Không thể nhập tiến độ từ thiết bị. Bản lưu gốc vẫn được giữ nguyên; vui lòng thử lại.",
+    "downloadAccountExport": "Tải bản xuất dữ liệu tài khoản",
+    "exported": "Đã tải bản xuất dữ liệu tài khoản.",
+    "exportError": "Không thể tải bản xuất dữ liệu tài khoản. Vui lòng thử lại.",
+    "transferRateLimited": "Bạn đã yêu cầu chuyển dữ liệu quá nhiều lần. Hãy thử lại sau {seconds} giây.",
+    "deletionTitle": "Xóa tài khoản",
+    "deletionDescription": "Tài khoản sẽ bị vô hiệu hóa ngay. Bạn có thể hủy bằng liên kết gửi đến email đã xác minh trước thời hạn 30 ngày ban đầu.",
+    "requestDeletion": "Yêu cầu xóa tài khoản",
+    "deletionConfirm": "Tôi hiểu tài khoản sẽ bị vô hiệu hóa và được lên lịch xóa.",
+    "confirmDeletion": "Xác nhận xóa tài khoản",
+    "deletionRequesting": "Đang lên lịch xóa tài khoản…",
+    "deletionScheduled": "Tài khoản của bạn đã được lên lịch xóa.",
+    "deletionRateLimited": "Bạn đã yêu cầu xóa quá nhiều lần. Hãy chờ rồi thử lại.",
+    "deletionError": "Không thể lên lịch xóa tài khoản. Vui lòng thử lại.",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất…"
+  },
+  "identityDeletion": {
+    "title": "Hủy yêu cầu xóa tài khoản?",
+    "description": "Xác nhận sẽ khôi phục tài khoản. Liên kết này chỉ dùng được một lần và hết hạn vào thời điểm xóa ban đầu.",
+    "checking": "Đang kiểm tra liên kết hủy…",
+    "cancelButton": "Hủy xóa và giữ tài khoản của tôi",
+    "working": "Đang khôi phục tài khoản…",
+    "cancelled": "Đã hủy yêu cầu xóa tài khoản. Hãy đăng nhập để tiếp tục.",
+    "unavailable": "Liên kết hủy không hợp lệ, đã hết hạn hoặc đã được sử dụng.",
+    "rateLimited": "Bạn đã thử hủy quá nhiều lần. Hãy chờ rồi thử lại.",
+    "error": "Không thể hủy yêu cầu xóa. Hãy yêu cầu liên kết mới nếu chưa quá hạn."
+  },
+  "reader": {
+    "breadcrumbSeparator": " › ",
+    "bookCrumb": "Tổng quan sách",
+    "lessonCount": "{count, plural, one {# bài học hiện có} other {# bài học hiện có}}",
+    "levels": {
+      "beginner": "Cơ bản",
+      "intermediate": "Trung cấp",
+      "advanced": "Nâng cao"
+    },
+    "readingMinutes": "{count, plural, one {# phút} other {# phút}}",
+    "roadmapHeading": "Lộ trình",
+    "availableLessons": "Bài học hiện có",
+    "startLesson": "Bắt đầu bài học: {title}",
+    "searchResultsHeading": "Bài học phù hợp",
+    "searchHeading": "Tìm trong sách này",
+    "searchLabel": "Tìm bài học hiện có",
+    "searchSubmit": "Tìm kiếm",
+    "clearSearch": "Xóa tìm kiếm",
+    "searchResultCount": "{count, plural, one {Tìm thấy # bài học} other {Tìm thấy # bài học}}",
+    "noSearchResults": "Không tìm thấy bài học phù hợp. Hãy thử một tiêu đề hoặc chủ đề khác.",
+    "searchQueryTooLong": "Tìm kiếm giới hạn 100 điểm mã Unicode sau khi chuẩn hóa. Hãy rút ngắn truy vấn rồi gửi lại.",
+    "englishFallback": "Nội dung tiếng Anh",
+    "switchToVietnamese": "Chuyển sang tiếng Việt",
+    "switchToEnglish": "Chuyển sang tiếng Anh",
+    "tableOfContents": "Nội dung bài học",
+    "prerequisitesLabel": "Bài học cần học trước:",
+    "prerequisitesSeparator": " ",
+    "prerequisitesItemSeparator": ", ",
+    "fallbackContentLabel": "({label})",
+    "lastVerified": "Xác minh lần cuối {date}",
+    "quizHeading": "Vận dụng kiến thức",
+    "quizDescription": "Làm một bài ôn tập ngắn do máy chủ chấm. Kết quả bài kiểm tra tách biệt với trạng thái hoàn thành bài học.",
+    "startQuiz": "Bắt đầu bài ôn tập",
+    "deviceProgressHeading": "Tiến độ trên thiết bị",
+    "deviceProgressDescription": "Hoàn thành chỉ được lưu trong trình duyệt này. Hãy xuất bản sao để chuyển sang thiết bị khác.",
+    "exportProgress": "Xuất tiến độ",
+    "exportUnavailable": "Bạn có thể xuất sau khi hoàn thành ít nhất một bài học trên thiết bị này.",
+    "importProgress": "Nhập JSON tiến độ",
+    "importProgressGuidance": "Định dạng được hỗ trợ: JSON phiên bản 1; dung lượng tệp tối đa: 16 KiB.",
+    "chooseProgressFile": "Chọn tệp tiến độ",
+    "downloadRecoveryCopy": "Tải bản sao khôi phục",
+    "markComplete": "Đánh dấu bài học đã hoàn thành",
+    "completionHeading": "Hoàn thành bài học",
+    "lessonCompletedAction": "Bài học đã hoàn thành trên thiết bị này",
+    "completionStatus": {
+      "checking": "Đang kiểm tra trạng thái hoàn thành bài học trên thiết bị này.",
+      "incomplete": "Bài học này chưa được hoàn thành trên thiết bị này.",
+      "completed": "Bài học này đã hoàn thành trên thiết bị này.",
+      "saving": "Đang lưu trạng thái hoàn thành bài học trên thiết bị này.",
+      "saved": "Đã lưu trạng thái hoàn thành bài học trên thiết bị này.",
+      "error": "Không thể xác nhận hoặc lưu trạng thái hoàn thành bài học trên thiết bị này. Bạn vẫn có thể đọc; hãy khôi phục bộ nhớ rồi thử lại để xác nhận."
+    },
+    "serverCompletionHeading": "Tiến độ tài khoản",
+    "serverLessonCompletedAction": "Bài học đã hoàn thành trong tài khoản",
+    "serverCompletionStatus": {
+      "checking": "Đang kiểm tra tiến độ tài khoản.",
+      "incomplete": "Bài học này chưa hoàn thành trong tài khoản.",
+      "completed": "Bài học này đã hoàn thành trong tài khoản.",
+      "saving": "Đang lưu bài học vào tài khoản.",
+      "saved": "Đã lưu bài học vào tài khoản.",
+      "rateLimited": "Tiến độ tài khoản đang bị giới hạn tạm thời. Hãy thử lại sau.",
+      "rateLimitedRetry": "Tiến độ tài khoản đang bị giới hạn tạm thời. Hãy thử lại sau {seconds} giây.",
+      "error": "Không thể xác nhận hoặc lưu tiến độ tài khoản. Hãy thử lại; bạn vẫn có thể tiếp tục đọc."
+    },
+    "copyCode": "Sao chép mã",
+    "codeSample": "Mẫu mã ({language})",
+    "codeSampleUnspecified": "mã",
+    "codeScrollHint": "Vuốt ngang mẫu mã để xem đủ dòng.",
+    "codeCopied": "Đã sao chép mã.",
+    "codeCopyFailed": "Không thể sao chép mã. Hãy chọn và sao chép thủ công.",
+    "progressStatus": {
+      "loading": "Đang kiểm tra dữ liệu trên thiết bị này ({count} bài đã hoàn thành).",
+      "ready": "{count, plural, =0 {Chưa có bài học hoàn thành trên thiết bị này.} one {Đã hoàn thành # bài học trên thiết bị này.} other {Đã hoàn thành # bài học trên thiết bị này.}}",
+      "corrupt": "Không thể đọc tiến độ đã lưu. Dữ liệu gốc được giữ nguyên; một tệp nhập hợp lệ có thể thay thế sau khi lưu bản sao khôi phục.",
+      "unavailable": "Không thể dùng bộ nhớ trình duyệt. Bạn vẫn có thể đọc, nhưng tiến độ chưa được lưu.",
+      "saved": "Đã lưu tiến độ trên thiết bị này ({count} bài hoàn thành).",
+      "already-complete": "Không có bài mới được thêm ({count} bài đã hoàn thành).",
+      "imported": "Đã nhập thêm {added} bài học (tổng cộng {count}).",
+      "imported-total-unknown": "Đã nhập tiến độ nhưng chưa thể xác nhận tổng số bài học (thêm {added}).",
+      "recovery-failed": "Không thay thế tiến độ vì không thể lưu an toàn bản sao khôi phục. Dữ liệu gốc vẫn nguyên vẹn.",
+      "invalid": "Tệp tiến độ không hợp lệ, không được hỗ trợ, quá lớn hoặc có bài không khả dụng. Không có dữ liệu nào thay đổi.",
+      "exported": "Đã xuất tệp tiến độ ({count} bài hoàn thành)."
+    }
+  },
+  "certificate": {
+    "eyebrow": "Hoàn thành khóa học",
+    "issueTitle": "Kiểm tra điều kiện nhận chứng chỉ",
+    "issueDescription": "Bạn cần hoàn thành mọi bài học của phiên bản sách hiện tại và đạt bài kiểm tra cuối sách. Hệ thống sẽ kiểm tra hồ sơ tài khoản trên máy chủ.",
+    "displayName": "Tên hiển thị trên chứng chỉ",
+    "issueLocale": "Ngôn ngữ chứng chỉ",
+    "english": "English",
+    "vietnamese": "Tiếng Việt",
+    "publicNameConsent": "Cho phép hiển thị tên này trên trang xác minh công khai. Đây là lựa chọn không bắt buộc và mặc định tắt.",
+    "issueAction": "Kiểm tra điều kiện và cấp chứng chỉ",
+    "issuing": "Đang kiểm tra điều kiện…",
+    "eligibility": {
+      "noLessons": "Phiên bản sách đang xuất bản không có bài học đủ điều kiện.",
+      "lessonsIncomplete": "Hãy hoàn thành tất cả bài học trong phiên bản sách hiện tại trước ({completed}/{required}).",
+      "finalTestNotPassed": "Hãy đạt ít nhất 16/20 câu trong bài kiểm tra cuối của phiên bản hiện tại."
+    },
+    "issued": "Chứng chỉ đã được cấp. Liên kết xác minh chỉ xuất hiện một lần tại đây; hãy lưu ở nơi bạn kiểm soát.",
+    "alreadyIssued": "Chứng chỉ cho phiên bản sách này đã tồn tại. Không thể khôi phục liên kết cũ; hãy tạo liên kết mới trong danh sách chứng chỉ.",
+    "issueError": "Không thể cấp chứng chỉ. Hãy kiểm tra tiến độ rồi thử lại.",
+    "rateLimited": "Bạn đã gửi quá nhiều yêu cầu chứng chỉ. Hãy đợi rồi thử lại.",
+    "rateLimitedRetry": "Bạn đã gửi quá nhiều yêu cầu chứng chỉ. Hãy thử lại sau {seconds} giây.",
+    "openVerification": "Mở trang xác minh chứng chỉ",
+    "viewCertificates": "Xem chứng chỉ của tôi",
+    "accountTitle": "Chứng chỉ của tôi",
+    "accountDescription": "Xem chứng chỉ đã cấp và tạo liên kết xác minh thay thế khi cần.",
+    "listTitle": "Chứng chỉ đã cấp",
+    "emptyList": "Bạn chưa có chứng chỉ. Hãy hoàn thành mọi bài học và đạt bài kiểm tra cuối sách để kiểm tra điều kiện.",
+    "issueDate": "Ngày cấp",
+    "statusLabel": "Trạng thái",
+    "status": {
+      "valid": "Còn hiệu lực",
+      "revoked": "Đã thu hồi"
+    },
+    "publicNameStatus": "Hiển thị tên công khai",
+    "publicNameEnabled": "Được cho phép",
+    "publicNameDisabled": "Chưa cho phép",
+    "withdrawPublicNameConsent": "Ngừng hiển thị tên công khai",
+    "confirmWithdrawPublicNameConsent": "Xác nhận rút lại sự đồng ý",
+    "cancelWithdrawPublicNameConsent": "Giữ nguyên sự đồng ý",
+    "withdrawingPublicNameConsent": "Đang cập nhật lựa chọn…",
+    "withdrawPublicNameExplanation": "Tên của bạn sẽ không còn xuất hiện trên trang xác minh và bản tải mới. Chứng chỉ vẫn còn hiệu lực. Không thể thu hồi những bản đã tải xuống hoặc chia sẻ ở nơi khác.",
+    "publicNameConsentWithdrawn": "Tên của bạn sẽ không còn xuất hiện trên trang xác minh hoặc bản tải chứng chỉ mới.",
+    "publicNameConsentWithdrawalError": "Không thể cập nhật lựa chọn này. Vui lòng thử lại.",
+    "publicNameConsentWithdrawalRateLimited": "Bạn đã thay đổi lựa chọn quá nhiều lần. Hãy đợi rồi thử lại.",
+    "publicNameConsentWithdrawalRateLimitedRetry": "Bạn đã thay đổi lựa chọn quá nhiều lần. Hãy thử lại sau {seconds} giây.",
+    "downloadCertificate": "Tải chứng chỉ SVG",
+    "refreshShareLink": "Tạo liên kết xác minh mới",
+    "refreshingShareLink": "Đang tạo liên kết mới…",
+    "shareLinkRefreshed": "Đã tạo liên kết mới. Liên kết trước đó không còn hoạt động.",
+    "shareLinkError": "Không thể tạo liên kết xác minh. Vui lòng thử lại.",
+    "download": {
+      "title": "Chứng chỉ hoàn thành khóa học",
+      "book": "Sách",
+      "issued": "Ngày cấp",
+      "valid": "Còn hiệu lực",
+      "revoked": "Đã thu hồi",
+      "disclaimer": "Đây là chứng chỉ hoàn thành do nền tảng cấp. Chứng chỉ không phải văn bằng được công nhận hoặc giấy phép hành nghề."
+    },
+    "verification": {
+      "pageTitle": "Xác minh chứng chỉ",
+      "eyebrow": "Xác minh công khai",
+      "title": "Chứng chỉ hoàn thành",
+      "valid": "Chứng chỉ này còn hiệu lực.",
+      "revoked": "Chứng chỉ này đã bị thu hồi.",
+      "nameLabel": "Tên được hiển thị theo sự đồng ý",
+      "book": "Sách",
+      "issueDate": "Ngày cấp",
+      "issueLocale": "Ngôn ngữ chứng chỉ",
+      "disclaimer": "Đây là chứng chỉ hoàn thành do nền tảng cấp. Chứng chỉ không phải văn bằng được công nhận hoặc giấy phép hành nghề."
+    }
+  },
+  "quiz": {
+    "rulesHeading": "Quy tắc bài kiểm tra",
+    "eyebrow": "Ôn tập bài học",
+    "title": "Kiểm tra điều bạn đã hiểu",
+    "intro": "Trả lời dựa trên nội dung bài học. Máy chủ chấm đáp án; đáp án đúng chỉ xuất hiện sau khi kết quả được lưu.",
+    "finalRulesHeading": "Quy tắc bài kiểm tra cuối sách",
+    "finalEyebrow": "Bài kiểm tra cuối sách",
+    "finalTitle": "Bài kiểm tra cuối sách",
+    "finalIntro": "Trả lời 20 câu hỏi tổng hợp từ cuốn sách. Bài kiểm tra không giới hạn thời gian; máy chủ chấm bài và chỉ mở lời giải sau khi lưu kết quả.",
+    "finalThresholdRule": "Đúng ít nhất 16 trên 20 câu để đạt",
+    "finalNoTimerRule": "Không có đồng hồ đếm ngược hay giới hạn thời gian",
+    "finalSignInRequired": "Hãy đăng nhập để bắt đầu bài kiểm tra cuối sách và lưu kết quả vào tài khoản.",
+    "finalSubmit": "Nộp bài kiểm tra cuối sách",
+    "finalStartError": "Không thể tải bài kiểm tra cuối sách. Bạn vẫn có thể đọc sách; hãy thử lại.",
+    "finalStartRateLimited": "Yêu cầu bài kiểm tra cuối sách đang bị giới hạn tạm thời. Hãy thử lại sau.",
+    "finalStartRateLimitedRetry": "Yêu cầu bài kiểm tra cuối sách đang bị giới hạn tạm thời. Hãy thử lại sau {seconds} giây.",
+    "finalSubmitError": "Các lựa chọn của bạn vẫn được giữ lại nhưng chưa thể xác nhận kết quả bài cuối sách. Hãy thử lại khi kết nối ổn định.",
+    "finalRouteRateLimited": "Yêu cầu nộp bài cuối sách đang bị giới hạn tạm thời.",
+    "finalRouteRateLimitedRetry": "Yêu cầu nộp bài cuối sách đang bị giới hạn tạm thời. Hãy thử lại sau {seconds} giây.",
+    "finalPassed": "Bạn đã đạt ngưỡng yêu cầu của bài kiểm tra cuối sách.",
+    "finalNotPassed": "Hãy xem lời giải thích rồi bắt đầu lần làm khác khi được phép.",
+    "finalCompletionIndependent": "Kết quả bài cuối sách không ghi nhận nắm vững bài học hoặc đánh dấu bài đã hoàn thành.",
+    "masteryRule": "Đạt 70% để ghi nhận nắm vững bài",
+    "attemptRule": "Tối đa 5 lần được nhận trong 24 giờ",
+    "cooldownRule": "Chờ 60 giây giữa các lần được nhận",
+    "loading": "Đang chuẩn bị bài kiểm tra và tải các lần làm gần đây.",
+    "signInRequired": "Hãy đăng nhập để bắt đầu và lưu kết quả vào tài khoản.",
+    "signInAction": "Đăng nhập",
+    "startError": "Không thể tải bài kiểm tra. Bạn vẫn có thể đọc bài học; hãy thử lại.",
+    "startRateLimited": "Yêu cầu bài kiểm tra đang bị giới hạn tạm thời. Hãy thử lại sau.",
+    "startRateLimitedRetry": "Yêu cầu bài kiểm tra đang bị giới hạn tạm thời. Hãy thử lại sau {seconds} giây.",
+    "retry": "Tải lại bài kiểm tra",
+    "answerPrompt": "Đến lượt bạn",
+    "answerGuidance": "Chọn một đáp án cho mỗi câu hỏi. Bạn có thể xem lại lựa chọn trước khi gửi.",
+    "questionCount": "{count, plural, one {# câu hỏi} other {# câu hỏi}}",
+    "questionPosition": "Câu {current} trên {total}",
+    "answerAll": "Hãy chọn đáp án cho tất cả câu hỏi trước khi gửi.",
+    "submit": "Chấm đáp án",
+    "submitting": "Đang lưu lần làm và chấm câu trả lời.",
+    "submitError": "Các lựa chọn của bạn vẫn được giữ lại nhưng chưa thể xác nhận kết quả. Hãy thử lại khi kết nối ổn định.",
+    "attemptLimit": "Bạn còn {remaining} lượt nộp được chấp nhận. Hãy thử lại khi hết thời gian chờ.",
+    "attemptLimitRetry": "Bạn còn {remaining} lượt nộp được chấp nhận. Hãy thử lại sau {seconds} giây.",
+    "routeRateLimited": "Yêu cầu gửi bài kiểm tra đang bị giới hạn tạm thời.",
+    "routeRateLimitedRetry": "Yêu cầu gửi bài kiểm tra đang bị giới hạn tạm thời. Hãy thử lại sau {seconds} giây.",
+    "completionIndependent": "Mức độ nắm vững qua bài kiểm tra tách biệt với trạng thái hoàn thành bài học. Đạt bài kiểm tra không tự động hoàn thành bài học.",
+    "resultEyebrow": "Đã lưu lần làm",
+    "resultTitle": "Kết quả của bạn",
+    "score": "Đúng {score} trên {total} câu",
+    "passed": "Bạn đã đạt ngưỡng yêu cầu của bài kiểm tra.",
+    "notPassed": "Hãy xem lời giải thích rồi bắt đầu lần làm khác khi được phép.",
+    "passedShort": "Đạt",
+    "notPassedShort": "Ôn tập",
+    "masteryRecorded": "Đã ghi nhận nắm vững phiên bản bài học này.",
+    "correct": "Đáp án đúng",
+    "reviewAnswer": "Hãy xem lại câu này",
+    "correctOption": "Đúng",
+    "selectedOption": "Bạn đã chọn",
+    "tryAgain": "Bắt đầu lần làm khác",
+    "historyTitle": "Các lần làm gần đây"
   },
   "errors": {
     "title": "Đã xảy ra lỗi",

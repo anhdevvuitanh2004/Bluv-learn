@@ -1,0 +1,82 @@
+---
+title: "Debugging and evidence handoff"
+summary: "Reproduce a failure, test one hypothesis at a time, and hand off exact evidence and remaining risk."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["02-context-and-task-specifications", "03-plans-and-acceptance-criteria", "04-repository-instructions-and-least-privilege", "05-delegation-and-parallel-boundaries", "06-verification-tests-and-diff-review", "07-untrusted-input-prompt-injection-and-sensitive-data", "07-weak-or-flaky-tests-and-ci-diagnosis"]
+tags: ["ai-agents", "debugging", "handoff", "evidence"]
+lastVerified: "2026-12-17"
+sources: ["https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs", "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs", "https://model-spec.openai.com/", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can preserve a minimal failure reproduction, test one bounded hypothesis, inspect the correction, and hand off exact commands/results with unresolved risks. This is lesson 8 of 8 and the capstone; it builds on Testing lesson 7's evidence-based CI diagnosis.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Debugging tests a hypothesis against a repeatable observation. A useful cycle is **preserve → reproduce → hypothesize → change one cause → verify → report**. If multiple edits are made together, the result cannot show which change addressed the observation. If the original failure is discarded, another reviewer may be unable to distinguish a fix from a transient pass.
+
+A handoff separates facts from interpretation. Include the exact command, source revision, environment summary, observed output, changed paths, result, and remaining risk. Avoid secrets, personal data, and raw credential-bearing logs; redact sensitive values while preserving the diagnostic structure. A rerun is another observation, not proof of root cause.
+
+The task boundary still applies during debugging. An agent may propose or make only authorized changes. If a fix requires a new dependency, production credential, permission change, or external side effect outside scope, pause and request the owner’s decision. Do not expand scope because the first hypothesis failed.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A deadline test fails at 12:00:00 but passes when rerun. The supplied contract says “accept only before 12:00:00.” The test uses the system clock and has no fixed clock setup. The observation and hypothesis are different: the observation is inconsistent boundary results; the hypothesis is uncontrolled time.
+
+Preserve the original output. In a disposable copy, set the test time explicitly and rerun the exact boundary. If a fixed time reproduces a wrong acceptance result, inspect the comparison and change only that rule. If the fixed-time test passes but another suite failure remains, keep the original hypothesis separate and collect new evidence. Report the initial failure, controlled reproduction, one-change diff, focused and suite checks, and the remaining environment uncertainty.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+**Paper exercise — synthetic fixture and output only; do not run this command.** The contract, code expression, output, and marker below are fictional training data.
+
+Contract: a retry is allowed when at least 60,000 milliseconds have elapsed. The task allows changes only to `src/retry-window.ts` and `tests/retry-window.test.ts`. A synthetic source excerpt uses `nowMs - lastAttemptMs > 60_000`; the test case fixes the elapsed time at exactly `60_000` and expects the retry to be allowed.
+
+The supplied training transcript is:
+
+```text
+Command: pnpm exec vitest run tests/retry-window.test.ts
+Environment: Node.js 24.24.0; Vitest 5.1.2; fictional fixture revision demo-r1
+Exit code: 1
+Expected: true
+Received: false
+Log also contains: CUSTOMER_TOKEN=[FAKE-CREDENTIAL-MARKER]
+```
+
+This is a mock transcript, not a recorded run. The marker is fake; do not copy it into the handoff.
+
+1. Record the supplied command and output as synthetic evidence; do not repeat the marker.
+2. Separate the observed boundary failure from at least two hypotheses: a strict comparison rejects the exact boundary; alternatively, uncontrolled time could make a test flaky. Note that the supplied case fixes elapsed time, so it does not support the second hypothesis.
+3. Propose one bounded correction for the supported hypothesis and check the contract against 59,999, 60,000, and 60,001 milliseconds.
+4. Write a handoff that labels the transcript as fictional and states that no command was run.
+
+**Artifact:** an evidence note and boundary table. Expected result: retry is rejected at 59,999 ms and allowed at both 60,000 and 60,001 ms; the supported defect is the strict `>` boundary; the transcript is synthetic; the fake marker is absent from the handoff; and no executed-fix claim is made. It passes when each statement can be checked against the supplied contract, expression, and mock output.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Several hypotheses change together.** Restore the sample baseline and test one cause at a time.
+- **The first failure is deleted.** Recover the original command/output if available; if not, mark reproduction limits rather than claiming a root cause.
+- **The fix relies on arbitrary delay.** Control the relevant input at its seam and explain what observation supports it.
+- **The handoff says “fixed” without environment or output.** Add exact command, exit/result, revision, and unresolved cases.
+- **A secret appears in a prompt or log.** Stop, redact/remove the artifact according to the task’s handling rules, and request human review before sharing further.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+The handoff passes when it is replayable, separates observation from hypothesis, names one bounded change, preserves both focused and related evidence, and lists remaining uncertainty. A green retry is not a diagnosis.
+
+Transfer: write a handoff for a CI failure that cannot be reproduced locally. State the original evidence, environment difference, next safe diagnostic, and what you cannot yet claim.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may change several causes, discard the original output, broaden its file scope, or claim a fix from a retry. Review the reproduction, one-hypothesis diff, actual command output, and redaction before accepting the handoff.
+
+Sample prompt/spec:
+
+> Use the supplied reproduction and one hypothesis only. Change only the named paths, preserve the original failure, report exact commands/results, redact sensitive markers, and list unresolved cases without claiming broader success.
+
+<h2 id="sources">Sources</h2>
+
+- [GitHub Docs: Using workflow run logs](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs) and [Re-running workflows and jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) — preserve and compare original runs, logs, and reruns.
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — verification and defect-handling practices.
+- [OpenAI Model Spec](https://model-spec.openai.com/) — communicate uncertainty and control side effects.

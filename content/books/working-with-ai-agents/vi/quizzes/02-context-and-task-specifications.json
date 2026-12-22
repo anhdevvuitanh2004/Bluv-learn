@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-02-quiz",
+  "lessonId": "02-context-and-task-specifications",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-02-q01",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "knowledge",
+      "prompt": "Tập hợp nào tạo thành hợp đồng nhiệm vụ hữu ích?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-02-q01-a",
+          "text": "Mục tiêu, ngữ cảnh liên quan, phạm vi được phép, sản phẩm bàn giao và bằng chứng nghiệm thu."
+        },
+        {
+          "id": "working-with-ai-agents-02-q01-b",
+          "text": "Mục tiêu và quyền rộng để sửa mọi thứ."
+        },
+        {
+          "id": "working-with-ai-agents-02-q01-c",
+          "text": "Danh sách file nhưng không có kết quả hay xác minh."
+        },
+        {
+          "id": "working-with-ai-agents-02-q01-d",
+          "text": "Câu trả lời mong muốn nhưng không có ranh giới hoặc bằng chứng."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-02-q01-a",
+      "explanations": {
+        "working-with-ai-agents-02-q01-a": "Năm phần này giúp hiểu công việc, giới hạn, đầu ra và cách kiểm tra hoàn tất.",
+        "working-with-ai-agents-02-q01-b": "Quyền sửa rộng vượt phạm vi nhiệm vụ và không đưa ra bằng chứng nghiệm thu.",
+        "working-with-ai-agents-02-q01-c": "Chỉ liệt kê đường dẫn không nêu kết quả cần tạo hay cách xác minh.",
+        "working-with-ai-agents-02-q01-d": "Câu trả lời mong muốn thiếu ranh giới và bằng chứng nên không thể rà như một hợp đồng nhiệm vụ."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-02-q02",
+      "lessonId": "02-context-and-task-specifications",
+      "type": "scenario",
+      "prompt": "Nhiệm vụ cần ví dụ import tổng hợp. Ngữ cảnh có marker credential giả không liên quan và quy tắc bản ghi trùng chưa chốt. Đặc tả nên làm gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-02-q02-a",
+          "text": "Giữ marker cho chân thực và để tác nhân tự chọn cách xử lý bản ghi trùng."
+        },
+        {
+          "id": "working-with-ai-agents-02-q02-b",
+          "text": "Bỏ marker, giữ chính sách bản ghi trùng thành câu hỏi mở và định nghĩa kiểm tra an toàn."
+        },
+        {
+          "id": "working-with-ai-agents-02-q02-c",
+          "text": "Thay marker bằng credential thật và suy ra quy tắc trùng từ mã hiện tại."
+        },
+        {
+          "id": "working-with-ai-agents-02-q02-d",
+          "text": "Gửi toàn bộ ngữ cảnh vì nhiều ngữ cảnh luôn an toàn hơn."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-02-q02-b",
+      "explanations": {
+        "working-with-ai-agents-02-q02-a": "Marker không cần thiết; tự chọn cách xử lý bản trùng là bịa ra chính sách chưa được chốt.",
+        "working-with-ai-agents-02-q02-b": "Giảm dữ liệu nhạy cảm không liên quan và không âm thầm quyết định chính sách sản phẩm chưa chốt.",
+        "working-with-ai-agents-02-q02-c": "Credential thật tạo nguy cơ lộ dữ liệu; mã hiện tại không có thẩm quyền chốt quy tắc sản phẩm.",
+        "working-with-ai-agents-02-q02-d": "Ngữ cảnh không lọc gây nhiễu và tăng nguy cơ lộ dữ liệu; chỉ đưa phần cần cho nhiệm vụ."
+      }
+    }
+  ]
+}

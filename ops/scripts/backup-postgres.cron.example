@@ -1,0 +1,17 @@
+# DISABLED TEMPLATE: comment-only; do not install or enable this file.
+# No schedule, retention period, destination, or job identity has been chosen.
+# Install backup-postgres.sh root-owned and non-executable in a protected
+# root-owned directory that is not group/world writable. The only supported job
+# command starts /usr/bin/env -i directly and then invokes /bin/bash by absolute
+# path; never add a shell launcher or run backup-postgres.sh directly. After
+# explicit owner approval and provision of owner-supplied inputs, an operator
+# may add an approved cron expression with the following placeholder command:
+# /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/nonexistent TMPDIR=/tmp LANG=C LC_ALL=C TZ=UTC \
+#   BLUV_BACKUP_ENABLED=YES PGHOST=OWNER_SUPPLIED PGPORT=OWNER_SUPPLIED \
+#   PGDATABASE=OWNER_SUPPLIED PGUSER=OWNER_SUPPLIED PGPASSFILE=OWNER_SUPPLIED \
+#   BLUV_BACKUP_PG_BIN_DIR=OWNER_SUPPLIED BLUV_BACKUP_EXPECTED_SERVER_ADDRESS=OWNER_SUPPLIED \
+#   BLUV_BACKUP_SSL_ROOT_CERT=OWNER_SUPPLIED BLUV_BACKUP_OUTPUT_DIR=OWNER_SUPPLIED \
+#   BLUV_BACKUP_ENCRYPTION_ADAPTER=OWNER_SUPPLIED \
+#   /bin/bash --noprofile --norc /absolute/protected/path/backup-postgres.sh
+# This example remains disabled and comment-only. Never place credentials, key
+# identities, or destination values in this file.

@@ -1,0 +1,68 @@
+{
+  "id": "testing-03-unit-tests",
+  "lessonId": "03-unit-tests",
+  "questions": [
+    {
+      "id": "testing-03-q01",
+      "lessonId": "03-unit-tests",
+      "type": "knowledge",
+      "prompt": "Với quy tắc chấm điểm thuần, kết quả mong đợi nên dựa vào đâu?",
+      "options": [
+        {
+          "id": "testing-03-q01-a",
+          "text": "Gọi lại cùng phần triển khai lần thứ hai."
+        },
+        {
+          "id": "testing-03-q01-b",
+          "text": "Chép phép so sánh trong mã vào assertion."
+        },
+        {
+          "id": "testing-03-q01-c",
+          "text": "Tự tính kết quả từ hợp đồng đã viết."
+        },
+        {
+          "id": "testing-03-q01-d",
+          "text": "Mock chính quy tắc chấm điểm."
+        }
+      ],
+      "correctOptionId": "testing-03-q01-c",
+      "explanations": {
+        "testing-03-q01-a": "Gọi phần triển khai lần nữa sẽ lặp lại lỗi có thể có của nó, thay vì tự xác lập điểm kỳ vọng.",
+        "testing-03-q01-b": "Chép phép so sánh trong mã vào assertion có thể tái tạo cùng lỗi ranh giới ở cả hai phía.",
+        "testing-03-q01-c": "Tính độc lập tránh lặp lại cùng lỗi triển khai trong kết quả mong đợi.",
+        "testing-03-q01-d": "Mock hàm chấm điểm thay thế hành vi cần test, nên không xác nhận quy tắc tính ra giá trị đúng."
+      }
+    },
+    {
+      "id": "testing-03-q02",
+      "lessonId": "03-unit-tests",
+      "type": "scenario",
+      "prompt": "Đạt mastery cần đúng ít nhất 7/10. Ca nào dễ bắt lỗi đổi >= 7 thành > 7 nhất?",
+      "options": [
+        {
+          "id": "testing-03-q02-a",
+          "text": "Đúng 6 câu."
+        },
+        {
+          "id": "testing-03-q02-b",
+          "text": "Đúng 10 câu."
+        },
+        {
+          "id": "testing-03-q02-c",
+          "text": "Đúng 7 câu."
+        },
+        {
+          "id": "testing-03-q02-d",
+          "text": "Đúng 0 câu."
+        }
+      ],
+      "correctOptionId": "testing-03-q02-c",
+      "explanations": {
+        "testing-03-q02-a": "Với 6 câu đúng, cả >= 7 và > 7 đều từ chối kết quả, nên đầu vào này không bộc lộ ranh giới đổi.",
+        "testing-03-q02-b": "Với 10 câu đúng, cả hai phép so sánh đều chấp nhận kết quả; ngưỡng đổi không làm kết quả khác đi.",
+        "testing-03-q02-c": "Đúng tại ngưỡng sẽ đổi từ true sang false nếu so sánh bao gồm bị đổi thành loại trừ.",
+        "testing-03-q02-d": "Với 0 câu đúng, cả hai phép so sánh đều từ chối kết quả, nên khác biệt ranh giới vẫn bị che."
+      }
+    }
+  ]
+}

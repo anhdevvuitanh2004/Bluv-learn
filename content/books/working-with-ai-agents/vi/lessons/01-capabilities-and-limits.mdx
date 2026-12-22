@@ -1,0 +1,66 @@
+---
+title: "Năng lực và giới hạn"
+summary: "Giao một việc có ranh giới cho tác nhân, đồng thời phân biệt sự kiện có nguồn, giả định và điều chưa rõ."
+level: "beginner"
+estimatedMinutes: 30
+prerequisites: ["none"]
+tags: ["ai-agents", "evidence", "uncertainty"]
+lastVerified: "2026-12-17"
+sources: ["https://model-spec.openai.com/", "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"]
+sourceHash: "476a457199f1894cf18b42140d6254e9ec1ebf612aae94075823f6f199763d6c"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể quyết định khi nào một nhiệm vụ có ranh giới phù hợp với tác nhân, xác định ngữ cảnh và quyền cần thiết, rồi gắn nhãn khẳng định là có căn cứ, giả định hay chưa giải quyết. Đây là bài 1/8; không cần kinh nghiệm dùng tác nhân, nhưng cần biết đối chiếu một câu với yêu cầu hoặc nguồn.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Tác nhân AI kết hợp mô hình với ngữ cảnh được cung cấp và, tùy cấu hình, công cụ để đọc hoặc thay đổi nội dung. Tác nhân có thể soạn thảo, tóm tắt, so sánh hoặc đề xuất; đầu ra không tự động trở thành sự thật, đầy đủ, được phép hay đã thực thi. Cách giải thích trôi chảy vẫn chỉ là khẳng định cần kiểm chứng.
+
+Đánh giá mức phù hợp bằng ba yếu tố: **độ rõ của việc, hệ quả và chi phí xác minh**. Một bản tóm tắt chỉ đọc có nguồn đáng tin dễ kiểm tra hơn yêu cầu “sửa tất cả” với quyền ghi rộng. Nếu quy tắc mơ hồ, dữ liệu nhạy cảm, hành động không thể đảo ngược hoặc hệ quả lớn, hãy thêm điểm quyết định của con người hoặc chọn quy trình an toàn hơn. Hệ thống cũng có thể sai vì ngữ cảnh thiếu, công cụ không có, nguồn đã cũ hoặc assertion không kiểm tra đúng hành vi.
+
+Dùng bảng claim–evidence: liệt kê từng khẳng định, nguồn và trạng thái. “Có căn cứ” nghĩa là nguồn thật sự hỗ trợ câu đó; “giả định” là lựa chọn mà nguồn chưa xác lập; “chưa giải quyết” là khoảng trống chặn kết luận phụ thuộc vào nó. Hướng dẫn kiểm thử cũng giới hạn kết luận theo đúng phạm vi kiểm tra; một ví dụ đạt không chứng minh mọi trường hợp chưa thử.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Nhiệm vụ yêu cầu tác nhân tóm tắt xem bài học đã hoàn thành chưa. Quy tắc được cung cấp nói cần có thao tác rõ ràng của người học. Quan sát kèm theo chỉ cho biết trang đã tải, không nói người học có kích hoạt hay tiến độ đã được lưu không.
+
+Tóm tắt của tác nhân nói “đã hoàn thành vì trang đã tải”. Đối chiếu với nguồn: quy tắc mâu thuẫn với kết luận đó, còn quan sát không chứng minh thao tác cần thiết. Kết luận đúng là “chưa xác minh được”; bằng chứng còn thiếu là thao tác và trạng thái sau đó. Vấn đề không nằm ở văn phong mà ở chỗ kết luận vượt quá chứng cứ.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Dùng thẻ nhiệm vụ: “Báo cáo tiến độ hoàn thành đã được xác minh chưa.” Thẻ có quy tắc cần thao tác rõ ràng, một quan sát trang đã tải và danh sách công cụ chỉ đọc.
+
+1. Yêu cầu tóm tắt tách khẳng định, bằng chứng trích dẫn, giả định và thông tin còn thiếu.
+2. Phân loại từng câu trong đầu ra theo bảng claim–evidence.
+3. Nêu quan sát duy nhất còn cần để xác minh quy tắc.
+4. Chỉ rõ lúc nào cần dừng nếu công cụ không quan sát được trạng thái người học.
+
+**Sản phẩm:** bảng đã điền và kết luận một câu. Đạt khi không khẳng định nào vượt nguồn, thiếu bằng chứng thao tác/trạng thái được nêu rõ và báo cáo không tuyên bố hoàn thành khi chưa có căn cứ.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Tin câu trả lời tự tin như bằng chứng.** Truy từng câu thực tế về nguồn được cung cấp rồi gắn nhãn câu không có căn cứ.
+- **Tự điền quy tắc còn thiếu theo thông lệ.** Đối chiếu câu chữ yêu cầu với giả định; hỏi câu hỏi có phạm vi rõ trước khi dựa vào nó.
+- **Tác nhân nói đã dùng công cụ nhưng không có đầu ra.** Ghi là chưa xác minh và yêu cầu artifact cụ thể hoặc tự chạy lại an toàn.
+- **Nhiệm vụ soạn thảo ít rủi ro nhưng có quyền quá rộng.** Đối chiếu từng quyền với hành động cần thiết và bỏ quyền không liên quan.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Bảng cần giúp người khác phân biệt sự kiện có nguồn, giả định và khoảng trống. Tác nhân hữu ích khi công việc rõ, quyền phù hợp và kết quả kiểm tra được; nó không thay thế phán đoán.
+
+Chuyển giao: quyết định có nên giao tác nhân viết nháp trang trợ giúp công khai hay thực hiện thay đổi thanh toán không thể đảo ngược. Nêu chi phí xác minh và điểm cần con người quyết định cho từng trường hợp.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể coi văn phong tự tin là bằng chứng, che giấu ngữ cảnh công cụ còn thiếu hoặc tự bịa quy tắc hoàn thành. Hãy rà độ phủ nguồn, phạm vi nhiệm vụ và quyền trước khi chấp nhận. Yêu cầu giữ điều chưa chắc chắn hiển thị rõ.
+
+Mẫu yêu cầu:
+
+> Chỉ trả lời từ quy tắc và quan sát đã cung cấp. Tách khẳng định có căn cứ, giả định và bằng chứng còn thiếu. Không suy ra hoàn thành chỉ vì trang đã tải; nếu bằng chứng chưa đủ, dừng lại và nêu quan sát còn cần.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [OpenAI Model Spec](https://model-spec.openai.com/) — thứ bậc chỉ dẫn, thao túng từ bên thứ ba và việc cần thông báo tác động; bài dùng tài liệu như khung hành vi chung, không bảo đảm mọi tác nhân triển khai có tính năng giống nhau.
+- [ISTQB CTFL Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) — bằng chứng kiểm thử và giới hạn của kết luận rút ra từ các kiểm tra được chọn.

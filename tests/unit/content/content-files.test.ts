@@ -12,6 +12,19 @@ const book = {
   description: 'Fixture content.',
 };
 
+const stableHeadings = [
+  ['outcomes', 'Learning outcomes', 'Mục tiêu học tập'],
+  ['setup-disposable-session', 'Set up a disposable session', 'Thiết lập phiên dùng một lần'],
+  ['concepts-mental-model', 'Concepts and mental model', 'Khái niệm và mô hình tư duy'],
+  ['contextual-worked-example', 'Contextual worked example', 'Ví dụ có ngữ cảnh'],
+  ['guided-practice', 'Guided practice', 'Thực hành có hướng dẫn'],
+  ['checkable-result', 'Checkable result', 'Kết quả có thể kiểm tra'],
+  ['pitfalls-diagnosis', 'Pitfalls and diagnosis', 'Lỗi thường gặp và chẩn đoán'],
+  ['recap-reflection', 'Recap and reflection', 'Ôn tập và suy ngẫm'],
+  ['working-with-ai-agents', 'Working with AI agents', 'Làm việc với AI agent'],
+  ['sources', 'Sources', 'Nguồn'],
+] as const;
+
 async function copyPublishedFixture(contentRoot: string) {
   const bookDirectory = join(contentRoot, book.slug);
   await cp(resolve('tests/fixtures/content/reader'), bookDirectory, { recursive: true });
@@ -22,6 +35,70 @@ async function copyPublishedFixture(contentRoot: string) {
 }
 
 describe('content file containment', () => {
+  it('maps stable HTML section ids to locale-neutral keys and skips non-outline setup headings', async () => {
+    const trustedRoot = await mkdtemp(join(tmpdir(), 'bluv-content-stable-section-root-'));
+    const root = join(trustedRoot, 'content/books');
+    try {
+      await mkdir(root, { recursive: true });
+      const bookDirectory = await copyPublishedFixture(root);
+      await mkdir(join(bookDirectory, 'vi/lessons'), { recursive: true });
+      const englishPath = join(bookDirectory, 'en/lessons/01-introduction.mdx');
+      const source = await readFile(englishPath, 'utf8');
+      const frontmatter = source.match(/^---[\s\S]*?---\n/)?.[0];
+      if (!frontmatter) throw new Error('The reader fixture must retain valid frontmatter.');
+      for (const locale of ['en', 'vi'] as const) {
+        const path = join(bookDirectory, `${locale}/lessons/01-introduction.mdx`);
+        const headings = stableHeadings
+          .map(([id, english, vietnamese]) => `<h2 id="${id}">${locale === 'en' ? english : vietnamese}</h2>`)
+          .join('\n\n');
+        await writeFile(path, `${frontmatter}\n${headings}\n`);
+      }
+
+      const english = await readRepositoryLesson(root, book, 'en', '01-introduction', trustedRoot);
+      const vietnamese = await readRepositoryLesson(root, book, 'vi', '01-introduction', trustedRoot);
+
+      expect(english?.sectionOutline.map(({ key, title }) => ({ key, title }))).toEqual([
+        { key: 'outcomes', title: 'Learning outcomes' },
+        { key: 'concepts', title: 'Concepts and mental model' },
+        { key: 'worked-example', title: 'Contextual worked example' },
+        { key: 'guided-practice', title: 'Guided practice' },
+        { key: 'checkable-result', title: 'Checkable result' },
+        { key: 'pitfalls', title: 'Pitfalls and diagnosis' },
+        { key: 'recap', title: 'Recap and reflection' },
+        { key: 'ai-review', title: 'Working with AI agents' },
+        { key: 'sources', title: 'Sources' },
+      ]);
+      expect(vietnamese?.sectionOutline.map(({ key, title }) => ({ key, title }))).toEqual([
+        { key: 'outcomes', title: 'Mục tiêu học tập' },
+        { key: 'concepts', title: 'Khái niệm và mô hình tư duy' },
+        { key: 'worked-example', title: 'Ví dụ có ngữ cảnh' },
+        { key: 'guided-practice', title: 'Thực hành có hướng dẫn' },
+        { key: 'checkable-result', title: 'Kết quả có thể kiểm tra' },
+        { key: 'pitfalls', title: 'Lỗi thường gặp và chẩn đoán' },
+        { key: 'recap', title: 'Ôn tập và suy ngẫm' },
+        { key: 'ai-review', title: 'Làm việc với AI agent' },
+        { key: 'sources', title: 'Nguồn' },
+      ]);
+    } finally {
+      await rm(trustedRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('continues to extract the existing Markdown fixture headings positionally', async () => {
+    const trustedRoot = await mkdtemp(join(tmpdir(), 'bluv-content-markdown-outline-root-'));
+    const root = join(trustedRoot, 'content/books');
+    try {
+      await mkdir(root, { recursive: true });
+      await copyPublishedFixture(root);
+
+      const lesson = await readRepositoryLesson(root, book, 'en', '01-introduction', trustedRoot);
+
+      expect(lesson?.sectionOutline[0]).toEqual({ key: 'outcomes', title: 'Read the lesson' });
+    } finally {
+      await rm(trustedRoot, { recursive: true, force: true });
+    }
+  });
+
   it.each(['locale', 'lessons'] as const)(
     'falls back to English when the %s ancestor is a symlink',
     async (ancestor) => {

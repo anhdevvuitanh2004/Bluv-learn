@@ -1,0 +1,135 @@
+{
+  "id": "database-10-backup-and-recovery-capstone",
+  "lessonId": "10-backup-and-recovery-capstone",
+  "questions": [
+    {
+      "id": "db10-q01",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "Lệnh `pg_dump` chạy thành công và tạo archive. Chỉ riêng việc đó đã xác nhận điều gì?",
+      "options": [
+        { "id": "db10-q01-a", "text": "Dịch vụ đạt được RTO production." },
+        { "id": "db10-q01-b", "text": "Lệnh đã tạo artifact; vẫn cần restore và kiểm tra trạng thái." },
+        { "id": "db10-q01-c", "text": "Mọi role và tablespace của cluster đều có trong archive." },
+        { "id": "db10-q01-d", "text": "Artifact đáng tin vì lệnh trả mã 0." }
+      ],
+      "correctOptionId": "db10-q01-b",
+      "explanations": {
+        "db10-q01-a": "RTO cần một bài diễn tập phục hồi có đo thời gian trong môi trường đại diện và một mục tiêu được hoạt động phê duyệt; dump thành công không đo được điều đó.",
+        "db10-q01-b": "Lệnh thành công hỗ trợ nhận định rằng artifact đã được tạo. Kiểm tra nội dung, restore và đối chiếu hàng cùng quan hệ mong đợi cung cấp bằng chứng phục hồi mạnh hơn.",
+        "db10-q01-c": "`pg_dump` export một database và không gồm role hay tablespace toàn cluster.",
+        "db10-q01-d": "Lệnh thành công không xác nhận ai kiểm soát nguồn hoặc archive có an toàn để phục hồi hay không."
+      }
+    },
+    {
+      "id": "db10-q02",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "Archive PostgreSQL dạng custom-format được dùng theo cặp công cụ nào?",
+      "options": [
+        { "id": "db10-q02-a", "text": "Tạo bằng `pg_dumpall`, rồi chạy như một shell script." },
+        { "id": "db10-q02-b", "text": "Tạo bằng `pg_dump --format=plain`, rồi kiểm tra bằng `pg_restore --list`." },
+        {
+          "id": "db10-q02-c",
+          "text": "Tạo bằng `pg_dump --format=custom`, rồi kiểm tra hoặc phục hồi bằng `pg_restore`."
+        },
+        { "id": "db10-q02-d", "text": "Tạo bằng `pg_restore`, rồi nạp bằng `pg_dump`." }
+      ],
+      "correctOptionId": "db10-q02-c",
+      "explanations": {
+        "db10-q02-a": "`pg_dumpall` tạo script SQL toàn cluster; nó không tạo custom archive được dùng trong bài này.",
+        "db10-q02-b": "SQL thuần được phục hồi bằng SQL client; `pg_restore` xử lý các định dạng archive không phải văn bản thuần.",
+        "db10-q02-c": "Custom format là archive dành cho `pg_restore`, công cụ có thể liệt kê nội dung và phục hồi có chọn lọc hoặc toàn bộ đối tượng.",
+        "db10-q02-d": "Hai công cụ có vai trò ngược lại: `pg_dump` tạo archive còn `pg_restore` đọc archive."
+      }
+    },
+    {
+      "id": "db10-q03",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "Nhóm đã restore một database dump nhưng kỳ vọng có đủ role và tablespace toàn cluster. Phản hồi nào đúng với phạm vi phương pháp?",
+      "options": [
+        {
+          "id": "db10-q03-a",
+          "text": "Xem các đối tượng toàn cục còn thiếu là yêu cầu phục hồi riêng; `pg_dump` một database không gồm chúng."
+        },
+        { "id": "db10-q03-b", "text": "Chạy lại restore với `--exit-on-error`; cờ đó sẽ bổ sung đối tượng toàn cục." },
+        { "id": "db10-q03-c", "text": "Cho rằng role sẽ tự được tạo khi người dùng đầu tiên kết nối." },
+        { "id": "db10-q03-d", "text": "Chép thư mục dữ liệu nguồn lên đích khi PostgreSQL vẫn đang chạy." }
+      ],
+      "correctOptionId": "db10-q03-a",
+      "explanations": {
+        "db10-q03-a": "`pg_dump` của một database không gồm role và tablespace toàn cluster. Hãy xác định, rà soát quy trình riêng cho đối tượng toàn cục, chẳng hạn workflow `pg_dumpall` có phạm vi phù hợp.",
+        "db10-q03-b": "`--exit-on-error` thay đổi cách xử lý lỗi restore; nó không thêm nội dung vốn không có trong archive.",
+        "db10-q03-c": "Kết nối database không tạo lại role hoặc tablespace toàn cluster còn thiếu.",
+        "db10-q03-d": "Chép thư mục dữ liệu đang hoạt động là phương pháp sao lưu khác, có điều kiện nhất quán riêng; đây không phải lựa chọn thay thế an toàn cho logical restore."
+      }
+    },
+    {
+      "id": "db10-q04",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "Database sau restore có đúng số hàng ghi danh, nhưng E1 có thể trỏ nhầm khóa học. Phép kiểm tra tiếp theo nào mạnh nhất trong bài này?",
+      "options": [
+        { "id": "db10-q04-a", "text": "Chấp nhận restore vì số lượng hàng khớp." },
+        { "id": "db10-q04-b", "text": "Chỉ so dung lượng tệp database với nguồn." },
+        { "id": "db10-q04-c", "text": "Tạo dump khác và cho rằng lặp lại việc dump sẽ kiểm tra được quan hệ." },
+        {
+          "id": "db10-q04-d",
+          "text": "JOIN E1 qua cả hai khóa ngoại rồi so người học, khóa học và tiêu đề mong đợi với manifest độc lập."
+        }
+      ],
+      "correctOptionId": "db10-q04-d",
+      "explanations": {
+        "db10-q04-a": "Số lượng bằng nhau vẫn có thể che giấu bản ghi thiếu, trùng hoặc liên kết sai.",
+        "db10-q04-b": "Dung lượng tệp bằng nhau không cho biết một lượt ghi danh cụ thể có trỏ đúng người học và khóa học hay không.",
+        "db10-q04-c": "Tạo thêm artifact không xác nhận giá trị hay quan hệ của database đã phục hồi.",
+        "db10-q04-d": "Quan hệ đã JOIN xác nhận E1 nối U1 với C1 và C1 có đúng tiêu đề mong đợi; đây là kiểm tra mạnh hơn chỉ đếm hàng."
+      }
+    },
+    {
+      "id": "db10-q05",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "scenario",
+      "prompt": "Có người đề nghị restore ngay một custom archive không rõ nguồn vào production. Phản hồi an toàn là gì?",
+      "options": [
+        { "id": "db10-q05-a", "text": "Restore trước rồi mới kiểm tra danh sách nội dung." },
+        {
+          "id": "db10-q05-b",
+          "text": "Dừng lại; xác minh nguồn và kiểm tra archive trong đích cách ly trước khi cân nhắc restore nguồn đã tin cậy."
+        },
+        { "id": "db10-q05-c", "text": "Tin cậy nếu checksum SHA-256 ổn định." },
+        { "id": "db10-q05-d", "text": "Dùng `--no-owner --no-acl`; hai cờ này ngăn mã trong archive chạy." }
+      ],
+      "correctOptionId": "db10-q05-b",
+      "explanations": {
+        "db10-q05-a": "Restore có thể chạy mã do superuser nguồn chọn, vì vậy cần kiểm tra và xác lập độ tin cậy trước khi thực thi.",
+        "db10-q05-b": "Nguồn đáng tin cùng đích kiểm tra/phục hồi cách ly giúp giảm rủi ro trước khi liên quan tới hệ thống có giá trị.",
+        "db10-q05-c": "Checksum nhận diện các byte trùng nhau; nó không chứng minh ai tạo artifact hay artifact có an toàn không.",
+        "db10-q05-d": "Cờ owner và ACL không biến nội dung archive thành dữ liệu thụ động và cũng không chứng minh nguồn đáng tin."
+      }
+    },
+    {
+      "id": "db10-q06",
+      "lessonId": "10-backup-and-recovery-capstone",
+      "type": "knowledge",
+      "prompt": "Một lần restore database tổng hợp nhỏ khớp manifest hỗ trợ kết luận nào?",
+      "options": [
+        { "id": "db10-q06-a", "text": "Dịch vụ đạt RPO và RTO khi địa điểm gặp sự cố." },
+        { "id": "db10-q06-b", "text": "Đối tượng toàn cluster, extension, bí mật và dịch vụ ngoài đều phục hồi được." },
+        {
+          "id": "db10-q06-c",
+          "text": "Đây là bằng chứng cho đúng đường dump/restore logic và manifest đã thử, trong phạm vi lab đó."
+        },
+        { "id": "db10-q06-d", "text": "PITR đã được cấu hình." }
+      ],
+      "correctOptionId": "db10-q06-c",
+      "explanations": {
+        "db10-q06-a": "Lab không phải bài thử production hoặc mất địa điểm có đo thời gian đại diện, cũng không đặt ra mục tiêu được nghiệp vụ phê duyệt.",
+        "db10-q06-b": "Các phụ thuộc đó nằm ngoài fixture tổng hợp của một database và cần xử lý riêng.",
+        "db10-q06-c": "Manifest khớp hỗ trợ các hàng và quan hệ cụ thể đã thử bằng phương pháp logical này; nó không chứng minh nhu cầu phục hồi rộng hơn.",
+        "db10-q06-d": "Bài học không cấu hình lưu trữ WAL hay thực hiện phục hồi về một thời điểm."
+      }
+    }
+  ]
+}

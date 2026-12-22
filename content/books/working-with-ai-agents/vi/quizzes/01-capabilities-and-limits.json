@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-01-quiz",
+  "lessonId": "01-capabilities-and-limits",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-01-q01",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "knowledge",
+      "prompt": "Khi tác nhân báo trang bài học đã tải, nhưng quy tắc yêu cầu thao tác hoàn thành rõ ràng, kết luận nào có căn cứ?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-01-q01-a",
+          "text": "Người học đã hoàn thành bài."
+        },
+        {
+          "id": "working-with-ai-agents-01-q01-b",
+          "text": "Trang đã tải, nhưng chưa xác minh được việc hoàn thành."
+        },
+        {
+          "id": "working-with-ai-agents-01-q01-c",
+          "text": "Có thể suy ra quy tắc hoàn thành từ URL."
+        },
+        {
+          "id": "working-with-ai-agents-01-q01-d",
+          "text": "Chắc chắn tác nhân đã kích hoạt điều khiển."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-01-q01-b",
+      "explanations": {
+        "working-with-ai-agents-01-q01-a": "Trang đã tải không chứng minh người học đã thao tác hay tiến độ đã được lưu.",
+        "working-with-ai-agents-01-q01-b": "Quan sát chỉ chứng minh trang tải; nó không chứng minh thao tác cần thiết hay trạng thái đã lưu.",
+        "working-with-ai-agents-01-q01-c": "URL không thể tự xác lập quy tắc hoàn thành rõ ràng của nhiệm vụ.",
+        "working-with-ai-agents-01-q01-d": "Quan sát không cho biết tác nhân có kích hoạt điều khiển hay không."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-01-q02",
+      "lessonId": "01-capabilities-and-limits",
+      "type": "scenario",
+      "prompt": "Người rà thấy bản tóm tắt tự tin nhưng không có nguồn cho kết luận hoàn thành. Bước tiếp theo phù hợp nhất là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-01-q02-a",
+          "text": "Chấp nhận vì bản tóm tắt chi tiết."
+        },
+        {
+          "id": "working-with-ai-agents-01-q02-b",
+          "text": "Đánh dấu kết luận chưa xác minh và yêu cầu bằng chứng quan sát còn thiếu."
+        },
+        {
+          "id": "working-with-ai-agents-01-q02-c",
+          "text": "Coi sự tự tin của tác nhân là nguồn thứ hai."
+        },
+        {
+          "id": "working-with-ai-agents-01-q02-d",
+          "text": "Mở rộng kết luận để bao phủ mọi bài học."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-01-q02-b",
+      "explanations": {
+        "working-with-ai-agents-01-q02-a": "Bản tóm tắt chi tiết vẫn thiếu nguồn hoặc trạng thái quan sát được để chứng minh kết luận.",
+        "working-with-ai-agents-01-q02-b": "Cần lần từng kết luận về bằng chứng; quan sát thiếu vẫn là câu hỏi chưa giải quyết.",
+        "working-with-ai-agents-01-q02-c": "Sự tự tin của chính tác nhân đó không phải bằng chứng độc lập.",
+        "working-with-ai-agents-01-q02-d": "Bằng chứng cho một kết luận không thể mở rộng thành kết luận về mọi bài."
+      }
+    }
+  ]
+}

@@ -1,0 +1,626 @@
+{
+  "id": "testing-final",
+  "version": "testing-v1",
+  "questions": [
+    {
+      "id": "testing-final-q01",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "knowledge",
+      "prompt": "Phát biểu nào mô tả đúng nhất phản hồi từ kiểm thử?",
+      "options": [
+        {
+          "id": "testing-final-q01-a",
+          "text": "Test đạt chứng minh tính năng không còn lỗi."
+        },
+        {
+          "id": "testing-final-q01-b",
+          "text": "Bài test là quan sát có thể chạy về hành vi được nêu trong thiết lập của nó."
+        },
+        {
+          "id": "testing-final-q01-c",
+          "text": "Lỗi test luôn chỉ ra dòng triển khai sai."
+        },
+        {
+          "id": "testing-final-q01-d",
+          "text": "Số test nhiều hơn bảo đảm bằng chứng mạnh hơn."
+        }
+      ],
+      "correctOptionId": "testing-final-q01-b",
+      "explanations": {
+        "testing-final-q01-a": "Một lần đạt chỉ bao phủ ca và đường đi mà test đã chạy, không phải mọi lỗi có thể có của tính năng.",
+        "testing-final-q01-b": "Thiết lập và assertion xác định kết quả hỗ trợ được điều gì; chỉ số lượng test không đủ.",
+        "testing-final-q01-c": "Test lỗi báo một điểm không khớp; setup, kỳ vọng hoặc môi trường cũng có thể sai nên nó không tự chỉ ra dòng mã lỗi.",
+        "testing-final-q01-d": "Nhiều test vẫn có thể lặp lại kiểm tra yếu; số lượng không cho biết chúng bao phủ hành vi khác biệt hay rủi ro hữu ích."
+      }
+    },
+    {
+      "id": "testing-final-q02",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "scenario",
+      "prompt": "Mở bài học phải để trạng thái chưa hoàn thành cho đến khi người học kích hoạt điều khiển. Chuỗi assertion nào kiểm tra đúng quy tắc?",
+      "options": [
+        {
+          "id": "testing-final-q02-a",
+          "text": "Chỉ kiểm tra trạng thái cuối sau kích hoạt."
+        },
+        {
+          "id": "testing-final-q02-b",
+          "text": "Kiểm tra chưa hoàn thành sau khi tải, rồi hoàn thành sau khi kích hoạt."
+        },
+        {
+          "id": "testing-final-q02-c",
+          "text": "Kiểm tra tên handler nội bộ."
+        },
+        {
+          "id": "testing-final-q02-d",
+          "text": "Chỉ kiểm tra trang đã tải."
+        }
+      ],
+      "correctOptionId": "testing-final-q02-b",
+      "explanations": {
+        "testing-final-q02-a": "Trạng thái cuối có thể hoàn thành ở cả trang đúng lẫn trang lỗi, nên ca này bỏ sót quy tắc trạng thái ban đầu.",
+        "testing-final-q02-b": "Hai quan sát xác minh cả trạng thái ban đầu lẫn chuyển đổi có thao tác.",
+        "testing-final-q02-c": "Tên handler nội bộ không cho thấy trạng thái hiển thị trước và sau khi người học kích hoạt điều khiển.",
+        "testing-final-q02-d": "Chỉ tải trang không quan sát thao tác của người học hoặc chuyển đổi bắt buộc sang hoàn thành."
+      }
+    },
+    {
+      "id": "testing-final-q03",
+      "lessonId": "01-the-value-of-feedback",
+      "type": "knowledge",
+      "prompt": "Báo cáo nên khẳng định điều gì khi chỉ test một locale và một route?",
+      "options": [
+        {
+          "id": "testing-final-q03-a",
+          "text": "Mọi locale và route đều đúng."
+        },
+        {
+          "id": "testing-final-q03-b",
+          "text": "Ca đã kiểm tra đạt; locale và route khác nằm ngoài bằng chứng này."
+        },
+        {
+          "id": "testing-final-q03-c",
+          "text": "Ứng dụng sẵn sàng production."
+        },
+        {
+          "id": "testing-final-q03-d",
+          "text": "Khả năng truy cập đã được xác minh toàn diện."
+        }
+      ],
+      "correctOptionId": "testing-final-q03-b",
+      "explanations": {
+        "testing-final-q03-a": "Kiểm tra một locale và route không tạo quan sát cho locale và route chưa được truy cập.",
+        "testing-final-q03-b": "Báo cáo cần khớp phạm vi quan sát đã thực hiện.",
+        "testing-final-q03-c": "Sẵn sàng production cần thêm bằng chứng ngoài ca đơn lẻ này, gồm các kiểm tra và môi trường bắt buộc khác.",
+        "testing-final-q03-d": "Kiểm tra một route không thể xác lập đầy đủ khả năng truy cập; nó chỉ bao phủ trạng thái và kiểm tra đã thực hiện."
+      }
+    },
+    {
+      "id": "testing-final-q04",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "scenario",
+      "prompt": "Chính sách: năm lần nộp được chấp nhận cho mỗi assessment và phiên bản nội dung bất biến trong cửa sổ trượt 24 giờ, cooldown 60 giây; lần nộp bị từ chối không tiêu tốn lượt. Ma trận ca nào bao phủ ranh giới số lần, cooldown và hết hạn?",
+      "options": [
+        {
+          "id": "testing-final-q04-a",
+          "text": "Kiểm tra lần thứ 4, 5, 6; tính lần thứ sáu bị từ chối thành một lượt và bỏ qua thời gian đã trôi qua."
+        },
+        {
+          "id": "testing-final-q04-b",
+          "text": "Với một assessment/phiên bản, kiểm tra lần thứ 4, 5, 6; các mốc 59/60/61 giây; và lần được chấp nhận cũ nhất ở 23:59:59.999 so với đúng 24:00:00.000; không tính lần bị từ chối và lặp lại với assessment/phiên bản khác."
+        },
+        {
+          "id": "testing-final-q04-c",
+          "text": "Gộp yêu cầu từ nhiều assessment ID rồi chỉ đặt lại bộ đếm khi người học đăng xuất."
+        },
+        {
+          "id": "testing-final-q04-d",
+          "text": "Đợi theo đồng hồ thật 59/60/61 giây và coi năm lượt là giới hạn trọn đời, không cần kiểm tra hết hạn."
+        }
+      ],
+      "correctOptionId": "testing-final-q04-b",
+      "explanations": {
+        "testing-final-q04-a": "Lần nộp bị từ chối không tạo lượt được chấp nhận; bỏ thời gian đã trôi qua cũng bỏ sót cooldown và cửa sổ trượt. Hãy giữ nguyên bộ đếm sau từ chối rồi thêm các mốc thời gian.",
+        "testing-final-q04-b": "Ma trận này bao phủ ngưỡng số lượt được chấp nhận, cooldown đúng 60 giây, hết hạn chính xác của cửa sổ trượt và khóa riêng từng assessment/phiên bản bằng timestamp kiểm soát.",
+        "testing-final-q04-c": "Bộ đếm chỉ thuộc một assessment và phiên bản bất biến; đăng xuất không đặt lại chính sách. Hãy lặp ma trận với khóa riêng thay vì gộp lịch sử.",
+        "testing-final-q04-d": "Đây không phải giới hạn trọn đời, còn chờ thời gian thật không tạo bằng chứng ranh giới; dùng đồng hồ kiểm soát và so lần cũ nhất ngay trước cùng đúng mốc 24 giờ."
+      }
+    },
+    {
+      "id": "testing-final-q05",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "knowledge",
+      "prompt": "Nếu yêu cầu không nói giới hạn có bao gồm đúng ranh giới hay không, người thiết kế test nên làm gì?",
+      "options": [
+        {
+          "id": "testing-final-q05-a",
+          "text": "Chép hành vi hiện tại của mã vào yêu cầu."
+        },
+        {
+          "id": "testing-final-q05-b",
+          "text": "Ghi nhận điểm chưa rõ và hỏi quy tắc trước khi chốt kỳ vọng."
+        },
+        {
+          "id": "testing-final-q05-c",
+          "text": "Mặc định ranh giới luôn bao gồm."
+        },
+        {
+          "id": "testing-final-q05-d",
+          "text": "Tránh mọi giá trị biên."
+        }
+      ],
+      "correctOptionId": "testing-final-q05-b",
+      "explanations": {
+        "testing-final-q05-a": "Mã hiện tại là lựa chọn triển khai, không phải quy tắc sản phẩm còn thiếu; chép nó sẽ biến giả định thành yêu cầu.",
+        "testing-final-q05-b": "Hành vi mong đợi phải đến từ quy tắc sản phẩm được làm rõ, không phải phỏng đoán không tài liệu.",
+        "testing-final-q05-c": "Tự giả định ranh giới bao gồm đã quyết định điểm chưa rõ mà không có thẩm quyền, có thể trái chính sách mong muốn.",
+        "testing-final-q05-d": "Tránh giá trị biên để lại giới hạn chưa rõ mà không được kiểm tra thay vì yêu cầu làm rõ quy tắc."
+      }
+    },
+    {
+      "id": "testing-final-q06",
+      "lessonId": "02-requirements-to-cases-and-boundaries",
+      "type": "scenario",
+      "prompt": "Quy tắc cooldown nói có thể thử lại sau ít nhất 60 giây. Ca đúng 60 giây nên kỳ vọng gì?",
+      "options": [
+        {
+          "id": "testing-final-q06-a",
+          "text": "Từ chối vì phải lớn hơn 60."
+        },
+        {
+          "id": "testing-final-q06-b",
+          "text": "Cho phép vì “ít nhất” bao gồm ngưỡng."
+        },
+        {
+          "id": "testing-final-q06-c",
+          "text": "Đợi một phút thật rồi mới assertion."
+        },
+        {
+          "id": "testing-final-q06-d",
+          "text": "Đánh dấu không kết luận."
+        }
+      ],
+      "correctOptionId": "testing-final-q06-b",
+      "explanations": {
+        "testing-final-q06-a": "“Ít nhất 60 giây” bao gồm đúng 60; yêu cầu lâu hơn sẽ đổi ngưỡng đã nêu.",
+        "testing-final-q06-b": "Cụm từ trong yêu cầu xác định ranh giới bao gồm; dùng thời gian kiểm soát để test.",
+        "testing-final-q06-c": "Có thể dùng clock được inject để kiểm tra chính xác ngưỡng một cách xác định; không cần chờ thật.",
+        "testing-final-q06-d": "Quy tắc cho kết quả rõ ràng tại 60 giây, nên ca này không phải chưa thể kết luận."
+      }
+    },
+    {
+      "id": "testing-final-q07",
+      "lessonId": "03-unit-tests",
+      "type": "knowledge",
+      "prompt": "Vì sao cần tự tính kết quả mong đợi của unit test?",
+      "options": [
+        {
+          "id": "testing-final-q07-a",
+          "text": "Để test sao chép phần triển khai."
+        },
+        {
+          "id": "testing-final-q07-b",
+          "text": "Để tránh lặp cùng lỗi triển khai trong cả kết quả thực tế và mong đợi."
+        },
+        {
+          "id": "testing-final-q07-c",
+          "text": "Để bỏ assertion hành vi."
+        },
+        {
+          "id": "testing-final-q07-d",
+          "text": "Để bắt buộc phải dùng mock."
+        }
+      ],
+      "correctOptionId": "testing-final-q07-b",
+      "explanations": {
+        "testing-final-q07-a": "Dùng lại cách tính của implementation cho kết quả mong đợi có thể lặp lỗi của nó và khiến test đạt sai.",
+        "testing-final-q07-b": "Suy luận độc lập giúp assertion có thể bất đồng với quy tắc bị lỗi.",
+        "testing-final-q07-c": "Không có assertion về giá trị mong đợi thì test không đối chiếu hành vi chấm điểm với hợp đồng.",
+        "testing-final-q07-d": "Có thể tự tính từ hợp đồng mà không cần mock; chỉ mock khi cần kiểm soát một thành phần cộng tác."
+      }
+    },
+    {
+      "id": "testing-final-q08",
+      "lessonId": "03-unit-tests",
+      "type": "scenario",
+      "prompt": "Quy tắc mastery 70% đổi từ >= 7/10 sang > 7/10. Đầu vào nào bộc lộ thay đổi?",
+      "options": [
+        {
+          "id": "testing-final-q08-a",
+          "text": "6/10."
+        },
+        {
+          "id": "testing-final-q08-b",
+          "text": "7/10."
+        },
+        {
+          "id": "testing-final-q08-c",
+          "text": "10/10."
+        },
+        {
+          "id": "testing-final-q08-d",
+          "text": "0/10."
+        }
+      ],
+      "correctOptionId": "testing-final-q08-b",
+      "explanations": {
+        "testing-final-q08-a": "Với 6/10, cả hai ngưỡng đều từ chối mastery, nên điểm này không phân biệt được hai phép so sánh.",
+        "testing-final-q08-b": "Đúng bảy là nơi phép so sánh bao gồm và loại trừ khác nhau.",
+        "testing-final-q08-c": "Với 10/10, cả hai ngưỡng đều ghi nhận mastery; đầu vào này không làm lộ thay đổi ranh giới.",
+        "testing-final-q08-d": "Với 0/10, cả hai ngưỡng đều từ chối mastery, nên điểm này không bộc lộ thay đổi."
+      }
+    },
+    {
+      "id": "testing-final-q09",
+      "lessonId": "03-unit-tests",
+      "type": "knowledge",
+      "prompt": "Loại test nào phù hợp nhất để kiểm tra logic ngưỡng của hàm chấm điểm?",
+      "options": [
+        {
+          "id": "testing-final-q09-a",
+          "text": "Unit test cô lập với đầu vào/đầu ra suy ra từ hợp đồng."
+        },
+        {
+          "id": "testing-final-q09-b",
+          "text": "Test trình duyệt chỉ chụp ảnh."
+        },
+        {
+          "id": "testing-final-q09-c",
+          "text": "Test migration cơ sở dữ liệu."
+        },
+        {
+          "id": "testing-final-q09-d",
+          "text": "Test gửi email thật."
+        }
+      ],
+      "correctOptionId": "testing-final-q09-a",
+      "explanations": {
+        "testing-final-q09-a": "Unit test tập trung trực tiếp gọi quy tắc ngưỡng thuần.",
+        "testing-final-q09-b": "Ảnh chụp không cung cấp đầu vào chấm điểm có kiểm soát hoặc assertion cho kết quả ngưỡng mà hàm tính ra.",
+        "testing-final-q09-c": "Test migration kiểm tra thay đổi database; nó không cô lập việc hàm chấm điểm áp dụng ngưỡng có đúng không.",
+        "testing-final-q09-d": "Gửi email thật nằm ngoài hàm chấm điểm và không cung cấp bằng chứng về phép tính ngưỡng."
+      }
+    },
+    {
+      "id": "testing-final-q10",
+      "lessonId": "04-integration-tests",
+      "type": "scenario",
+      "prompt": "Thao tác phải lưu một hàng tiến độ. Kết quả nào hỗ trợ khẳng định đó?",
+      "options": [
+        {
+          "id": "testing-final-q10-a",
+          "text": "Use case không ném lỗi."
+        },
+        {
+          "id": "testing-final-q10-b",
+          "text": "Repository giả ghi nhận lời gọi insert."
+        },
+        {
+          "id": "testing-final-q10-c",
+          "text": "API database trả thành công."
+        },
+        {
+          "id": "testing-final-q10-d",
+          "text": "Database thật cô lập có đúng hàng mong đợi sau thao tác."
+        }
+      ],
+      "correctOptionId": "testing-final-q10-d",
+      "explanations": {
+        "testing-final-q10-a": "Use case không báo lỗi không chứng minh hàng đã commit hoặc giá trị lưu đúng.",
+        "testing-final-q10-b": "Repository giả ghi nhận yêu cầu insert, không chứng minh database thật đã lưu đúng hàng.",
+        "testing-final-q10-c": "Phản hồi thành công có thể được trả mà chưa kiểm tra trạng thái lưu; cần đọc database để xác minh.",
+        "testing-final-q10-d": "Đọc trạng thái đã lưu qua ranh giới dự định xác minh kết quả lưu trữ."
+      }
+    },
+    {
+      "id": "testing-final-q11",
+      "lessonId": "04-integration-tests",
+      "type": "knowledge",
+      "prompt": "Vì sao test tích hợp phải xác minh database dùng một lần trước migration?",
+      "options": [
+        {
+          "id": "testing-final-q11-a",
+          "text": "Để migration bất kỳ URL được cấu hình."
+        },
+        {
+          "id": "testing-final-q11-b",
+          "text": "Để chứng minh mọi schema đều giống nhau."
+        },
+        {
+          "id": "testing-final-q11-c",
+          "text": "Để tránh tác động nhầm database hoặc database từ xa."
+        },
+        {
+          "id": "testing-final-q11-d",
+          "text": "Để bỏ kiểm tra lưu trữ."
+        }
+      ],
+      "correctOptionId": "testing-final-q11-c",
+      "explanations": {
+        "testing-final-q11-a": "URL đã cấu hình có thể trỏ tới database sai hoặc từ xa; cần xác minh chính xác đích dùng một lần trước.",
+        "testing-final-q11-b": "Kiểm tra một đích không chứng minh schema ở nơi khác; mục đích là bảo vệ database mà test sẽ sửa.",
+        "testing-final-q11-c": "Preflight đích giới hạn bước setup có tác động vào database test đã duyệt.",
+        "testing-final-q11-d": "Bỏ assertion persistence làm mất bằng chứng hành vi tích hợp đã chạy; xác minh đích là bước an toàn riêng."
+      }
+    },
+    {
+      "id": "testing-final-q12",
+      "lessonId": "04-integration-tests",
+      "type": "scenario",
+      "prompt": "Giao dịch test thất bại và hợp đồng yêu cầu không có bản ghi tiến độ. Bằng chứng đúng là gì?",
+      "options": [
+        {
+          "id": "testing-final-q12-a",
+          "text": "Lời gọi rollback được mock."
+        },
+        {
+          "id": "testing-final-q12-b",
+          "text": "Test in đúng thông báo lỗi mong đợi."
+        },
+        {
+          "id": "testing-final-q12-c",
+          "text": "Tiến trình test thoát mã 0."
+        },
+        {
+          "id": "testing-final-q12-d",
+          "text": "Truy vấn database cô lập xác nhận không còn hàng tiến độ mới."
+        }
+      ],
+      "correctOptionId": "testing-final-q12-d",
+      "explanations": {
+        "testing-final-q12-a": "Lời gọi rollback được mock không kiểm tra database cô lập, nên hàng đã lưu vẫn có thể còn.",
+        "testing-final-q12-b": "Thông báo lỗi mong đợi không cho biết sau giao dịch thất bại còn lại những hàng nào.",
+        "testing-final-q12-c": "Mã thoát 0 cho biết tiến trình test kết thúc ra sao, không chứng minh giao dịch đã để lại zero hàng.",
+        "testing-final-q12-d": "Kiểm tra trạng thái đã lưu xác minh kết quả lỗi; bằng chứng cleanup xác minh cô lập."
+      }
+    },
+    {
+      "id": "testing-final-q13",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "knowledge",
+      "prompt": "Test double thay thế một thành phần cộng tác. Báo cáo cần nêu điều gì?",
+      "options": [
+        {
+          "id": "testing-final-q13-a",
+          "text": "Thành phần cộng tác thật đã được test toàn diện."
+        },
+        {
+          "id": "testing-final-q13-b",
+          "text": "Ranh giới mà double thay thế và phần vẫn chưa được xác minh."
+        },
+        {
+          "id": "testing-final-q13-c",
+          "text": "Mọi thời gian trong hệ thống đã xác định."
+        },
+        {
+          "id": "testing-final-q13-d",
+          "text": "Không cần kiểm thử tích hợp."
+        }
+      ],
+      "correctOptionId": "testing-final-q13-b",
+      "explanations": {
+        "testing-final-q13-a": "Thay thành phần cộng tác bằng double nghĩa là chưa chạy tích hợp thật, nên không thể báo cáo đã test nó toàn diện.",
+        "testing-final-q13-b": "Nêu ranh giới được thay thế giúp không phóng đại bằng chứng.",
+        "testing-final-q13-c": "Test double chỉ kiểm soát thành phần bị thay; nó không kiểm soát clock hoặc thời gian hệ thống không liên quan.",
+        "testing-final-q13-d": "Double thu hẹp ranh giới test nhưng không xác minh tương tác cần thành phần tích hợp thật."
+      }
+    },
+    {
+      "id": "testing-final-q14",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "scenario",
+      "prompt": "Deadline là 12:00:00; quy tắc từ chối gửi tại hoặc sau thời điểm đó. Bảng thời gian nào đúng?",
+      "options": [
+        {
+          "id": "testing-final-q14-a",
+          "text": "11:59:59 từ chối; 12:00:00 chấp nhận; 12:00:01 chấp nhận."
+        },
+        {
+          "id": "testing-final-q14-b",
+          "text": "Cả ba đều được chấp nhận."
+        },
+        {
+          "id": "testing-final-q14-c",
+          "text": "11:59:59 chấp nhận; 12:00:00 từ chối; 12:00:01 từ chối."
+        },
+        {
+          "id": "testing-final-q14-d",
+          "text": "Cả ba đều bị từ chối."
+        }
+      ],
+      "correctOptionId": "testing-final-q14-c",
+      "explanations": {
+        "testing-final-q14-a": "11:59:59 trước deadline nên phải được chấp nhận; bảng này đảo kết quả đó và chấp nhận cả sau cutoff.",
+        "testing-final-q14-b": "12:00:00 và 12:00:01 đều tại hoặc sau deadline, nên chấp nhận cả ba trái quy tắc.",
+        "testing-final-q14-c": "Cụm “tại hoặc sau” từ chối đúng thời điểm biên và các giá trị muộn hơn.",
+        "testing-final-q14-d": "11:59:59 vẫn trước deadline và phải đạt; từ chối thời điểm đó bỏ qua cutoff đã nêu."
+      }
+    },
+    {
+      "id": "testing-final-q15",
+      "lessonId": "05-fixtures-test-doubles-and-determinism",
+      "type": "knowledge",
+      "prompt": "Sau khi dùng fake timer toàn cục trong một test, nên làm gì?",
+      "options": [
+        {
+          "id": "testing-final-q15-a",
+          "text": "Để chúng hoạt động tới hết suite."
+        },
+        {
+          "id": "testing-final-q15-b",
+          "text": "Khôi phục timer thật trong bước cleanup đáng tin cậy."
+        },
+        {
+          "id": "testing-final-q15-c",
+          "text": "Thêm sleep để reset."
+        },
+        {
+          "id": "testing-final-q15-d",
+          "text": "Mặc định mỗi file có đồng hồ hệ điều hành mới."
+        }
+      ],
+      "correctOptionId": "testing-final-q15-b",
+      "explanations": {
+        "testing-final-q15-a": "Để fake timer hoạt động khiến test sau thấy hàm timer hoặc thời gian đã bị mock; hãy khôi phục timer thật trong teardown đáng tin cậy như afterEach.",
+        "testing-final-q15-b": "Teardown đáng tin cậy ngăn trạng thái timer ảnh hưởng test sau.",
+        "testing-final-q15-c": "Sleep chỉ đợi chứ không thay hàm timer bị mock bằng timer thật; hãy gọi API khôi phục timer trong cleanup.",
+        "testing-final-q15-d": "Ranh giới giữa các file test không tạo đồng hồ hệ điều hành mới và cũng không chứng minh fake timer toàn cục đã được khôi phục; hãy xác nhận teardown."
+      }
+    },
+    {
+      "id": "testing-final-q16",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "scenario",
+      "prompt": "Bằng chứng E2E nào kiểm tra đổi locale tốt nhất với người dùng bàn phím?",
+      "options": [
+        {
+          "id": "testing-final-q16-a",
+          "text": "Trang có chữ dịch sau cú click chuột."
+        },
+        {
+          "id": "testing-final-q16-b",
+          "text": "Quét tự động không phát hiện vấn đề."
+        },
+        {
+          "id": "testing-final-q16-c",
+          "text": "URL đã đổi."
+        },
+        {
+          "id": "testing-final-q16-d",
+          "text": "Ghi lại focus/thao tác bàn phím, route/ngôn ngữ tài liệu và trạng thái bài học được giữ nguyên."
+        }
+      ],
+      "correctOptionId": "testing-final-q16-d",
+      "explanations": {
+        "testing-final-q16-a": "Thao tác chuột không chứng minh bàn phím tới được điều khiển, focus di chuyển đúng hoặc trạng thái bài được giữ.",
+        "testing-final-q16-b": "Quét có thể bỏ sót tương tác; kết quả này không ghi nhận focus bàn phím, route locale hay trạng thái được giữ.",
+        "testing-final-q16-c": "URL đổi không cho biết focus bàn phím, ngôn ngữ tài liệu hoặc tiến độ bài học có còn không.",
+        "testing-final-q16-d": "Bằng chứng kết hợp thao tác bàn phím, locale đúng và trạng thái người dùng được giữ."
+      }
+    },
+    {
+      "id": "testing-final-q17",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "knowledge",
+      "prompt": "Assertion web-first của Playwright cung cấp điều gì?",
+      "options": [
+        {
+          "id": "testing-final-q17-a",
+          "text": "Tự động chứng minh tuân thủ khả năng truy cập."
+        },
+        {
+          "id": "testing-final-q17-b",
+          "text": "Kiểm tra locator được thử lại đến khi đạt điều kiện hoặc hết timeout."
+        },
+        {
+          "id": "testing-final-q17-c",
+          "text": "Bảo đảm backend đúng."
+        },
+        {
+          "id": "testing-final-q17-d",
+          "text": "Thay thế mọi review thủ công."
+        }
+      ],
+      "correctOptionId": "testing-final-q17-b",
+      "explanations": {
+        "testing-final-q17-a": "Assertion thử lại một điều kiện; nó không đánh giá mọi yêu cầu truy cập hay chứng nhận tuân thủ.",
+        "testing-final-q17-b": "Assertion retry điều kiện quan sát trên trình duyệt nhưng không chứng minh lớp khác.",
+        "testing-final-q17-c": "Browser assertion quan sát điều kiện UI mong đợi, nhưng không chứng minh hành vi server mà nó không kiểm tra.",
+        "testing-final-q17-d": "Retry tự động giảm lỗi do timing; nó không thay thế review hành vi, khả năng truy cập hoặc thiết kế test."
+      }
+    },
+    {
+      "id": "testing-final-q18",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "scenario",
+      "prompt": "Quét accessibility không báo vấn đề nhưng Tab không tới được nút hoàn thành. Nên ghi nhận gì?",
+      "options": [
+        {
+          "id": "testing-final-q18-a",
+          "text": "Quét chứng minh điều khiển truy cập được."
+        },
+        {
+          "id": "testing-final-q18-b",
+          "text": "Lỗi bàn phím là phát hiện thủ công vẫn cần sửa hoặc xử lý."
+        },
+        {
+          "id": "testing-final-q18-c",
+          "text": "Bỏ qua vì quét xanh."
+        },
+        {
+          "id": "testing-final-q18-d",
+          "text": "Đổi test sang dùng chuột."
+        }
+      ],
+      "correctOptionId": "testing-final-q18-b",
+      "explanations": {
+        "testing-final-q18-a": "Quét đã bỏ sót lỗi bàn phím, nên kết quả sạch không chứng minh Tab tới được nút.",
+        "testing-final-q18-b": "Quét không thay thao tác trực tiếp; lỗi bàn phím vẫn là bằng chứng cần xử lý.",
+        "testing-final-q18-c": "Bỏ qua lỗi Tab sẽ để lại lỗi bàn phím cho người học dù kết quả quét đạt.",
+        "testing-final-q18-d": "Dùng chuột đi vòng qua đường bàn phím bị lỗi thay vì kiểm tra hoặc sửa nó."
+      }
+    },
+    {
+      "id": "testing-final-q19",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "knowledge",
+      "prompt": "Lỗi CI chạy lại thì đạt. Báo cáo chính xác nhất là gì?",
+      "options": [
+        {
+          "id": "testing-final-q19-a",
+          "text": "Có thể xóa lần lỗi đầu vì lần retry đạt."
+        },
+        {
+          "id": "testing-final-q19-b",
+          "text": "Vấn đề đã sửa mà không cần thêm bằng chứng."
+        },
+        {
+          "id": "testing-final-q19-c",
+          "text": "Ghi cả hai lần và điều tra khác biệt; retry đạt tự nó không phải nguyên nhân gốc."
+        },
+        {
+          "id": "testing-final-q19-d",
+          "text": "Tính năng đã được chứng minh đúng."
+        }
+      ],
+      "correctOptionId": "testing-final-q19-c",
+      "explanations": {
+        "testing-final-q19-a": "Xóa lần lỗi đầu làm mất bằng chứng cùng một test cho kết quả khác nhau trước khi retry.",
+        "testing-final-q19-b": "Retry đạt cho thấy kết quả khác, không cho biết nguyên nhân nào đổi hoặc đã có sửa chữa hay chưa.",
+        "testing-final-q19-c": "Giữ cả hai lần chạy để còn tín hiệu chập chờn phục vụ chẩn đoán.",
+        "testing-final-q19-d": "Một lần retry đạt không bao phủ điều kiện đã gây lỗi hoặc chứng minh tính năng đúng."
+      }
+    },
+    {
+      "id": "testing-final-q20",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "scenario",
+      "prompt": "Test chỉ trượt sau khi test khác sửa P1 dùng chung; đảo thứ tự làm lỗi chuyển chỗ. Bước tiếp theo tốt nhất là gì?",
+      "options": [
+        {
+          "id": "testing-final-q20-a",
+          "text": "Thêm sleep dài rồi chạy suite lại."
+        },
+        {
+          "id": "testing-final-q20-b",
+          "text": "Giữ đầu ra lỗi, kiểm tra setup/teardown P1, sửa cleanup một lần rồi chạy lại cả hai thứ tự."
+        },
+        {
+          "id": "testing-final-q20-c",
+          "text": "Xóa assertion về P1."
+        },
+        {
+          "id": "testing-final-q20-d",
+          "text": "Chạy lại ngẫu nhiên nhưng không ghi kết quả."
+        }
+      ],
+      "correctOptionId": "testing-final-q20-b",
+      "explanations": {
+        "testing-final-q20-a": "Sleep lâu có thể đổi timing nhưng không reset P1 hoặc tìm ra test nào làm rò trạng thái.",
+        "testing-final-q20-b": "Bằng chứng phụ thuộc thứ tự hướng tới trạng thái fixture; giữ lỗi ban đầu và kiểm tra một sửa đổi có giới hạn.",
+        "testing-final-q20-c": "Bỏ assertion P1 sẽ che lỗi phụ thuộc thứ tự thay vì kiểm tra hành vi bắt buộc.",
+        "testing-final-q20-d": "Chạy lại ngẫu nhiên mà không ghi nhận không thể so sánh thứ tự hoặc chẩn đoán rò trạng thái dùng chung."
+      }
+    }
+  ]
+}

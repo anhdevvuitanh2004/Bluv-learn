@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-08-quiz",
+  "lessonId": "08-debugging-and-evidence-handoff",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-08-q01",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "knowledge",
+      "prompt": "Vì sao khi gỡ lỗi nên thay đổi từng nguyên nhân có ranh giới?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-08-q01-a",
+          "text": "Để quan sát cho biết thay đổi cụ thể đó có xử lý lỗi hay không."
+        },
+        {
+          "id": "working-with-ai-agents-08-q01-b",
+          "text": "Để lần chạy xanh chứng minh mọi nguyên nhân đã được sửa."
+        },
+        {
+          "id": "working-with-ai-agents-08-q01-c",
+          "text": "Để có thể bỏ đầu ra lỗi ban đầu."
+        },
+        {
+          "id": "working-with-ai-agents-08-q01-d",
+          "text": "Để sửa thêm file mà không cần rà."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-08-q01-a",
+      "explanations": {
+        "working-with-ai-agents-08-q01-a": "Thay đổi có kiểm soát giúp bằng chứng hữu ích hơn khi kiểm tra giả thuyết.",
+        "working-with-ai-agents-08-q01-b": "Một lần chạy xanh không chứng minh mọi nguyên nhân hay trường hợp chưa test đã được sửa.",
+        "working-with-ai-agents-08-q01-c": "Bỏ lỗi ban đầu làm mất mốc để đối chiếu.",
+        "working-with-ai-agents-08-q01-d": "Sửa thêm file mà không rà mở rộng phạm vi và khó xác định nguyên nhân được xử lý."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-08-q02",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "scenario",
+      "prompt": "Lỗi CI không tái hiện được cục bộ. Bàn giao nào hữu ích nhất?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-08-q02-a",
+          "text": "Nói đã sửa vì lần chạy lại cục bộ qua."
+        },
+        {
+          "id": "working-with-ai-agents-08-q02-b",
+          "text": "Giữ lệnh/đầu ra CI và khác biệt môi trường, nêu bất định, đề xuất một chẩn đoán an toàn tiếp theo."
+        },
+        {
+          "id": "working-with-ai-agents-08-q02-c",
+          "text": "Đổi nhiều thiết lập và chỉ báo lần chạy cuối xanh."
+        },
+        {
+          "id": "working-with-ai-agents-08-q02-d",
+          "text": "Dán toàn bộ log thô, kể cả credential, vào issue."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-08-q02-b",
+      "explanations": {
+        "working-with-ai-agents-08-q02-a": "Retry cục bộ không tái hiện môi trường CI hay xác định nguyên nhân.",
+        "working-with-ai-agents-08-q02-b": "Bàn giao nên giữ bằng chứng gốc, nêu bất định và chọn bước kiểm tra tiếp theo có ranh giới.",
+        "working-with-ai-agents-08-q02-c": "Đổi nhiều thiết lập cùng lúc khiến không thể quy kết kết quả cho một nguyên nhân.",
+        "working-with-ai-agents-08-q02-d": "Log thô có credential có thể làm lộ bí mật; hãy che trước khi chia sẻ."
+      }
+    }
+  ]
+}

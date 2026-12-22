@@ -1,0 +1,35 @@
+# S4 Vietnamese policy-copy final rereview
+
+- **Reviewer:** `/root/s4_policy_vi_rereview` (independent AI reviewer)
+- **Date:** 2026-12-20
+- **Result:** No remaining findings in the current English or Vietnamese Privacy, Terms, and About copy reviewed against the local routes, renderer, implementation, and policy evidence.
+
+## Task and scope
+
+Perform a fresh read-only Vietnamese review of the current EN/VI policy copy after the corrections recorded in `messages/en.json` and `messages/vi.json`. Recheck the prior English final-rereview findings about verification links versus previews, account export of browser-held guest progress, and otherwise-valid deletion requests when the local email sender is unavailable. Recheck the previously identified Vietnamese claims about guest-progress availability, assessment content versions, and active name-display consent.
+
+Read `AGENTS.md`, the S4 certificate slice, ADR 0008 and ADR 0009, the existing S4 policy-copy review records, both current locale catalogs, the six locale-prefixed Privacy/Terms/About routes, and their shared renderer. Also inspected the relevant local source for guest progress and account export, account deletion and its local purge command, certificate verification/share/download and consent withdrawal, assessment-version records, and visible English fallback notices. This review did not run tests, builds, application services, or databases. No application source or test files were changed; this report is the only file added for this task.
+
+## Findings
+
+None. The reviewed corrections are present in both locales, and the source checked for the policy claims supports the current wording.
+
+| Severity | File:line | Issue       | Why                                                         | Suggested fix |
+| -------- | --------- | ----------- | ----------------------------------------------------------- | ------------- |
+| —        | —         | No findings | No remaining copy mismatch was found in the reviewed scope. | —             |
+
+## Areas checked with no findings
+
+- **Verification link versus preview:** `messages/en.json:47-48,75` and `messages/vi.json:47-48,75` describe Bluv-learn verification pages, including pages opened from a share link, and describe the effect of withdrawing consent on those pages and later platform downloads. They no longer describe certificate “previews.” The `localPreviewLabel` remains a separate label for the policy pages themselves. The share API returns a refreshed verification code (`src/app/[locale]/api/certificates/[resourceId]/share/route.ts:8-28`); the public page renders the verification record (`src/app/[locale]/verify/[code]/page.tsx:49-88`). The current public DTO includes the selected name only while public-name consent is active (`src/modules/certificates/application/verify-certificate.ts:45-51`).
+- **Account export and guest progress:** `messages/en.json:39,43,98` and `messages/vi.json:39,43,98` distinguish account-owned completions from guest progress that remains in browser storage. Both catalogs say imported completions are included in the account export, while browser-held guest progress, assessment attempts, and certificates are not. The export returns profile fields and the signed-in user's completion rows (`src/app/api/account/export/route.ts:5-14`; `src/modules/learning/application/progress-transfer.ts:206-224`; `src/modules/learning/infrastructure/progress-transfer-repository.ts:134-151`). Guest progress uses browser storage (`src/modules/learning/infrastructure/browser-progress-storage.ts:4-13`); the account import flow posts its contents without clearing the browser copy (`src/components/identity/account-progress-transfer.tsx:27-77`). The About wording now says browser data may be unavailable or lost.
+- **Deletion sender behavior:** `messages/en.json:56,71` and `messages/vi.json:56,71` limit the unavailable response to an otherwise-valid request under the current unconfigured sender. The route maps `email_sender_not_configured` to HTTP 503 (`src/app/api/account/deletion/route.ts:18-27`), and the local service injects the unconfigured sender (`src/modules/identity/infrastructure/account-deletion-service.ts:30-44`). The request transaction marks deletion pending and revokes sessions before sending; a sender failure rolls those writes back (`src/modules/identity/application/account-deletion.ts:62-100`; `src/modules/identity/infrastructure/account-deletion-postgres.mjs:2-28`). The 30-day deadline is computed in the local service, and the purge entry point restricts itself to development/test and an explicit local-purge confirmation for applying a purge (`src/modules/identity/application/account-deletion.ts:6,76-83`; `scripts/purge-expired-accounts.mjs:8-29`).
+- **Previously identified Vietnamese wording:** `messages/vi.json:98` now makes guest-progress storage and transfer conditional on browser data remaining accessible and warns it may be lost. `messages/vi.json:67` ties an assessment result to the content version used in that same attempt. `messages/vi.json:47,75` says the name appears only while consent remains active and clearly states what withdrawal does. The corresponding English copy at the same lines preserves that meaning.
+- **Other product and route claims:** Privacy/Terms/About are routed through the shared locale-aware page and metadata renderer (`src/app/[locale]/privacy/page.tsx:1-8`, `terms/page.tsx:1-8`, `about/page.tsx:1-8`; `src/components/policies/policy-page.tsx:14-60,62-123`). Signed-in assessment history resolves the recorded attempt version (`src/modules/quiz/application/assessment-service.ts:251-269`). Book and lesson pages show a localized status when English content is used as fallback (`src/app/[locale]/books/[slug]/page.tsx:68-71`; `src/app/[locale]/books/[slug]/lessons/[lesson]/page.tsx:91-95`). The policy copy keeps production purge schedules, backup retention, data location, and jurisdiction-specific requirements unresolved, consistent with ADR 0008 and the existing policy review record.
+
+## Verification limitations
+
+This was a static source and copy review. No route was executed, and no database state, actual email delivery, deployment configuration, production purge schedule, backup handling, or operational data handling was inspected. Existing test evidence was read as context, but no tests or validation commands were run for this rereview. The current source uses an unconfigured email sender; this review cannot establish configuration or behavior in any deployed environment. This review did not assess legal sufficiency, determine jurisdiction-specific requirements, or establish accessibility conformance.
+
+## Reviewer caveat
+
+This is an AI-generated review, not human editorial or security approval, not qualified Vietnamese legal/policy-copy approval, and not legal advice or a legal opinion. It does not approve publication or release. Human editorial/security review and qualified human legal/policy-copy review remain required before publication or release, including resolution of owner-provided controller and jurisdiction details.

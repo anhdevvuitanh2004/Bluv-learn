@@ -1,0 +1,94 @@
+{
+  "status": "failed",
+  "error": "Isolated app inventory mismatch at /var/folders/6z/ts97c36951755ttyv7y67rdc0000gn/T/bluv-s1-performance-5cwDVO/database-app; missing: src/app/api/progress/route.ts; unexpected: (none).",
+  "routeInventory": [
+    {
+      "id": "overview-en",
+      "port": 3110,
+      "pathname": "/en/books/database",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "overview-vi",
+      "port": 3110,
+      "pathname": "/vi/books/database",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "lesson-en",
+      "port": 3110,
+      "pathname": "/en/books/database/lessons/01-relational-foundations",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "lesson-vi",
+      "port": 3110,
+      "pathname": "/vi/books/database/lessons/01-relational-foundations",
+      "label": "bilingual-database"
+    },
+    {
+      "id": "lesson-vi-en-fallback",
+      "port": 3111,
+      "pathname": "/vi/books/database/lessons/01-relational-foundations",
+      "label": "english-only-fallback"
+    }
+  ],
+  "profiles": {
+    "desktop": {
+      "formFactor": "desktop",
+      "screenEmulation": {
+        "mobile": false,
+        "width": 1440,
+        "height": 900,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttling": {
+        "rttMs": 40,
+        "throughputKbps": 10240,
+        "requestLatencyMs": 0,
+        "downloadThroughputKbps": 0,
+        "uploadThroughputKbps": 0,
+        "cpuSlowdownMultiplier": 1
+      }
+    },
+    "mobile": {
+      "formFactor": "mobile",
+      "screenEmulation": {
+        "mobile": true,
+        "width": 390,
+        "height": 844,
+        "deviceScaleFactor": 1,
+        "disabled": false
+      },
+      "throttling": {
+        "rttMs": 150,
+        "throughputKbps": 1638.4,
+        "requestLatencyMs": 562.5,
+        "downloadThroughputKbps": 1474.56,
+        "uploadThroughputKbps": 675,
+        "cpuSlowdownMultiplier": 4
+      }
+    }
+  },
+  "expectedReportCount": 30,
+  "runsPerRouteProfile": 3,
+  "performanceThreshold": 90,
+  "summary": [],
+  "versions": {
+    "node": "v24.24.0",
+    "nodeExecutable": "/private/tmp/bluv-s0-toolchain/node-v24.24.0-darwin-arm64/bin/node",
+    "pnpm": "12.28.0",
+    "pnpmVersionOutput": "12.28.0",
+    "pnpmExecutable": "/tmp/bluv-s1-perf-pnpm-shim-20261220/bin/pnpm",
+    "lighthouse": "13.8.0",
+    "lighthouseVersionOutput": "13.8.0",
+    "next": "16.5.1",
+    "playwright": "1.65.2",
+    "chromiumRevision": "v1255",
+    "chromiumExecutable": "/Users/tb/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "chromiumVersion": "Google Chrome for Testing 159.0.8154.6"
+  },
+  "commands": [],
+  "reports": []
+}

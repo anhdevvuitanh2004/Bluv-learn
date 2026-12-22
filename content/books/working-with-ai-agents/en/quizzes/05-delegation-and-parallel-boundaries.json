@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-05-quiz",
+  "lessonId": "05-delegation-and-parallel-boundaries",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-05-q01",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "knowledge",
+      "prompt": "What is required for safe parallel delegation?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-05-q01-a",
+          "text": "One accountable owner per artifact, explicit dependencies, and an integration owner."
+        },
+        {
+          "id": "working-with-ai-agents-05-q01-b",
+          "text": "Different topic names for each worker, regardless of file overlap."
+        },
+        {
+          "id": "working-with-ai-agents-05-q01-c",
+          "text": "Parallel execution of every task to reduce elapsed time."
+        },
+        {
+          "id": "working-with-ai-agents-05-q01-d",
+          "text": "A shared contract that every worker edits independently."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-05-q01-a",
+      "explanations": {
+        "working-with-ai-agents-05-q01-a": "Ownership, dependencies, and integration prevent conflicting edits and unreviewed composition.",
+        "working-with-ai-agents-05-q01-b": "Different topic labels do not prevent two workers from editing the same artifact.",
+        "working-with-ai-agents-05-q01-c": "Some tasks depend on shared decisions, so running every task at once creates conflicts.",
+        "working-with-ai-agents-05-q01-d": "Independent edits to one shared contract create competing versions and unclear ownership."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-05-q02",
+      "lessonId": "05-delegation-and-parallel-boundaries",
+      "type": "scenario",
+      "prompt": "Two tasks both claim the shared schema; the UI task assumes an API shape that is not approved. How should work be split?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-05-q02-a",
+          "text": "Let both change the schema, then resolve conflicts at the end."
+        },
+        {
+          "id": "working-with-ai-agents-05-q02-b",
+          "text": "Assign one schema/API contract owner; make UI wait for its artifact and name an integrator."
+        },
+        {
+          "id": "working-with-ai-agents-05-q02-c",
+          "text": "Ask the UI worker to guess and add a note."
+        },
+        {
+          "id": "working-with-ai-agents-05-q02-d",
+          "text": "Remove integration checks because each subtask has its own tests."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-05-q02-b",
+      "explanations": {
+        "working-with-ai-agents-05-q02-a": "Two schema owners defer the conflict instead of establishing one accountable contract.",
+        "working-with-ai-agents-05-q02-b": "Freeze shared ownership first, publish the interface, and make the dependency and integration explicit.",
+        "working-with-ai-agents-05-q02-c": "A guessed response shape remains unapproved and may not match the API.",
+        "working-with-ai-agents-05-q02-d": "Separate task tests do not establish that the assembled feature works across boundaries."
+      }
+    }
+  ]
+}

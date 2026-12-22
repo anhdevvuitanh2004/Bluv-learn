@@ -1,0 +1,71 @@
+---
+title: "Kiểm thử tích hợp"
+summary: "Xác minh các thành phần phối hợp qua ranh giới thật và để lại trạng thái lưu trữ đúng như mong đợi."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["03-unit-tests"]
+tags: ["testing", "integration", "postgresql"]
+lastVerified: "2026-12-17"
+sources: ["https://www.postgresql.org/docs/18/tutorial-transactions.html", "https://vitest.dev/guide/learn/setup-teardown"]
+sourceHash: "1b4cb823991586730b308f9b4737c14dab6756c8b5fa5ce4cfa2dd2870756838"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể nêu ranh giới thật trong kiểm thử tích hợp, phân biệt kiểm tra repository/cơ sở dữ liệu thật với kiểm thử chỉ dùng mock, đồng thời xác định thiết lập, trạng thái đã lưu, hành vi khi lỗi và dọn dẹp. Đây là bài 4/7; bài nối các thành phần use case với lưu trữ thật sau kiểm thử đơn vị.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Kiểm thử tích hợp hỏi liệu một số thành phần có phối hợp đúng qua ranh giới thật hay không. Ranh giới có thể là driver cơ sở dữ liệu và schema, HTTP client với server hoặc adapter hệ thống tệp. Giữ thật những thành phần thuộc câu hỏi, cô lập các dịch vụ ngoài không liên quan. Repository giả có thể giúp kiểm thử use case, nhưng không chứng minh ràng buộc SQL hay migration hoạt động trên PostgreSQL.
+
+Một kiểm thử lưu trữ đáng tin cậy có bốn phần rõ ràng: **kiểm tra đích, fixture đã biết, thao tác qua ranh giới được duyệt và bằng chứng trạng thái/dọn dẹp**. Chỉ nhìn API trả về thành công chưa chứng minh dòng dữ liệu mong đợi đã được lưu. Hãy đọc lại trạng thái qua ranh giới đọc có ý nghĩa. Nếu giao dịch phải nguyên tử, kiểm tra dữ liệu sau cả thành công lẫn thất bại. PostgreSQL mô tả giao dịch như một nhóm thao tác tất cả-hoặc-không; nếu rollback, các thay đổi trong giao dịch không còn lại.
+
+Cô lập là một phần của tính đúng. Dùng cơ sở dữ liệu dùng một lần và ID tổng hợp. Xác minh tên cơ sở dữ liệu cùng endpoint cục bộ được cho phép trước migration hoặc ghi dữ liệu. Dọn dẹp phải nằm trong đường teardown được bảo đảm kể cả khi assertion thất bại. Tuyệt đối không “dọn” bằng cách kết nối tới cơ sở dữ liệu không rõ hoặc xóa dữ liệu ngoài phạm vi fixture.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Giả sử use case `completeLesson(userId, lessonId)` kiểm tra bài học đã công bố rồi lưu tiến độ. Kịch bản tích hợp gọi use case với người dùng U1 và bài L1 tổng hợp, sau đó đọc tiến độ qua truy vấn repository thông thường. Bằng chứng mong đợi là một dòng gồm U1, L1 và trạng thái hoàn thành theo hợp đồng — không chỉ là “HTTP 200”.
+
+Với đường lỗi, sắp xếp fixture để cơ sở dữ liệu từ chối theo tình huống đã định trước khi giao dịch kết thúc. Sau lỗi, kiểm tra hợp đồng có yêu cầu không còn dòng tiến độ mới hay không. Nếu thao tác cố ý commit phần việc trước, kỳ vọng phải nói rõ; đừng mặc định mọi luồng nhiều bước đều phải rollback. Test cần nêu thành phần nào là thật và thành phần bên ngoài nào được thay thế.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: fixture mô phỏng đầy đủ, không cần môi trường
+
+Đây là bài giấy mô phỏng hoàn chỉnh, không phải lần chạy tích hợp PostgreSQL. Không kết nối database hay chạy migration; không cần harness database, tài khoản, lệnh hoặc fixture bên ngoài.
+
+**Đầu vào đầy đủ:** nhãn database giả lập là `paper-testing-sandbox`. Bảng là `lesson_progress(user_id, lesson_id, completed)`. Fixture người học có user tổng hợp `U1`; fixture bài học đã xuất bản có `L1`; bảng `lesson_progress` ban đầu rỗng. Hợp đồng thành công yêu cầu `completeLesson(U1, L1)` commit đúng `(U1, L1, true)`. Hợp đồng thất bại nói rằng nếu bị từ chối trước commit thì transaction rollback và không còn dòng tiến độ. Cleanup là đặt lại kịch bản trên giấy về bảng ban đầu rỗng; không có database thật để dọn.
+
+1. Điền kiểm kê trước/sau cho thao tác thành công và trường hợp bị từ chối trước commit.
+2. Nêu dữ kiện nào cần đọc từ database thật và dữ kiện nào chỉ gọi repository mock không thể xác lập.
+3. Ghi preflight database và cleanup thực tế là “không chạy: bài giấy”; không báo hàng mô phỏng như bằng chứng đã lưu.
+4. Đặt lại bảng trên giấy về trạng thái ban đầu rỗng và xác nhận không có trạng thái bên ngoài nào bị đổi.
+
+**Kết quả có thể kiểm tra:** thành công đổi số hàng `0 → 1` và chỉ để lại `(U1, L1, true)`; lỗi đổi `0 → 0`; cleanup trên giấy đưa kiểm kê về `0`. Bài đạt chỉ khi ghi rõ đây là kết quả giả lập và PostgreSQL integration thật vẫn chưa được xác minh. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Chỉ khẳng định phản hồi API.** Đọc lại dữ liệu qua ranh giới thật; mã trạng thái không chứng minh trạng thái đã lưu.
+- **Gọi test repository giả là tích hợp.** Ghi rõ đây là unit test của use case hoặc thay fake bằng ranh giới thật cần kiểm tra.
+- **Chỉ đạt sau khi chạy một test khác.** So fixture trước/sau rồi sửa setup/teardown, không phụ thuộc thứ tự.
+- **Không chắc database đang kết nối.** Dừng trước migration. Xác minh chính xác database và endpoint; chỉ reset đích dùng một lần.
+- **Lỗi để lại hàng ngoài dự kiến.** Kiểm tra ranh giới giao dịch và hợp đồng. Sửa giao dịch hoặc quy tắc đúng, đừng sửa assertion chỉ để đạt.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Artifact cần giúp người khác xác minh dịch vụ nào là thật, database nào được dùng, hàng nào đổi, lỗi gây trạng thái gì và dọn dẹp có thành công không. Bằng chứng tích hợp bổ sung cho unit test; không thay thế test hành trình trình duyệt.
+
+Chuyển giao: với thao tác ghi outbox thông báo, xác định ranh giới database thật, hàng mong đợi khi thành công, trạng thái lỗi và bằng chứng fixture dùng một lần đã được dọn.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể mock repository nhưng tuyên bố đã tích hợp database, nhắm tới database không dùng một lần hoặc chỉ xem phản hồi. Yêu cầu nêu ranh giới thật, bằng chứng kiểm tra đích trước migration, truy vấn trạng thái đã lưu và xác nhận teardown. Từ chối báo cáo thiếu đích hoặc bước dọn dẹp.
+
+Mẫu yêu cầu:
+
+> Rà kế hoạch kiểm thử tích hợp này. Hãy nêu thành phần nào là thật, chứng minh database đích dùng một lần và cục bộ trước migration, chỉ rõ kiểm tra trạng thái đã lưu khi thành công/thất bại và cách xác nhận cleanup.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [PostgreSQL 18 Tutorial: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) — khối giao dịch, commit, rollback và savepoint.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — hook vòng đời để kiểm soát setup và dọn dẹp.

@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-08-quiz",
+  "lessonId": "08-debugging-and-evidence-handoff",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-08-q01",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "knowledge",
+      "prompt": "Why should debugging change one bounded cause at a time?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-08-q01-a",
+          "text": "So the observation can show whether that specific change addressed the failure."
+        },
+        {
+          "id": "working-with-ai-agents-08-q01-b",
+          "text": "So a green rerun proves every cause was fixed."
+        },
+        {
+          "id": "working-with-ai-agents-08-q01-c",
+          "text": "So the original failure output can be discarded."
+        },
+        {
+          "id": "working-with-ai-agents-08-q01-d",
+          "text": "So more files can be changed without review."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-08-q01-a",
+      "explanations": {
+        "working-with-ai-agents-08-q01-a": "A controlled change makes the evidence more useful for testing the hypothesis.",
+        "working-with-ai-agents-08-q01-b": "One green run cannot prove every cause or untested case was fixed.",
+        "working-with-ai-agents-08-q01-c": "Discarding the original failure removes the baseline needed for comparison.",
+        "working-with-ai-agents-08-q01-d": "Unreviewed extra edits widen scope and make causal attribution harder."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-08-q02",
+      "lessonId": "08-debugging-and-evidence-handoff",
+      "type": "scenario",
+      "prompt": "A CI failure cannot be reproduced locally. Which handoff is most useful?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-08-q02-a",
+          "text": "Say it is fixed because the local retry passed."
+        },
+        {
+          "id": "working-with-ai-agents-08-q02-b",
+          "text": "Preserve the CI command/output and environment difference, state the uncertainty, and propose one safe next diagnostic."
+        },
+        {
+          "id": "working-with-ai-agents-08-q02-c",
+          "text": "Change several settings and report only the final green run."
+        },
+        {
+          "id": "working-with-ai-agents-08-q02-d",
+          "text": "Paste the full raw log, including credentials, into the issue."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-08-q02-b",
+      "explanations": {
+        "working-with-ai-agents-08-q02-a": "A local retry does not reproduce the CI environment or identify the cause.",
+        "working-with-ai-agents-08-q02-b": "The handoff should preserve the original evidence, distinguish uncertainty, and choose a bounded next check.",
+        "working-with-ai-agents-08-q02-c": "Changing several settings at once prevents attribution to one tested cause.",
+        "working-with-ai-agents-08-q02-d": "Raw credential-bearing logs can expose secrets; redact them before sharing."
+      }
+    }
+  ]
+}

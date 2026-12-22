@@ -1,0 +1,192 @@
+{
+  "id": "database-07-indexes-and-query-plans",
+  "lessonId": "07-indexes-and-query-plans",
+  "questions": [
+    {
+      "id": "db07-q01",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "Vai trò chính của chỉ mục trong bài này là gì?",
+      "options": [
+        {
+          "id": "db07-q01-a",
+          "text": "Nó thay thế bảng và trở thành bản dữ liệu chuẩn duy nhất của mọi hàng."
+        },
+        {
+          "id": "db07-q01-b",
+          "text": "Nó bổ sung một đường tra cứu cần được duy trì mà planner có thể chọn cho truy vấn phù hợp."
+        },
+        {
+          "id": "db07-q01-c",
+          "text": "Nó bảo đảm mọi truy vấn khớp chạy trong thời gian hằng số."
+        },
+        {
+          "id": "db07-q01-d",
+          "text": "Nó buộc PostgreSQL phải dùng chỉ mục mỗi khi chỉ mục tồn tại."
+        }
+      ],
+      "correctOptionId": "db07-q01-b",
+      "explanations": {
+        "db07-q01-a": "Bảng vẫn là quan hệ lưu dữ liệu; chỉ mục là cấu trúc bổ sung được đồng bộ với bảng.",
+        "db07-q01-b": "Chỉ mục có thể cung cấp đường khác để tìm hàng phù hợp, nhưng planner quyết định đường đó có hợp với truy vấn và dữ liệu này hay không.",
+        "db07-q01-c": "Công việc tra cứu vẫn phụ thuộc loại chỉ mục, số hàng khớp, cách truy cập bảng và các thao tác khác trong kế hoạch.",
+        "db07-q01-d": "Chỉ mục là đường đi khả dụng, không phải mệnh lệnh; PostgreSQL có thể chọn sequential scan."
+      }
+    },
+    {
+      "id": "db07-q02",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "Bạn nên đọc cost và số hàng ước tính do EXPLAIN in ra như thế nào?",
+      "options": [
+        {
+          "id": "db07-q02-a",
+          "text": "Cost là mili giây, còn rows là số chính xác được trả về."
+        },
+        {
+          "id": "db07-q02-b",
+          "text": "Cost là dung lượng chỉ mục, còn rows là số page đã đọc."
+        },
+        {
+          "id": "db07-q02-c",
+          "text": "Cost dùng đơn vị của planner, còn rows ước tính số hàng một node xuất ra."
+        },
+        {
+          "id": "db07-q02-d",
+          "text": "Cost là thời gian chạy đo được; rows luôn là số hàng của bảng đã quét."
+        }
+      ],
+      "correctOptionId": "db07-q02-c",
+      "explanations": {
+        "db07-q02-a": "Cost của planner không phải thời gian thực; số hàng là ước lượng, không phải số kết quả chính xác.",
+        "db07-q02-b": "Cost trong EXPLAIN không phải dung lượng chỉ mục hay số page.",
+        "db07-q02-c": "EXPLAIN báo cost theo đơn vị planner và số hàng đầu ra ước tính của node; muốn có số hàng quan sát cần dùng EXPLAIN ANALYZE, lệnh này thực thi câu lệnh.",
+        "db07-q02-d": "Cost không phải runtime đo được, và số hàng đầu ra ước tính không nhất thiết bằng số hàng đã kiểm tra."
+      }
+    },
+    {
+      "id": "db07-q03",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "Fixture 1.000 hàng đã có chỉ mục phù hợp, nhưng EXPLAIN vẫn chọn Seq Scan cho bộ lọc trả về 25 hàng. Cách diễn giải tốt nhất là gì?",
+      "options": [
+        {
+          "id": "db07-q03-a",
+          "text": "Điều đó có thể hợp lý với bảng nhỏ này; hãy kiểm tra kết quả và ghi lại kế hoạch được chọn."
+        },
+        {
+          "id": "db07-q03-b",
+          "text": "Chỉ mục bị hỏng vì PostgreSQL không dùng nó."
+        },
+        {
+          "id": "db07-q03-c",
+          "text": "Tắt sequential scan rồi báo rằng chỉ mục nhanh hơn."
+        },
+        {
+          "id": "db07-q03-d",
+          "text": "Truy vấn chắc chắn đã trả về sai hàng."
+        }
+      ],
+      "correctOptionId": "db07-q03-a",
+      "explanations": {
+        "db07-q03-a": "Planner so sánh công việc ước tính; quét bảng nhỏ có thể rẻ hơn dùng chỉ mục rồi truy cập các page của bảng.",
+        "db07-q03-b": "Chỉ mục tồn tại không có nghĩa nó phải xuất hiện trong mọi kế hoạch; trước tiên hãy kiểm tra định nghĩa và predicate truy vấn.",
+        "db07-q03-c": "Ép kế hoạch không chứng minh kế hoạch đó phù hợp hơn với workload thực tế.",
+        "db07-q03-d": "Đường truy cập và tính đúng của kết quả là hai câu hỏi riêng; hãy so sánh trực tiếp các ID trả về."
+      }
+    },
+    {
+      "id": "db07-q04",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "Sau khi thêm chỉ mục, danh sách ID trước/sau không giống nhau. Việc đầu tiên nên làm là gì?",
+      "options": [
+        {
+          "id": "db07-q04-a",
+          "text": "Bỏ qua khác biệt vì chỉ mục có thể làm đổi thứ tự kết quả."
+        },
+        {
+          "id": "db07-q04-b",
+          "text": "Chỉ so sánh thời gian chạy rồi chọn lần nhanh hơn."
+        },
+        {
+          "id": "db07-q04-c",
+          "text": "Tắt node planner ưu tiên cho đến khi hai danh sách giống nhau."
+        },
+        {
+          "id": "db07-q04-d",
+          "text": "Dừng so sánh hiệu năng và xác minh truy vấn, fixture, cùng tính đúng của kết quả."
+        }
+      ],
+      "correctOptionId": "db07-q04-d",
+      "explanations": {
+        "db07-q04-a": "ORDER BY id phải xác định thứ tự kết quả ở đây; danh sách thay đổi cần được kiểm tra, không nên bỏ qua.",
+        "db07-q04-b": "Thời gian chạy không thể biến sai khác về tính đúng thành kết quả chấp nhận được.",
+        "db07-q04-c": "Ép node kế hoạch che khuất câu hỏi thật và không sửa được kết quả sai.",
+        "db07-q04-d": "So sánh trước/sau chỉ có ý nghĩa khi truy vấn và dữ liệu được giữ nguyên, đồng thời các hàng trả về vẫn giống nhau."
+      }
+    },
+    {
+      "id": "db07-q05",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "knowledge",
+      "prompt": "Với truy vấn lọc user_id = 7 và state = 'completed', chỉ mục ứng viên nào khớp trực tiếp nhất cả hai predicate bằng nhau?",
+      "options": [
+        {
+          "id": "db07-q05-a",
+          "text": "B-tree chỉ trên lesson_id."
+        },
+        {
+          "id": "db07-q05-b",
+          "text": "B-tree trên (user_id, state)."
+        },
+        {
+          "id": "db07-q05-c",
+          "text": "B-tree trên cột created_at không liên quan."
+        },
+        {
+          "id": "db07-q05-d",
+          "text": "Không chỉ mục nào hỗ trợ được predicate bằng nhau."
+        }
+      ],
+      "correctOptionId": "db07-q05-b",
+      "explanations": {
+        "db07-q05-a": "Truy vấn không lọc theo lesson_id, nên chỉ mục này không khớp trực tiếp các predicate đã nêu.",
+        "db07-q05-b": "Các cột ứng viên khớp hai bộ lọc bằng nhau; planner vẫn quyết định có dùng nó hay không.",
+        "db07-q05-c": "Cột không liên quan không tạo đường tra cứu trực tiếp cho các bộ lọc này.",
+        "db07-q05-d": "PostgreSQL có thể xem xét B-tree cho các predicate bằng nhau được hỗ trợ."
+      }
+    },
+    {
+      "id": "db07-q06",
+      "lessonId": "07-indexes-and-query-plans",
+      "type": "scenario",
+      "prompt": "Đồng đội thấy EXPLAIN ANALYZE có thời gian rất nhỏ trên fixture đồ chơi và kết luận chỉ mục sẽ tăng tốc production. Phản hồi hợp lý là gì?",
+      "options": [
+        {
+          "id": "db07-q06-a",
+          "text": "Kết quả chưa đủ: EXPLAIN ANALYZE thực thi câu lệnh và có giới hạn đo; ANALYZE riêng chỉ thu thập thống kê, vẫn cần bằng chứng workload đại diện."
+        },
+        {
+          "id": "db07-q06-b",
+          "text": "Mọi thời gian dưới một mili giây đều chứng minh production sẽ nhanh hơn."
+        },
+        {
+          "id": "db07-q06-c",
+          "text": "Cost của planner và runtime thực tế có thể dùng thay thế cho nhau."
+        },
+        {
+          "id": "db07-q06-d",
+          "text": "Fixture đồ chơi đáng tin hơn dữ liệu workload thật."
+        }
+      ],
+      "correctOptionId": "db07-q06-a",
+      "explanations": {
+        "db07-q06-a": "EXPLAIN ANALYZE thực thi câu lệnh, không tính việc gửi kết quả bình thường tới client và có overhead đo; hãy kiểm tra dữ liệu/workload đại diện trước khi kết luận hiệu năng.",
+        "db07-q06-b": "Một lần đo trên fixture nhỏ không dự đoán được kích thước bảng, phân bố, cache hay workload ghi khác.",
+        "db07-q06-c": "Cost planner dùng đơn vị nội bộ; runtime thực tế là quan sát riêng và có giới hạn đo lường.",
+        "db07-q06-d": "Fixture tổng hợp chỉ trả lời câu hỏi về chính fixture đó; kết luận production cần dữ liệu và workload đại diện."
+      }
+    }
+  ]
+}

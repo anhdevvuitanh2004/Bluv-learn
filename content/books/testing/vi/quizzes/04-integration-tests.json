@@ -1,0 +1,68 @@
+{
+  "id": "testing-04-integration-tests",
+  "lessonId": "04-integration-tests",
+  "questions": [
+    {
+      "id": "testing-04-q01",
+      "lessonId": "04-integration-tests",
+      "type": "knowledge",
+      "prompt": "Bằng chứng nào khiến test lưu dữ liệu là kiểm thử tích hợp thay vì chỉ là unit test dùng mock?",
+      "options": [
+        {
+          "id": "testing-04-q01-a",
+          "text": "Nó kiểm tra một phương thức trên repository giả được gọi."
+        },
+        {
+          "id": "testing-04-q01-b",
+          "text": "Nó nhận HTTP 200."
+        },
+        {
+          "id": "testing-04-q01-c",
+          "text": "Nó có nhiều assertion trong cùng một test."
+        },
+        {
+          "id": "testing-04-q01-d",
+          "text": "Nó dùng ranh giới database thật cần kiểm tra và xem trạng thái đã lưu."
+        }
+      ],
+      "correctOptionId": "testing-04-q01-d",
+      "explanations": {
+        "testing-04-q01-a": "Repository giả chỉ chứng minh use case gọi thành phần cộng tác; hãy đi qua ranh giới database thật rồi đọc hàng để xác nhận dữ liệu được lưu.",
+        "testing-04-q01-b": "HTTP 200 xác nhận có phản hồi chứ không chứng minh hàng đã commit; truy vấn database cô lập sau request và so các trường đã lưu.",
+        "testing-04-q01-c": "Số lượng assertion không cho biết ranh giới nào đã chạy; hãy có thao tác ghi qua database thật và đọc trạng thái đã lưu.",
+        "testing-04-q01-d": "Đọc lại hàng mong đợi qua ranh giới thật kiểm tra sự phối hợp và việc lưu dữ liệu."
+      }
+    },
+    {
+      "id": "testing-04-q02",
+      "lessonId": "04-integration-tests",
+      "type": "scenario",
+      "prompt": "Giao dịch tiến độ lỗi trước commit và hợp đồng yêu cầu không có hàng mới. Kiểm thử tích hợp nên kiểm tra gì?",
+      "options": [
+        {
+          "id": "testing-04-q02-a",
+          "text": "Chỉ kiểm tra thông báo lỗi không rỗng."
+        },
+        {
+          "id": "testing-04-q02-b",
+          "text": "Chỉ kiểm tra API đã trả phản hồi."
+        },
+        {
+          "id": "testing-04-q02-c",
+          "text": "Mock ghi nhận tên phương thức rollback."
+        },
+        {
+          "id": "testing-04-q02-d",
+          "text": "Database dùng một lần không có hàng tiến độ mới sau lỗi."
+        }
+      ],
+      "correctOptionId": "testing-04-q02-d",
+      "explanations": {
+        "testing-04-q02-a": "Thông báo lỗi không rỗng vẫn có thể đi cùng rollback hoặc ghi một phần; hãy đọc database cô lập và khẳng định hàng mới không còn.",
+        "testing-04-q02-b": "Có phản hồi không chứng minh kết quả transaction; kiểm tra các hàng đã lưu sau nhánh lỗi.",
+        "testing-04-q02-c": "Mock chỉ ghi nhận lần gọi rollback, không chứng minh PostgreSQL còn giữ gì; truy vấn database test thật để xác nhận kết quả rỗng mong đợi.",
+        "testing-04-q02-d": "Trạng thái đã lưu là bằng chứng cho kết quả giao dịch mà hợp đồng nêu."
+      }
+    }
+  ]
+}

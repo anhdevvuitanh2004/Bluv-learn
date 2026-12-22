@@ -1,0 +1,135 @@
+{
+  "id": "database-08-safe-inputs-and-access-boundaries",
+  "lessonId": "08-safe-inputs-and-access-boundaries",
+  "questions": [
+    {
+      "id": "db08-q01",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "Parameterization làm gì với giá trị tìm kiếm có dấu nháy?",
+      "options": [
+        { "id": "db08-q01-a", "text": "Xóa dấu câu trước khi database nhận giá trị." },
+        { "id": "db08-q01-b", "text": "Giữ giá trị tách biệt khỏi cấu trúc lệnh SQL cố định." },
+        { "id": "db08-q01-c", "text": "Chứng minh người gọi được phép đọc mọi hàng khớp." },
+        { "id": "db08-q01-d", "text": "Biến giá trị thành tên bảng hoặc tên cột." }
+      ],
+      "correctOptionId": "db08-q01-b",
+      "explanations": {
+        "db08-q01-a": "Binding giữ dấu câu hợp lệ như dữ liệu; xóa chúng không phải ranh giới an toàn.",
+        "db08-q01-b": "Database nhận giá trị tại vị trí parameter, vì vậy dấu nháy không thể thay đổi cú pháp SQL.",
+        "db08-q01-c": "Parameterization xử lý cách giá trị đi vào truy vấn, không quyết định người gọi được truy cập hàng nào.",
+        "db08-q01-d": "Parameter biểu diễn giá trị, không phải định danh SQL hay từ khóa lệnh."
+      }
+    },
+    {
+      "id": "db08-q02",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "Phát biểu nào phân biệt validation với authorization chính xác nhất?",
+      "options": [
+        { "id": "db08-q02-a", "text": "Mã tiến độ đúng định dạng chứng minh người gọi sở hữu bản ghi." },
+        {
+          "id": "db08-q02-b",
+          "text": "Validation kiểm soát hình dạng đầu vào được chấp nhận; authorization quyết định principal này có được truy cập object đã chọn hay không."
+        },
+        { "id": "db08-q02-c", "text": "Authorization chỉ chạy lúc đăng nhập và không cần kiểm tra lại." },
+        { "id": "db08-q02-d", "text": "Validation và authorization là hai tên khác nhau của SQL parameterization." }
+      ],
+      "correctOptionId": "db08-q02-b",
+      "explanations": {
+        "db08-q02-a": "Định dạng mã không nói gì về quyền của người gọi đối với hàng đó.",
+        "db08-q02-b": "Validation định nghĩa hợp đồng đầu vào; authorization đánh giá quyền truy cập tài nguyên của principal hiện tại.",
+        "db08-q02-c": "Quyền truy cập cần được kiểm tra cho từng request và object được bảo vệ, không thể suy ra chỉ từ xác thực thành công.",
+        "db08-q02-d": "Binding, validation và authorization là các biện pháp riêng với mục đích khác nhau."
+      }
+    },
+    {
+      "id": "db08-q03",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "Giá trị tìm kiếm là chuỗi ' OR '1'='1. Câu lệnh cố định nên làm gì khi giá trị được truyền qua parameter?",
+      "options": [
+        { "id": "db08-q03-a", "text": "Coi cả chuỗi là một giá trị tìm kiếm và chỉ trả các hàng khớp với giá trị đó." },
+        { "id": "db08-q03-b", "text": "Nối điều kiện OR vì giá trị có từ khóa SQL." },
+        { "id": "db08-q03-c", "text": "Từ chối mọi giá trị có dấu nháy, bất kể hợp đồng sản phẩm." },
+        { "id": "db08-q03-d", "text": "Bỏ qua authorization vì truy vấn đã parameterize." }
+      ],
+      "correctOptionId": "db08-q03-a",
+      "explanations": {
+        "db08-q03-a": "Chuỗi đã bind vẫn là dữ liệu, vì vậy không thể thêm predicate vào câu lệnh cố định.",
+        "db08-q03-b": "Kết quả đó biểu thị cách tạo SQL không an toàn, không phải xử lý giá trị có parameter.",
+        "db08-q03-c": "Dấu nháy có thể là dữ liệu hợp lệ; binding chứ không phải blocklist dấu câu giữ chúng ngoài cú pháp SQL.",
+        "db08-q03-d": "Truy vấn parameterize an toàn vẫn cần quy tắc authorization cho hàng riêng tư."
+      }
+    },
+    {
+      "id": "db08-q04",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "U1 yêu cầu bản ghi tiến độ P2 thuộc U2 và gửi userId=U2 trong body. Truy vấn nào an toàn?",
+      "options": [
+        {
+          "id": "db08-q04-a",
+          "text": "Tìm bản ghi P2 bằng mã rồi ẩn nó trên trang nếu giao diện phát hiện không khớp."
+        },
+        { "id": "db08-q04-b", "text": "Gắn userId U2 trong body và dùng mã bản ghi P2 làm tham số." },
+        {
+          "id": "db08-q04-c",
+          "text": "Dùng principal U1 từ session đã xác thực cùng P2 trong predicate sở hữu của database."
+        },
+        { "id": "db08-q04-d", "text": "Trả P2 vì request đã qua input validation." }
+      ],
+      "correctOptionId": "db08-q04-c",
+      "explanations": {
+        "db08-q04-a": "Lấy hàng không được phép trước khi kiểm tra quyền đã vượt qua ranh giới truy vấn và có thể bị lộ sau này.",
+        "db08-q04-b": "Binding ngăn injection cú pháp nhưng không làm owner do trình duyệt chọn trở nên đáng tin.",
+        "db08-q04-c": "Chủ thể do server suy ra và mã bản ghi đều được bind; U1 không khớp chủ sở hữu U2 của P2.",
+        "db08-q04-d": "Đầu vào đúng hình dạng không cấp quyền đọc bản ghi của người dùng khác."
+      }
+    },
+    {
+      "id": "db08-q05",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "Trang cho chọn sắp xếp theo mới nhất, cũ nhất hoặc tiêu đề. Ứng dụng nên chọn biểu thức ORDER BY như thế nào?",
+      "options": [
+        { "id": "db08-q05-a", "text": "Bind chuỗi tên cột bất kỳ như một SQL value bình thường." },
+        { "id": "db08-q05-b", "text": "Ghép identifier được gửi lên sau khi kiểm tra nó chỉ gồm chữ cái." },
+        {
+          "id": "db08-q05-c",
+          "text": "Ánh xạ lựa chọn công khai đã validation sang một trong vài biểu thức cố định do ứng dụng sở hữu."
+        },
+        { "id": "db08-q05-d", "text": "Để database suy luận cột người dùng muốn từ parameter." }
+      ],
+      "correctOptionId": "db08-q05-c",
+      "explanations": {
+        "db08-q05-a": "Parameter là giá trị, không phải SQL identifier như tên cột.",
+        "db08-q05-b": "Kiểm tra chỉ gồm chữ cái không chứng minh identifier tùy ý là cấu trúc được cho phép.",
+        "db08-q05-c": "Allow-list giữ cấu trúc truy vấn cố định nhưng cho người dùng chọn giữa các hành vi hỗ trợ.",
+        "db08-q05-d": "SQL không diễn giải giá trị đã bind thành tên cột."
+      }
+    },
+    {
+      "id": "db08-q06",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "Truy vấn tiến độ riêng tư nên cưỡng chế quyền sở hữu hàng ở đâu?",
+      "options": [
+        { "id": "db08-q06-a", "text": "Chỉ trong nút mở trang tiến độ." },
+        {
+          "id": "db08-q06-b",
+          "text": "Trong predicate database, dùng principal hiện tại đã được server xác thực, ở mỗi request được bảo vệ."
+        },
+        { "id": "db08-q06-c", "text": "Chỉ ở phía trình duyệt sau khi đã tải mọi hàng về." },
+        { "id": "db08-q06-d", "text": "Không cần ở đâu nếu mã tiến độ khó đoán." }
+      ],
+      "correctOptionId": "db08-q06-b",
+      "explanations": {
+        "db08-q06-a": "Ẩn hoặc disable control không phải kiểm tra authorization cho một request.",
+        "db08-q06-b": "Truy vấn giới hạn dữ liệu trước khi trả về, dùng principal đáng tin ở mỗi request.",
+        "db08-q06-c": "Lọc ở client làm lộ dữ liệu trước khi kiểm tra và không thể cưỡng chế quyền phía server.",
+        "db08-q06-d": "ID khó đoán không thay thế quyết định truy cập rõ ràng."
+      }
+    }
+  ]
+}

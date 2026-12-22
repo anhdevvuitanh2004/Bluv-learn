@@ -1,0 +1,68 @@
+{
+  "id": "testing-06-e2e-journeys-localization-and-accessibility",
+  "lessonId": "06-e2e-journeys-localization-and-accessibility",
+  "questions": [
+    {
+      "id": "testing-06-q01",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "knowledge",
+      "prompt": "Why prefer a role-and-name locator for an E2E button action?",
+      "options": [
+        {
+          "id": "testing-06-q01-a",
+          "text": "It guarantees the entire site is accessible."
+        },
+        {
+          "id": "testing-06-q01-b",
+          "text": "It describes the control from the user’s accessible view."
+        },
+        {
+          "id": "testing-06-q01-c",
+          "text": "It avoids checking the result."
+        },
+        {
+          "id": "testing-06-q01-d",
+          "text": "It makes every locator unique automatically."
+        }
+      ],
+      "correctOptionId": "testing-06-q01-b",
+      "explanations": {
+        "testing-06-q01-a": "A role-and-name locator identifies one control from an accessible interface; it cannot establish accessibility across the whole site.",
+        "testing-06-q01-b": "A role/name locator expresses which user-facing control the test intends to use.",
+        "testing-06-q01-c": "The locator finds the button, but a separate assertion is needed to check the result of activating it.",
+        "testing-06-q01-d": "A page can contain several buttons with the same role and name; the test must still scope or count matches."
+      }
+    },
+    {
+      "id": "testing-06-q02",
+      "lessonId": "06-e2e-journeys-localization-and-accessibility",
+      "type": "scenario",
+      "prompt": "A locale-switch journey must verify keyboard use and state continuity. Which evidence is strongest?",
+      "options": [
+        {
+          "id": "testing-06-q02-a",
+          "text": "A screenshot of the page after a mouse click."
+        },
+        {
+          "id": "testing-06-q02-b",
+          "text": "An automated scan score alone."
+        },
+        {
+          "id": "testing-06-q02-c",
+          "text": "A test that checks only translated heading text."
+        },
+        {
+          "id": "testing-06-q02-d",
+          "text": "Recorded focus/actions, route and language attributes, and the same saved lesson state after switching."
+        }
+      ],
+      "correctOptionId": "testing-06-q02-d",
+      "explanations": {
+        "testing-06-q02-a": "A mouse screenshot shows one rendered state, but it does not record keyboard focus or whether lesson state survived the switch.",
+        "testing-06-q02-b": "An automated scan checks selected rules; its score alone does not show the keyboard journey or saved-state continuity.",
+        "testing-06-q02-c": "A translated heading confirms visible copy only; it does not check keyboard actions, route language, or preserved progress.",
+        "testing-06-q02-d": "This set checks the actual keyboard journey and verifies both locale metadata and persisted state."
+      }
+    }
+  ]
+}

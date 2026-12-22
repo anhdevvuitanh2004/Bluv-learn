@@ -1,0 +1,18 @@
+{
+  "id": "working-with-ai-agents",
+  "slug": "working-with-ai-agents",
+  "order": 3,
+  "level": "beginner",
+  "prerequisites": ["testing"],
+  "status": "draft",
+  "lessons": [
+    "01-capabilities-and-limits",
+    "02-context-and-task-specifications",
+    "03-plans-and-acceptance-criteria",
+    "04-repository-instructions-and-least-privilege",
+    "05-delegation-and-parallel-boundaries",
+    "06-verification-tests-and-diff-review",
+    "07-untrusted-input-prompt-injection-and-sensitive-data",
+    "08-debugging-and-evidence-handoff"
+  ]
+}

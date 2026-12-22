@@ -1,0 +1,71 @@
+---
+title: "E2E journeys, localization, and accessibility"
+summary: "Verify a representative browser journey across locales and through keyboard interaction."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["02-requirements-to-cases-and-boundaries", "03-unit-tests", "04-integration-tests", "05-fixtures-test-doubles-and-determinism"]
+tags: ["testing", "playwright", "localization", "accessibility"]
+lastVerified: "2026-12-17"
+sources: ["https://playwright.dev/docs/writing-tests", "https://playwright.dev/docs/locators", "https://playwright.dev/docs/test-assertions", "https://playwright.dev/docs/api/class-keyboard", "https://playwright.dev/docs/accessibility-testing", "https://www.w3.org/TR/2023/REC-WCAG22-20231005/#keyboard"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can define a representative end-to-end (E2E) journey, use accessible role/name locators and retrying assertions, check locale continuity, and inspect keyboard operation without treating an automated scan as complete accessibility proof. This is lesson 6 of 7; it combines the earlier test-design and fixture skills in a browser.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+An E2E test follows selected user-visible behavior across several integrated layers. Because the path is broad, choose one meaningful journey and a controlled fixture rather than trying to test every detail in the browser. A test that reaches a page does not prove all data paths, error conditions, or locales.
+
+Prefer locators based on a user's accessible view—role and name for buttons, links, headings, and fields—because they describe the control being exercised. Avoid selecting fragile layout classes when the test is asking whether a learner can activate “Mark complete.” Playwright's web-first assertions retry until the observed condition matches or times out; this is more reliable than checking a one-time snapshot immediately after an asynchronous action.
+
+Localization requires explicit checks: route locale, document language, localized visible text, and any language-specific fallback content. Accessibility also requires explicit interaction checks. WCAG 2.2 Success Criterion 2.1.1 requires all functionality to be operable through a keyboard interface without specific timing for individual keystrokes, except where the underlying function requires input that depends on the path of movement rather than only its start and end points. A scan can surface rule-based findings but cannot replace testing the actual path, focus order, names, and escape from interactive controls.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Use a temporary one-lesson fixture with completion initially empty. In English, tab from the overview link to the lesson, activate it with Enter, move focus to the named completion button, activate it, and verify the completion status. Then switch language to Vietnamese while preserving the same lesson route and completion. Check the route starts with `/vi/`, `document.documentElement.lang` is `vi`, the visible completion label is localized, and focus remains on a meaningful location after navigation.
+
+This journey can reveal problems that a unit test cannot, such as a visible control with no accessible name or a locale switch that drops the current lesson. It does not prove all pages are keyboard accessible; it covers the selected path and must be complemented by further review.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete starting input, no environment required
+
+This is a complete paper journey, not a browser run. No browser fixture, account, command, or external data is required; the routes below are synthetic values in the exercise, not links to app pages.
+
+**Complete starting input:** the selected content identity is `book=sample-book`, `lesson=sample-lesson`; progress starts `complete=false`. The English fixture has route locale `/en/`, `document.lang=en`, article heading `Sample lesson`, button `Mark complete`, status `Not complete`, and locale link `Tiếng Việt`. Its expected keyboard sequence is Tab to the lesson link, Enter, Tab to Mark complete, Space, then Tab to Tiếng Việt. After activation, status is `Complete`. The Vietnamese fixture uses `/vi/`, `document.lang=vi`, heading `Bài học mẫu`, button `Hoàn tất bài học`, status `Đã hoàn thành`, and preserves the same content identity and completed progress. After locale navigation, expected focus is the main heading; a synthetic automated scan reports zero findings in both locales.
+
+1. Put the fixture facts into a two-column English/Vietnamese journey sheet.
+2. Trace the keyboard sequence and state the expected status after each action.
+3. Compare the locale segment, document language, heading, control name, content identity, completion state, and focus destination after switching.
+4. Explain why the zero-finding scan does not cancel a manually observed keyboard failure.
+
+**Checkable output:** both locale rows retain `sample-book/sample-lesson` and `complete=true`; each route segment matches its document language; the named button can be reached and activated by keyboard; focus lands on the main heading after navigation; scan output is recorded as zero findings but is not called a conformance audit. The lab passes only if the journey sheet contains all these expected values and keeps manual keyboard evidence separate. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **The test clicks by pointer only.** Replay the path using the keyboard and record focus movement.
+- **A text locator matches the wrong locale or duplicate control.** Use a role/name locator scoped to the intended section and confirm the accessible name.
+- **A one-time visibility check races rendering.** Use the runner's retrying assertion for the expected visible state; avoid arbitrary sleeps.
+- **An automated scan is called complete proof.** Record keyboard behavior and manual review separately; a scan covers only its rules and rendered state.
+- **Switching locale loses the current page.** Compare route and state before and after, isolate route handling from persistence, then reset only the test fixture.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+Your sheet should let another tester replay the same journey and see the route, focus, language, and completion evidence. E2E verifies a selected user journey; keyboard and locale coverage must be designed into that journey.
+
+Transfer: choose a sign-in or profile journey and list one route assertion, one keyboard action, one accessible-name assertion, and one state assertion for each locale.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may rely only on text, omit keyboard operation, treat an axe report as comprehensive proof, or mistake a translated label for correct route state. Review the focus sequence, role/name locators, route and language attributes, state persistence, and the limits of automated checks.
+
+Sample prompt/spec:
+
+> Review this E2E journey for locale continuity and keyboard access. List concrete route, document-language, focus, accessible-name, and state observations; separate automated scan results from manual checks; identify what remains untested.
+
+<h2 id="sources">Sources</h2>
+
+- [Playwright: Writing Tests](https://playwright.dev/docs/writing-tests), [Locators](https://playwright.dev/docs/locators), and [Assertions](https://playwright.dev/docs/test-assertions) — test structure, user-facing locators, and retrying assertions. Project dependency: Playwright 1.65.2.
+- [Playwright: Keyboard API](https://playwright.dev/docs/api/class-keyboard) and [Accessibility Testing](https://playwright.dev/docs/accessibility-testing) — keyboard control and automated accessibility checks.
+- [W3C WCAG 2.2, Success Criterion 2.1.1 Keyboard](https://www.w3.org/TR/2023/REC-WCAG22-20231005/#keyboard) — keyboard operability criterion.

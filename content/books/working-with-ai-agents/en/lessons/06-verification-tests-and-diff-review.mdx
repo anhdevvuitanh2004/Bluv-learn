@@ -1,0 +1,85 @@
+---
+title: "Verification, tests, and diff review"
+summary: "Check each reported command against output and inspect the complete change for correctness and scope."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["03-plans-and-acceptance-criteria", "04-repository-instructions-and-least-privilege", "05-delegation-and-parallel-boundaries", "03-unit-tests"]
+tags: ["ai-agents", "verification", "git", "tests"]
+lastVerified: "2026-12-17"
+sources: ["https://git-scm.com/docs/git-diff", "https://csrc.nist.gov/pubs/sp/800/218/final", "https://vitest.dev/guide/learn/writing-tests"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can verify a report against exact command evidence, inspect the complete diff against scope, and explain what passing tests do and do not establish. This is lesson 6 of 8; it combines planning, delegation, and Testing lessons 1–3 before handoff.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A verification claim is complete only when tied to the exact command, environment, exit status, and relevant output. “Tests pass” without command or output is an unverified statement. A recorded command that ran in a different checkout or environment may not support the current change; state that difference.
+
+Tests and diff review answer different questions. A test checks selected behavior through its assertions. A diff review checks the full change for scope, accidental edits, missing files, and contract consistency. Green tests cannot detect every unrelated file or prove untested requirements. A clean diff does not prove runtime behavior. Use acceptance criteria to connect each claim to the evidence that could support it.
+
+Review all changed paths, including untracked files, before handoff. Git can compare the working tree with the index or a chosen commit; choose the comparison that matches the review question. Inspect the command's exact output and do not summarize a planned check as an executed one.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A task allows `src/progress.ts` and its focused test. The agent report says “full suite passed” but includes no command output. The diff also contains `notes.txt`, which is outside scope.
+
+First inspect the complete file inventory and mark `notes.txt` as out of scope. Then run only the safe focused check authorized by the task in the provided sandbox. Record the command, exit code, and output. The full-suite claim remains unverified because the report provides no evidence and the focused run does not equal a full run. Ask for a bounded correction to the extra file and an accurate report; do not expand permissions or run external commands to fill the gap.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+**Paper exercise — synthetic evidence only; do not run these commands.** The paths, report, and output below are a fictional review packet, not a real test result.
+
+Task card: only `src/progress.ts` and `tests/progress.test.ts` may change. Network and production access are forbidden.
+
+Synthetic diff inventory:
+
+```text
+M src/progress.ts
+M tests/progress.test.ts
+?? notes.txt
+```
+
+The report says, “The full suite passed.” Its only attached evidence is:
+
+```text
+Command: pnpm exec vitest run tests/progress.test.ts
+Exit code: 0
+Output: 1 test file passed; 3 tests passed
+```
+
+This transcript is supplied as sample evidence for the exercise; it was not executed and says nothing about a real repository.
+
+1. Compare all three paths with the task card and mark `notes.txt` as outside scope.
+2. Classify the “full suite passed” claim using only the attached focused-test transcript.
+3. Write a handoff with the exact command, exit code, observed result, extra path, and unresolved full-suite status. Do not delete or approve `notes.txt` yourself.
+
+**Artifact:** a one-row evidence table and a path-scope disposition. Expected result: `src/progress.ts` and `tests/progress.test.ts` are in scope; `notes.txt` needs an authorized disposition; the focused test passed (one file, three tests); the full-suite claim remains unverified. It passes only if the handoff keeps those four facts separate and does not present the synthetic transcript as a real run.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **A summary is trusted without output.** Mark the claim unverified and ask for the exact command and result.
+- **Only tracked changes are reviewed.** Include untracked files and compare the complete inventory to scope.
+- **A focused test is called a full suite.** Correct the report and run the broader command only if the task authorizes it.
+- **A different environment is treated as identical.** Record versions and configuration; do not claim equivalence without evidence.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+The review passes when every claim maps to evidence, every changed path is dispositioned, and unresolved checks remain visible. Verification is a combination of behavior evidence and artifact review, not a slogan.
+
+Transfer: review a dependency update whose tests pass but whose diff includes unrelated files. State which evidence supports behavior and which finding is about scope.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may report a command it did not run, omit untracked changes, or equate green tests with complete correctness. Compare the report with raw output and inspect the complete diff before approving a handoff.
+
+Sample prompt/spec:
+
+> Review only this task, exact output, and complete diff. List each claim with its evidence, inspect every changed and untracked path, and label missing evidence without inferring success. Do not execute external or destructive commands.
+
+<h2 id="sources">Sources</h2>
+
+- [Git: git-diff documentation](https://git-scm.com/docs/git-diff) — comparison between working tree, index, commits, and named paths.
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — verification and review practices.
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — test declarations and assertion scope.

@@ -1,0 +1,69 @@
+---
+title: "Fixtures, test doubles, and determinism"
+summary: "Control time and shared state deliberately, and understand what a test double cannot prove."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["03-unit-tests", "04-integration-tests"]
+tags: ["testing", "fixtures", "determinism", "vitest"]
+lastVerified: "2026-12-17"
+sources: ["https://vitest.dev/guide/mocking/timers", "https://vitest.dev/api/vi.html", "https://vitest.dev/guide/learn/setup-teardown"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can identify uncontrolled time and shared-state inputs, choose a fixture or test double that matches the question, and restore global test state safely. This is lesson 5 of 7; it applies the unit and integration boundaries from lessons 3–4 before browser-level testing.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A fixture is the known context in which a test runs: records, clock, configuration, or browser state. A test double replaces a collaborator. A stub supplies a response; a fake may implement simplified behavior; a mock often records interactions. These are useful when the real collaborator is irrelevant or costly, but their fidelity is limited. A fake clock can show how a rule responds to chosen times; it does not prove the operating system clock or an external scheduler behaves correctly.
+
+Determinism means the same controlled inputs produce the same observable result. Time, randomness, shared mutable records, execution order, network access, and environment variables can break this expectation. Identify each dependency rather than adding arbitrary sleeps. A wait may hide a race without controlling its cause.
+
+When a test uses global fake timers or replaces a global value, restore it even if an assertion fails. Vitest provides setup/teardown hooks and fake-timer APIs; choose the smallest scope, then put cleanup in `afterEach` or a guaranteed test cleanup. If a test needs only a deadline value, an injected clock can be simpler and more local than changing global time.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A deadline policy says a submission is accepted before 12:00:00 and rejected at or after 12:00:00. A flaky test reads the wall clock: one run begins a fraction before noon and another after. Its result changes without a code change.
+
+First identify the question: the eligibility rule at a deadline. Supply an explicit clock value instead of waiting for real time. Check 11:59:59 as accepted, 12:00:00 as rejected, and 12:00:01 as rejected. Separately, a second test mutates a shared `progress` object and leaves it complete. A later test then begins with the wrong state. Reset that object in setup or allocate a fresh object per test. Clock control and fixture isolation address two different sources of variation.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete starting input, no environment required
+
+This is a complete paper lab, not a Vitest run. No timer fixture, setup file, command, or external data is required.
+
+**Complete starting input:** the deadline is `12:00:00`; a submission is accepted before it and rejected at or after it. The observations are `11:59:59`, `12:00:00`, and `12:00:01`. Shared progress record `P1` starts as `complete=false`. Test `starts incomplete` reads that value; test `saves completion` changes it to `true` and has no cleanup in the defective variant. A separate test switches global timers to fake time but fails to restore them; the next test expects its real one-second timer callback, does not advance fake time, and observes `pending` instead of `called`.
+
+1. Calculate the three deadline outcomes from the written rule.
+2. Fill the P1 results for both orders: `starts incomplete` then `saves completion`, and the reverse. Identify which assertion fails without reset.
+3. Explain why the timer case reports `pending` when fake time is still active and what cleanup action restores the intended condition.
+4. Show one fresh `P1` before each test and record which external behavior remains untested by this paper model.
+
+**Checkable output:** deadline results are `11:59:59=accepted`, `12:00:00=rejected`, and `12:00:01=rejected`; without reset, `saves completion` followed by `starts incomplete` makes the latter observe `true` instead of `false`; the timer leak leaves the callback `pending` until fake time is advanced. With a fresh `P1` per test and timer restoration, both orders begin from `false` and the real-timer case uses its stated clock. The table passes when it names the failing assertion and the two independent cleanup actions. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **A sleep is added until the test passes.** Record the uncontrolled dependency and control it at the seam; a delay does not guarantee a stable condition.
+- **Fake timers leak into another test.** Add reliable teardown and rerun the neighboring test alone and after this one.
+- **A shared object begins in a prior test's state.** Compare its before/after values; create a fresh fixture or reset only the owned fields.
+- **A fake is treated as proof of a real integration.** Name the boundary the fake omits and add a separate real-boundary check where required.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+The report passes when time, mutable state, and cleanup are explicit and the focused test is stable across repeated and reversed order. Choose doubles to answer a specific question, not to make every test pretend to be production.
+
+Transfer: for a randomized recommendation, decide whether to inject a deterministic seed or a chooser function. State which behavior the test checks and which real randomness property it does not establish.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may add a sleep, freeze global time without restoration, or call a fake a real database test. Ask for an inventory of nondeterministic inputs, the control seam, cleanup proof, and the boundary left untested.
+
+Sample prompt/spec:
+
+> Diagnose this complete paper scenario from its clock and fixture facts. Propose one controlled seam, a cleanup assertion, and the separate integration evidence that remains necessary. Do not add sleeps.
+
+<h2 id="sources">Sources</h2>
+
+- [Vitest: Timers](https://vitest.dev/guide/mocking/timers) and [Vitest `vi` API](https://vitest.dev/api/vi.html) — fake timers and mocked system time. Project dependency: Vitest 5.1.2.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — lifecycle hooks used to isolate and restore fixture state.

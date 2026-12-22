@@ -1,0 +1,122 @@
+---
+title: "Migrations and compatibility"
+summary: "Plan schema and data changes across overlapping application versions, verify each intermediate state, and choose a truthful rollback point."
+level: "beginner"
+estimatedMinutes: 55
+prerequisites: ["02-modeling-keys-and-constraints", "06-transactions-and-concurrency"]
+tags: ["database", "migrations", "compatibility", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/sql-altertable.html", "https://www.postgresql.org/docs/18/explicit-locking.html", "https://orm.drizzle.team/docs/migrations", "https://docs.gitlab.com/development/multi_version_compatibility/"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can plan an additive schema change while old and new application versions overlap. You can separate schema expansion, data backfill, application rollout, validation, and contraction; build a compatibility matrix for each intermediate state; identify a safe stop or code rollback point; and explain why reverting application code does not automatically undo database changes.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A migration is a versioned change to the database contract that application versions use. Treat the work as a coordinated sequence of schema changes, application behavior, data movement, and checks—not as one SQL file that is safe because it ran once. During a rolling deployment, an older application version can still be reading or writing while a newer version is starting. Your design must account for the combinations that actually coexist.
+
+The expand, migrate, contract pattern is one way to reason about that overlap:
+
+- **Expand:** add a compatible structure or behavior while existing code continues to work. For example, add a nullable course slug while the old application still reads and writes course titles.
+- **Migrate:** deploy code that can operate against the expanded schema, move or backfill existing data, and check the result. Keep the new code compatible with any old version that is still active. If an old writer can create rows without the new value, do not declare the backfill complete while that writer remains.
+- **Contract:** remove a compatibility path or enforce a stricter invariant only after no active or approved rollback version depends on the old shape. A NOT NULL constraint on a new field, for example, can break old code that inserts rows without that field.
+
+This is a planning model, not a guarantee that every rollout is outage-free. GitLab documents expand, migrate, and contract as guidance for its own multi-version deployments. The safe sequence for another system depends on its deployment model, code paths, data, and database operations. State the versions and intermediate states you are supporting instead of claiming universal zero downtime.
+
+Keep the concerns separate. A schema change may add a column, but it does not decide how existing rows receive values. A backfill may populate rows, but it does not prove that concurrent old writers have stopped creating incomplete rows. Application code may tolerate a missing value, but that does not prove every response or write path has migrated. Each stage needs a check that matches its own claim.
+
+PostgreSQL's ALTER TABLE forms do not all have the same lock behavior. PostgreSQL 18 says ACCESS EXCLUSIVE is the default unless a particular form states otherwise; the required lock and work can vary by subcommand. Adding or validating a constraint, changing a column, and dropping a column are not interchangeable operations. Before scheduling a real migration, inspect the exact operation and server version, assess its scan and lock behavior on representative data, and define how to observe or stop it safely. A migration tool does not remove those database properties.
+
+The project currently pins drizzle-orm 0.45.4 and drizzle-kit 0.31.11. The current online Drizzle migration guide is unversioned and describes a code-first workflow that can generate SQL migrations and apply them. For a real project change, inspect the locked CLI, project configuration, and generated SQL; do not assume that a current online guide is a specification for every pinned version. In this lesson's paper exercise, no migration command or shared database is run.
+
+Rollback also has layers. Reverting application code can be safe while the database remains in a backward-compatible expanded state. That code rollback does not undo a completed backfill or restore deleted data. After a contract step, the old application may no longer be compatible at all. Plan the database recovery path, data retention, and application rollback separately; do not label a destructive change reversible just because a down migration can be written.
+
+<h2 id="contextual-worked-example">Worked example: add a stable course slug</h2>
+
+An existing course table has an ID and title. Version N reads and writes titles and does not know about slugs. The product wants a stable slug for links. The supplied rows are:
+
+| Course ID | Title | Slug before the change |
+| --- | --- | --- |
+| C1 | Intro to SQL | none |
+| C2 | Intro to SQL | none |
+| C3 | Backup basics | none |
+
+The duplicate title means that “lowercase the title and replace spaces” is not a complete backfill rule. For this exercise, the product supplies a deterministic tie-breaker by course ID: C1 gets intro-to-sql, C2 gets intro-to-sql-2, and C3 gets backup-basics. In a real product, slug semantics, uniqueness, and changes to titles are product decisions; do not invent them inside a migration.
+
+Version N+1 is written to handle a nullable slug during the rollout. It can display the title while a slug is absent and writes a stable slug for new courses. Version N may continue to run during the first expanded state, but it can still create rows with no slug. The contract must wait until those old writers are gone and the missing rows have been backfilled and checked.
+
+| Database state | Version N | Version N+1 | What the state means |
+| --- | --- | --- | --- |
+| A: no slug column | supported | not yet deployed | The original schema and code agree. |
+| B1: nullable slug, old rows not fully migrated | supported; it ignores the new column | supported; it tolerates a null slug | Expansion allows both versions, but old writers can still produce null values. |
+| B2: nullable slug, all three rows have validated unique slugs, old writers retired | read-compatible, but do not rely on it to create complete new rows | supported | The backfill and active writer set have been checked. |
+| C: slug is required | incompatible if it inserts without a slug | supported if all write paths supply a valid slug | This is the contract state; do not enter it while an old writer or rollback candidate still depends on B. |
+
+The matrix reveals the order. Add the nullable column first. Deploy N+1 only after the schema it needs exists. Keep the field nullable while N may still write. Retire N, finish the backfill, and verify the rule before enforcing it. If deployment needs to roll back to N while the database is still at B, that is a planned compatibility path. After C, returning to N is not safe without a separate schema or code recovery step.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+This is a paper exercise. Do not connect to or alter a shared database. Use the three course rows above and two release cards:
+
+- **Version N:** reads and writes title; does not know about slug.
+- **Version N+1:** reads title when slug is null, uses a stable slug when present, and writes a slug for every new course.
+
+Create a one-page rollout plan and a compatibility matrix. Complete these steps:
+
+1. **Define the value rule.** Assign the supplied slugs to C1, C2, and C3. State why duplicate titles require a deterministic collision rule and who owns that product decision.
+2. **List intermediate schema states.** Include A with no slug, B1 with a nullable slug and incomplete data, B2 with every current row backfilled and checked, and C with the new required-value rule.
+3. **Mark each application version against each state.** For every cell, say supported, unsupported, or supported only with a stated condition. Explain why N+1 must tolerate null in B1 and why N may still create null rows there.
+4. **Order the rollout.** Place schema expansion, N+1 deployment, removal of N writers, backfill, uniqueness/non-null validation, and contract in an order that leaves every active version compatible. Do not backfill once and declare success while N can still create incomplete rows.
+5. **Choose stop and recovery points.** Mark the last state where application code can safely return to N. Explain why that does not reverse the database backfill and why state C needs a different recovery plan.
+6. **Check the database operation.** Name the exact PostgreSQL contract operation, `ALTER TABLE course ALTER COLUMN slug SET NOT NULL;`, and record that its lock/scan behavior must be verified against the actual PostgreSQL version and data before scheduling. The paper exercise does not ask you to run it.
+
+**Artifact:** the state-transition sequence, four-row compatibility matrix, row-to-slug mapping, and one stop/recovery note.
+
+**Pass condition:** all three rows receive a non-empty unique slug under the supplied rule; no active old writer can create a missing slug when the invariant is enforced; every intermediate version/schema pair has an explicit compatibility decision; and the rollback note does not claim to undo backfilled data.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+One valid plan is:
+
+| Stage | Schema and data | Active application versions | Check before continuing |
+| --- | --- | --- | --- |
+| Start | A: no slug column | N | Confirm the existing title behavior and current row count of three. |
+| Expand | B1: nullable slug | N, then N and N+1 during rollout | N+1 tolerates null; confirm old N remains able to read and write. |
+| Migrate | B1 becomes B2 after old N writers stop and the three supplied slugs are backfilled | N+1 only for new writes | Confirm exactly three rows, all slugs present, and no duplicates under the product rule. |
+| Contract | C: slug is required | N+1 only | Confirm all active and rollback candidates can supply slug before enforcing the rule. |
+
+Expected row mapping: C1 → intro-to-sql; C2 → intro-to-sql-2; C3 → backup-basics. A rollback from B1 or B2 to version N is compatible only while the schema still permits N's writes. It leaves the schema and completed backfill in place. State C is not compatible with N's old insert behavior.
+
+The contract operation is `ALTER TABLE course ALTER COLUMN slug SET NOT NULL;`. Before scheduling it, record the target PostgreSQL version and review its lock and scan behavior against representative data. The contract gate passes only if, after version N writers are retired, `SELECT count(*) FROM course WHERE slug IS NULL;` returns `0`, and every active or rollback version supplies a slug. This is still a paper plan; do not run the SQL here. The evidence must show that each transition preserves the promised behavior for versions still active and that contract starts only after the old write path is gone.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and safe recovery</h2>
+
+- **Symptom:** an old application insert fails after deployment. **Likely cause:** the new field became required before old writers were retired. **Diagnose:** identify the active version and the exact schema state when the write failed. **Recover:** keep or restore the nullable expanded state, restore a compatible application path, and delay contraction until the writer inventory is complete.
+- **Symptom:** rows are missing the new value after a “successful” backfill. **Likely cause:** an old writer remained active or the backfill did not cover every row. **Diagnose:** compare total rows, missing-value rows, and writes made during the migration window. **Recover:** stop or account for old writers, rerun an idempotent backfill plan, and repeat the full validation before contract.
+- **Symptom:** two rows receive the same slug. **Likely cause:** the mapping rule did not define collision behavior. **Diagnose:** group the proposed values by slug and inspect duplicate groups. **Recover:** ask the product owner to choose a stable, deterministic uniqueness rule; do not silently change identity while migrating.
+- **Symptom:** a migration blocks reads or writes longer than expected. **Likely cause:** the selected ALTER TABLE form takes a stronger lock or scans more data than assumed. **Diagnose:** check the exact PostgreSQL version, subcommand, plan, table size, and current lock activity. **Recover:** stop further rollout steps, use the agreed operational abort procedure, and redesign the migration around measured lock and validation behavior.
+- **Symptom:** a code rollback appears to succeed but the data does not return to its previous state. **Likely cause:** application rollback was confused with database rollback. **Diagnose:** list schema and data changes separately from the code version. **Recover:** preserve the expanded compatible state, use a reviewed data-recovery plan if data must be restored, and do not drop the new field to imitate a complete rollback.
+- **Symptom:** a team says expand-and-contract guarantees zero downtime. **Likely cause:** one organization's deployment pattern was treated as a universal property. **Diagnose:** map the actual deployment overlap, database lock, data migration, and failure behavior. **Recover:** state only the compatibility cases that were designed and tested; document any maintenance window or remaining outage risk.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+Schema evolution is a sequence of compatible states, not just a migration file. Expand so old behavior still works, migrate code and data while checking each intermediate state, and contract only when old writers and rollback candidates no longer need the previous shape. Treat schema locks, data recovery, and code rollback as separate decisions.
+
+Transfer: choose one field your application may add next. Write the old and new application versions, every intermediate schema, a backfill check, and the first point where the old version is no longer safe. If any cell in your matrix is unknown, the rollout plan is not ready to contract.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+**Likely agent mistakes:** an agent may propose rename or drop as the first step, omit an old writer from the matrix, assume a down migration restores data, treat one GitLab example as a universal guarantee, or claim an ALTER TABLE operation is lock-free without checking the exact PostgreSQL form.
+
+**Review:** require the agent to list version N and N+1 against every schema/data state; identify when old inserts stop; state the deterministic backfill and its checks; cite the selected PostgreSQL subform and version; and distinguish code rollback, schema rollback, and data recovery. Challenge any “zero downtime” claim that lacks deployment-specific evidence.
+
+**Sample prompt/spec:** “Plan the supplied course slug change across app versions N and N+1. Return the A/B/C schema states, a compatibility matrix, a deterministic mapping for all three rows, the backfill and validation checks, the last safe code rollback point, and the contract gate. Cite the exact PostgreSQL operation whose lock behavior needs review. Do not claim the application rollback reverses database data or that this pattern universally guarantees zero downtime.”
+
+<h2 id="sources">Sources</h2>
+
+- PostgreSQL 18, [ALTER TABLE](https://www.postgresql.org/docs/18/sql-altertable.html): lock mode and work vary by subform; ACCESS EXCLUSIVE is the default unless a form explicitly states otherwise.
+- PostgreSQL 18, [Explicit Locking](https://www.postgresql.org/docs/18/explicit-locking.html): lock modes and conflicts.
+- Drizzle ORM, [Migration Guide](https://orm.drizzle.team/docs/migrations): the current unversioned guide describes code-first generation and application of SQL migrations. The project locally pins drizzle-orm 0.45.4 and drizzle-kit 0.31.11; inspect that CLI and configuration for actual project changes.
+- GitLab, [Backwards compatibility across updates](https://docs.gitlab.com/development/multi_version_compatibility/): an operational example of expand, migrate, and contract for GitLab's own multi-version deployment model, not a universal guarantee.

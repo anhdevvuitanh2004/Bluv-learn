@@ -9,6 +9,7 @@ import {
   quizSchema,
 } from '../src/modules/content/schemas.ts';
 import { validatePrerequisites } from '../src/modules/content/domain/prerequisites.ts';
+import { validateS1LessonSections } from '../src/modules/content/domain/lesson-sections.ts';
 
 export function duplicateJsonKeys(source) {
   let index = 0;
@@ -155,6 +156,19 @@ function validateAssessmentParity(english, vietnamese, path, errors) {
   }
 }
 
+function validateBookQuestionIds(assessment, path, directory, questionIds, errors) {
+  if (!assessment) return;
+  const relativePath = relative(directory, path).split(sep).join('/');
+  for (const question of assessment.questions) {
+    const previousPath = questionIds.get(question.id);
+    if (previousPath) {
+      errors.push(`${relativePath}: question id ${question.id} is already used in ${previousPath}.`);
+    } else {
+      questionIds.set(question.id, relativePath);
+    }
+  }
+}
+
 function validateFinalTestCoverage(finalTest, lessons, path, errors) {
   if (!finalTest) return;
   const counts = new Map(lessons.map((lesson) => [lesson, 0]));
@@ -226,6 +240,7 @@ async function validateBook(directory, errors, warnings, options) {
     if (metadata) addSchemaErrors(bookMetadataSchema, metadata, metadataPath, errors);
     const lessons = new Map();
     const quizzes = new Map();
+    const questionIds = new Map();
     for (const lessonId of manifest.lessons) {
       const lessonPath = join(localeRoot, 'lessons', `${lessonId}.mdx`);
       if (!(await isFile(lessonPath))) {
@@ -238,6 +253,12 @@ async function validateBook(directory, errors, warnings, options) {
       try {
         const source = await readFile(lessonPath, 'utf8');
         const parsed = parseFrontmatter(source);
+        if (manifest.slug === 'database') {
+          const relativeLessonPath = relative(directory, lessonPath).split(sep).join('/');
+          for (const sectionError of validateS1LessonSections(parsed.body)) {
+            errors.push(`${relativeLessonPath}: ${sectionError}`);
+          }
+        }
         const frontmatter = addSchemaErrors(lessonFrontmatterSchema, parsed.frontmatter, lessonPath, errors);
         lessons.set(lessonId, { ...parsed, frontmatter, source });
         if (locale === 'vi' && locales.en?.lessons.has(lessonId) && !frontmatter?.sourceHash) {
@@ -291,6 +312,7 @@ async function validateBook(directory, errors, warnings, options) {
             if (quiz.questions.some((question) => question.lessonId !== lessonId)) {
               errors.push(`${quizPath}: question lessonId must match the containing lesson.`);
             }
+            validateBookQuestionIds(quiz, quizPath, directory, questionIds, errors);
             if (
               quiz.questions.filter((question) => question.type === 'scenario').length / quiz.questions.length <
               0.3
@@ -313,6 +335,7 @@ async function validateBook(directory, errors, warnings, options) {
       const rawFinalTest = await parseJsonFile(finalTestPath, errors);
       if (rawFinalTest) {
         finalTest = addSchemaErrors(finalTestSchema, rawFinalTest, finalTestPath, errors);
+        validateBookQuestionIds(finalTest, finalTestPath, directory, questionIds, errors);
         validateFinalTestCoverage(finalTest, manifest.lessons, finalTestPath, errors);
       }
     } else if (publicationRequired) {
@@ -407,7 +430,7 @@ async function reportSymlinkedEntries(directory, errors) {
   return found;
 }
 
-async function validateUnlistedFiles(directory, manifest, errors) {
+export function contentFileAllowlistForManifest(manifest) {
   const allowedDirectories = new Set(['en', 'vi', 'en/lessons', 'en/quizzes', 'vi/lessons', 'vi/quizzes']);
   const allowedFiles = new Set(['book.json', 'resources.json']);
   for (const locale of ['en', 'vi']) {
@@ -419,6 +442,11 @@ async function validateUnlistedFiles(directory, manifest, errors) {
       allowedFiles.add(`${locale}/quizzes/${lessonId}.json`);
     }
   }
+  return { directories: allowedDirectories, files: allowedFiles };
+}
+
+async function validateUnlistedFiles(directory, manifest, errors) {
+  const { directories: allowedDirectories, files: allowedFiles } = contentFileAllowlistForManifest(manifest);
   async function visit(currentDirectory) {
     for (const entry of await readdir(currentDirectory, { withFileTypes: true })) {
       const absolutePath = join(currentDirectory, entry.name);
@@ -447,6 +475,8 @@ async function validateUnlistedFiles(directory, manifest, errors) {
   }
 }
 
+export { parseFrontmatter as parseContentLessonSource };
+
 export async function runContentValidation(rootPath, options = {}) {
   const errors = [];
   const warnings = [];
@@ -474,6 +504,7 @@ export async function runContentValidation(rootPath, options = {}) {
     return { errors: [`${rootPath}: content directory is missing.`], warnings };
   }
   const books = [];
+  const globalLessonIds = new Map();
   for (const entry of entries) {
     if (entry.startsWith('.')) continue;
     const directory = rootIsBook ? absoluteRoot : join(absoluteRoot, entry);
@@ -482,7 +513,18 @@ export async function runContentValidation(rootPath, options = {}) {
       continue;
     }
     const manifest = await validateBook(directory, errors, warnings, settings);
-    if (manifest) books.push(manifest);
+    if (manifest) {
+      const manifestPath = relative(settings.trustedRoot, join(directory, 'book.json')).split(sep).join('/');
+      for (const lessonId of manifest.lessons) {
+        const firstManifestPath = globalLessonIds.get(lessonId);
+        if (firstManifestPath) {
+          errors.push(`${manifestPath}: lesson id ${lessonId} is already used in ${firstManifestPath}.`);
+        } else {
+          globalLessonIds.set(lessonId, manifestPath);
+        }
+      }
+      books.push(manifest);
+    }
   }
   errors.push(...validatePrerequisites(books.map((book) => ({ id: book.id, prerequisites: book.prerequisites }))));
   return { errors, warnings };

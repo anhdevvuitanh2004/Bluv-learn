@@ -1,6 +1,10 @@
 export const requiredEnvironmentKeys = [
   'DATABASE_URL',
   'REDIS_URL',
+  'BETTER_AUTH_URL',
+  'BETTER_AUTH_SECRET',
+  'GITHUB_CLIENT_ID',
+  'GITHUB_CLIENT_SECRET',
   'NODE_ENV',
   'NODE_IMAGE',
   'POSTGRES_IMAGE',

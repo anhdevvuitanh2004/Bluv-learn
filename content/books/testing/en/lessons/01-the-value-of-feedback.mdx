@@ -1,0 +1,77 @@
+---
+title: "The value of feedback"
+summary: "Turn a product rule into a repeatable check, then learn what a passing or failing result actually tells you."
+level: "beginner"
+estimatedMinutes: 30
+prerequisites: ["none"]
+tags: ["testing", "feedback", "behavior"]
+lastVerified: "2026-12-17"
+sources: ["https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "https://vitest.dev/guide/learn/writing-tests"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end, you can describe a test as a checkable claim about behavior, explain the feedback loop, and state the limits of a passing result. This is lesson 1 of 7. No testing experience is required; you need only a short product rule.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A test starts with a rule someone cares about, supplies a known starting state, performs an action, and checks an observable result. For example: “A lesson is complete only after the learner chooses Mark complete.” The test is not the product rule itself; it is one executable observation that would reveal some ways the implementation could violate that rule.
+
+Think of a test as a small feedback loop: **claim → setup → action → observation → comparison**. A mismatch produces a useful signal only if the observation distinguishes correct behavior from the defect. If the test checks a private function call while the screen still marks the lesson complete on page load, it may pass while the learner-facing rule is broken.
+
+Feedback is valuable because it is repeatable and arrives near the change that may have caused a mismatch. A developer can run the same scenario after a change and compare the expected state with the observed state. Repeatability helps narrow the search; it does not prove every scenario is correct. A test that passes establishes only that its particular setup, action, and assertion passed in that run. It says nothing directly about untested routes, devices, locales, data, or failure modes.
+
+Testing and debugging are related but different. A test reveals a discrepancy. Debugging investigates its cause. A red test is not yet proof that product code is wrong: the setup, test expectation, or environment may also be wrong. Preserve the rule and inspect the evidence before changing either the test or implementation.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Start with the manual rule: opening a lesson leaves it incomplete; selecting the completion control marks it complete. A manual checklist might say:
+
+1. Reset the learner's progress to empty.
+2. Open the lesson and inspect the progress label.
+3. Choose Mark complete and inspect the label again.
+
+Translate each step into a test claim. The known fixture is an incomplete lesson. The action is page load. The first observation is that the status is “Not complete.” The next action is activating the named control, and the second observation is “Complete.” This pair is stronger than merely checking that a completion function was called: it observes the promised state.
+
+Now consider a seeded defect: the page marks completion during load. The first assertion should fail before the learner acts. If the test checks only the final state after clicking, both the correct page and the defective page may say “Complete,” so the assertion does not distinguish them. The solution is not to weaken the requirement; it is to observe the intermediate state the rule specifies.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete starting input, no environment required
+
+This is a complete paper lab. It uses only the synthetic facts below; there is no external scaffold, browser fixture, command, or cleanup step.
+
+**Complete starting input:** the product rule is “Opening lesson `L-1` does not complete it; only choosing Mark complete does.” The learner record starts as `L-1: complete=false`. The baseline behavior is: page load keeps `complete=false`; choosing Mark complete changes it to `true`. The seeded-defect behavior is: page load changes it to `true` before the learner acts.
+
+1. Write the observable claim for the state immediately after page load and for the state after Mark complete.
+2. Complete one row for the baseline and one for the seeded defect. Include the starting value, action, expected value, and observed value.
+3. Decide which row should be red and identify the earliest observation that distinguishes the defect.
+4. Explain why checking only the final value after Mark complete would fail to distinguish the two behaviors.
+
+**Checkable output:** baseline after load `false` → after action `true` (pass); seeded defect after load `true` when `false` was expected (fail before the action); restored baseline repeats `false` → `true` (pass). Your record succeeds only if the seeded defect fails at the before-action check. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Both variants pass.** The assertion may observe an implementation detail or only the final state. Compare the assertion with the product rule; add the missing before-action observation.
+- **Both cases fail.** Check that the starting value is `false` and that the claim is about the learner-visible state rather than an internal call.
+- **The result changes between runs.** Look for progress carried over from a previous run or a setup step that did not reset state. Reset only the disposable fixture, then rerun both variants.
+- **A red result is called a product defect immediately.** First compare the rule, setup, action, assertion, and environment. Change one cause at a time and preserve the original failure.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+Your record passes when it demonstrates a clear red/green distinction for the seeded behavior and ties each assertion to a visible rule. The feedback loop is only as useful as its setup and observation; a green result is evidence about the checked case, not a blanket guarantee.
+
+Transfer: choose one settings-page rule, such as “changing the display language updates the page language,” and write an observable check plus one defect that should make it fail.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may copy the code’s internal branch into an assertion, skip the defective variant, or describe a green run as proof of the whole feature. Review the rule, starting state, action, observation, and seeded defect separately. Confirm that a learner-visible state is checked before and after the action.
+
+Sample prompt/spec:
+
+> From this completion rule, propose one externally observable assertion, name its fixture and action, and describe a seeded defect that must make the test fail. State what a passing run does not prove.
+
+<h2 id="sources">Sources</h2>
+
+- [ISTQB Certified Tester Foundation Level Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) — testing fundamentals, feedback, and the distinction between testing and debugging.
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — test definitions, assertions, and runner output. Project dependency: Vitest 5.1.2.

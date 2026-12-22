@@ -1,10 +1,14 @@
-import { getTranslations } from 'next-intl/server';
+import Link from 'next/link';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 export default async function NotFoundPage() {
-  const t = await getTranslations('errors');
+  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
   return (
     <main className="site-shell">
-      <h1>{t('notFound')}</h1>
+      <h1>{t('errors.notFound')}</h1>
+      <p>
+        <Link href={`/${locale}`}>{t('navigation.home')}</Link>
+      </p>
     </main>
   );
 }

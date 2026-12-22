@@ -1,0 +1,9 @@
+{
+  "id": "s1-fixture-book-id",
+  "slug": "s1-fixture-book",
+  "order": 1,
+  "level": "beginner",
+  "prerequisites": [],
+  "status": "published",
+  "lessons": ["01-guest-progress"]
+}

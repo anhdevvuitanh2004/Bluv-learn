@@ -1,0 +1,243 @@
+---
+title: "Chỉ mục và kế hoạch truy vấn"
+summary: "Chọn chỉ mục theo bộ lọc thực tế, đọc kế hoạch PostgreSQL chọn và phân biệt bằng chứng đo được với lời hứa về tốc độ."
+level: "beginner"
+estimatedMinutes: 55
+prerequisites: ["03-filtering-sorting-and-joins", "04-aggregation"]
+tags: ["database", "indexes", "query-plans", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/indexes-intro.html", "https://www.postgresql.org/docs/18/indexes-types.html", "https://www.postgresql.org/docs/18/indexes-multicolumn.html", "https://www.postgresql.org/docs/18/indexes-examine.html", "https://www.postgresql.org/docs/18/using-explain.html", "https://www.postgresql.org/docs/18/sql-analyze.html"]
+sourceHash: "a5d87277e8688ffd8ff831ae51031d1c46c3c900fe33e4542efae79e5abd8921"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài này, bạn có thể giải thích chỉ mục bổ sung cấu trúc gì cho bảng và vì sao cấu trúc đó cũng có chi phí. Với một predicate WHERE cụ thể, bạn đề xuất được chỉ mục ứng viên và đọc được các node scan, filter, sort trong kế hoạch PostgreSQL. Bạn phân biệt được ước lượng của planner với số hàng quan sát được, kiểm tra truy vấn sau khi thêm chỉ mục vẫn trả cùng danh sách ID, và giải thích vì sao một thử nghiệm nhỏ không chứng minh được truy vấn sẽ nhanh hơn trong production.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hãy xem bảng là các dữ kiện được lưu, còn chỉ mục là một đường tra cứu riêng được duy trì thêm để tìm tới một số dữ kiện đó. Không có chỉ mục phù hợp thì sequential scan có thể đọc các hàng và giữ lại những hàng khớp truy vấn. B-tree là loại chỉ mục mặc định thông dụng của PostgreSQL; nó có thể hữu ích cho các predicate bằng nhau và khoảng giá trị được hỗ trợ. Chỉ mục không phải mệnh lệnh buộc truy vấn dùng một cách đọc cụ thể: planner ước lượng các kế hoạch khả thi cho chính truy vấn và dữ liệu đó rồi chọn kế hoạch mà nó dự đoán có chi phí thấp hơn.
+
+Lựa chọn này phụ thuộc số hàng khớp, phân bố giá trị, kích thước bảng và công việc cần thiết để đọc các hàng khớp. Đọc chỉ mục rồi truy cập các page của bảng có thể tốn kém hơn quét một bảng nhỏ một lần. Vì vậy, sau khi thêm chỉ mục mà kế hoạch vẫn dùng sequential scan có thể là kết quả hợp lý. Một chỉ mục có thể hữu ích cho truy vấn này nhưng không liên quan đến truy vấn khác trên cùng bảng.
+
+Chỉ mục cũng chiếm bộ nhớ lưu trữ và phải được đồng bộ khi hàng được chèn, cập nhật hoặc xóa. Trước khi thêm chỉ mục, hãy bắt đầu từ truy vấn thường gặp cùng filter, sort và các cột kết quả chính xác. Hỏi xem các toán tử có thể dùng chỉ mục và các cột đứng đầu có khớp predicate không. Sau đó kiểm tra kế hoạch và workload đại diện. Đừng tạo chỉ mục chỉ vì một tên cột thường xuất hiện, cũng đừng cho rằng càng nhiều chỉ mục càng tốt.
+
+Kế hoạch truy vấn là một cây. Đọc các scan node phía dưới trước, sau đó xem các node phía trên lọc, kết hợp hoặc sắp xếp hàng. Seq Scan đọc một bảng và có thể kèm Filter. Index Scan dùng chỉ mục để tìm hàng trong bảng. Bitmap Index Scan có thể tìm vị trí các hàng khớp để Bitmap Heap Scan truy cập; vẫn có thể cần thêm Sort. Đây là mô tả đường thực thi được chọn, tự nó không phải bảng điểm tốt/xấu.
+
+Cost và số hàng in bởi EXPLAIN là ước lượng mà planner sử dụng. Cost tính theo đơn vị nội bộ của planner, không phải mili giây. Số hàng ước tính là số mà một node dự kiến xuất ra, không nhất thiết là số nó đã đọc. Với EXPLAIN ANALYZE, PostgreSQL thực thi câu lệnh rồi báo số hàng và thông tin runtime quan sát được bên cạnh ước lượng. ANALYZE thu thập thống kê giúp planner ước lượng phân bố dữ liệu; các thống kê này là xấp xỉ. Thời gian của một lần chạy bị ảnh hưởng bởi trạng thái cache và overhead đo đạc; EXPLAIN ANALYZE cũng không tính việc gửi các hàng kết quả bình thường tới client.
+
+<h2 id="contextual-worked-example">Ví dụ có bối cảnh: tra cứu tiến độ người học</h2>
+
+Giả sử một trang hỗ trợ thường lấy các bản ghi tiến độ đã hoàn thành của một người học. Truy vấn là:
+
+~~~sql
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+~~~
+
+Hai predicate bằng nhau gợi ý một chỉ mục B-tree ứng viên trên user_id và state. Trước tiên, kiểm tra kế hoạch khi chưa có chỉ mục này. Trong fixture PostgreSQL 18.7 đã ghi nhận, planner chọn Seq Scan, kiểm tra predicate trên cả 1.000 hàng và loại 975 hàng không khớp. Sau đó nó sắp xếp 25 hàng còn lại theo id. Sau khi tạo chỉ mục ứng viên và thu thập lại thống kê, kế hoạch đã ghi nhận dùng Bitmap Index Scan và Bitmap Heap Scan, rồi vẫn Sort. Cả hai lần đều trả cùng 25 ID của bản ghi tiến độ. Trong fixture này, mỗi một trong năm bài đã hoàn thành có năm bản ghi tổng hợp của user 7, nên đây không phải 25 bài học riêng. Các trích đoạn ngắn sau giữ nguyên hình dạng kế hoạch, ước lượng và số hàng quan sát được trong lần chạy đó:
+
+~~~text
+Trước khi thêm chỉ mục ứng viên:
+Sort  (cost=22.58..22.64 rows=25 width=8) (actual rows=25.00 loops=1)
+  Sort Key: id
+  ->  Seq Scan on progress_demo
+        (cost=0.00..22.00 rows=25 width=8) (actual rows=25.00 loops=1)
+        Filter: ((user_id = 7) AND (state = 'completed'::text))
+        Rows Removed by Filter: 975
+
+Sau khi thêm chỉ mục ứng viên:
+Sort  (cost=12.36..12.42 rows=25 width=8) (actual rows=25.00 loops=1)
+  Sort Key: id
+  ->  Bitmap Heap Scan on progress_demo
+        (cost=4.41..11.78 rows=25 width=8) (actual rows=25.00 loops=1)
+        Recheck Cond: ((user_id = 7) AND (state = 'completed'::text))
+        ->  Bitmap Index Scan on progress_demo_user_state_idx
+              (cost=0.00..4.40 rows=25 width=0) (actual rows=25.00 loops=1)
+              Index Cond: ((user_id = 7) AND (state = 'completed'::text))
+~~~
+
+Đây là bằng chứng hữu ích cho đúng truy vấn và fixture đó: điều kiện chỉ mục khớp cả hai bộ lọc bằng nhau và planner chọn đường đi qua chỉ mục trong lần chạy này. Sort còn lại là hợp lý vì chỉ mục ứng viên đặt trên user_id và state, không phải id. Kế hoạch này vẫn không phải lời hứa về tốc độ nói chung. Nó không đại diện cho mọi kích thước bảng, phân bố giá trị, workload đồng thời, trạng thái cache hoặc tần suất ghi. Nếu lần chạy của bạn vẫn dùng sequential scan, hãy ghi lại như kết quả quan sát; đừng tắt lựa chọn của planner chỉ để ví dụ trông có vẻ thành công.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Dùng fixture PostgreSQL 18.7 cô lập bên dưới. Nó có đúng 1.000 bản ghi tiến độ tổng hợp cho 20 người học và 10 ID bài học. Mỗi người học có 50 bản ghi: 25 bản ghi completed trải trên năm ID bài học đã hoàn thành, mỗi bài có năm bản ghi. Bạn sẽ so sánh một filter theo người học/trạng thái trước và sau khi thêm chỉ mục. Sản phẩm cần nộp là hai lần chụp kế hoạch và cùng danh sách ID bản ghi tiến độ theo thứ tự ở cả hai lần.
+
+Chỉ khởi chạy image dùng một lần đã ghim. Container không có mạng và không công bố cổng. Nếu tên chính xác đã được dùng, hãy chọn hậu tố duy nhất khác rồi thay nhất quán; không dừng container mà bạn không tạo.
+
+File ID nằm trong một thư mục tạm duy nhất. Nếu có gián đoạn sau khi Docker tạo container nhưng trước khi shell nhận kết quả lệnh docker run, exit trap sẽ đọc ID đã ghi trong file đó và chỉ dừng đúng container ấy.
+
+PostgreSQL có thể cần vài giây để khởi tạo khi mới chạy. Chạy khối lệnh trong một shell riêng; khối này thử tối đa 15 lần, mỗi lần thăm dò và nghỉ một giây, tổng cộng khoảng 30 giây. Nó ghi lại ID chỉ khi docker run thành công, dùng đúng ID đó cho mọi lệnh tiếp theo và chỉ dừng ID này khi thoát bình thường, gặp lỗi hoặc bị ngắt. Nếu khởi động thất bại vì tên đã được dùng hoặc lý do khác, set -e sẽ thoát trước khi lệnh readiness, psql hay cleanup nào có thể chạm tới container đang tồn tại.
+
+~~~sh
+(
+  set -eu
+  container_name=bluv-db07-lab
+  run_dir=$(mktemp -d "${TMPDIR:-/tmp}/bluv-db07.XXXXXXXX")
+  cid_file="$run_dir/container-id"
+  printf 'Run directory %s\n' "$run_dir"
+  container_id=
+  cleanup() {
+    cleanup_id="$container_id"
+    if [ -f "$cid_file" ]; then
+      cleanup_id=$(cat "$cid_file")
+    fi
+    if [ -n "$cleanup_id" ] && docker inspect "$cleanup_id" >/dev/null 2>&1; then
+      docker stop "$cleanup_id" >/dev/null
+    fi
+    if [ -n "$cleanup_id" ]; then
+      if ! remaining_id=$(docker ps -a --no-trunc --filter "id=$cleanup_id" --format '{{.ID}}'); then
+        printf 'Không thể xác minh container %s đã được dọn\n' "$cleanup_id" >&2
+        return 1
+      fi
+      if [ -n "$remaining_id" ]; then
+        printf 'Container %s vẫn còn sau cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+    fi
+    rm -f "$cid_file"
+    rmdir "$run_dir"
+  }
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  container_id=$(docker run --detach --rm --network none --cidfile "$cid_file" --name "$container_name" --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db07_lab postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328)
+  printf 'Đã khởi chạy container %s\n' "$container_id"
+  attempt=0
+  until docker exec "$container_id" pg_isready --timeout=1 --username=postgres --dbname=bluv_db07_lab; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 15 ]; then
+      docker logs "$container_id"
+      exit 1
+    fi
+    sleep 1
+  done
+  docker exec --interactive --tty "$container_id" psql --pset=pager=off --username=postgres --dbname=bluv_db07_lab
+  docker stop "$container_id" >/dev/null
+  if docker inspect "$container_id" >/dev/null 2>&1; then
+    printf 'Container %s vẫn còn sau khi dừng\n' "$container_id" >&2
+    exit 1
+  fi
+  container_id=
+  remaining=$(docker ps -a --filter name="$container_name" --format '{{.Names}}')
+  if printf '%s\n' "$remaining" | grep -Fxq "$container_name"; then
+    printf 'Container %s vẫn còn sau cleanup\n' "$container_name" >&2
+    exit 1
+  fi
+)
+~~~
+
+Kiểm tra psql đã kết nối đúng cơ sở dữ liệu và PostgreSQL 18.7. inet_server_addr() dự kiến là NULL vì kết nối qua socket cục bộ của container. Nếu đích khác với dự kiến, thoát psql; exit trap chỉ dừng đúng container ID đã ghi nhận.
+
+~~~sql
+SELECT current_database() AS database_name,
+       version() AS server_version,
+       inet_server_addr() AS tcp_address;
+
+CREATE TABLE progress_demo (
+  id integer PRIMARY KEY,
+  user_id integer NOT NULL,
+  lesson_id integer NOT NULL,
+  state text NOT NULL CHECK (state IN ('completed', 'in_progress'))
+);
+
+INSERT INTO progress_demo (id, user_id, lesson_id, state)
+SELECT n,
+       ((n - 1) % 20) + 1,
+       (((n - 1) / 20) % 10) + 1,
+       CASE WHEN (((n - 1) / 20) % 2) = 0 THEN 'completed' ELSE 'in_progress' END
+FROM generate_series(1, 1000) AS rows(n);
+
+ANALYZE progress_demo;
+SELECT count(*) AS total_rows,
+       count(*) FILTER (WHERE user_id = 7 AND state = 'completed') AS target_rows
+FROM progress_demo;
+~~~
+
+Kết quả fixture dự kiến là tổng 1.000 bản ghi tiến độ và 25 bản ghi mục tiêu của user 7. Đó là các bản ghi progress lặp lại trên năm ID bài học đã hoàn thành. Ở đây `id` là ID bản ghi tiến độ duy nhất còn `lesson_id` lặp lại; danh sách trước/sau phải giữ nguyên 25 ID bản ghi theo thứ tự, không đại diện cho 25 bài học riêng. Ghi lại danh sách ID bản ghi theo thứ tự rồi kiểm tra kế hoạch truy vấn chỉ đọc:
+
+~~~sql
+SELECT id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+~~~
+
+Bây giờ thêm chỉ mục ứng viên khớp hai predicate bằng nhau, thu thập thống kê rồi lặp lại cả hai bước kiểm tra mà không đổi truy vấn:
+
+~~~sql
+CREATE INDEX progress_demo_user_state_idx
+    ON progress_demo (user_id, state);
+ANALYZE progress_demo;
+
+EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
+SELECT id, lesson_id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+
+SELECT id
+FROM progress_demo
+WHERE user_id = 7 AND state = 'completed'
+ORDER BY id;
+~~~
+
+Trong lần chạy đã ghi nhận, ID bản ghi tiến độ trước và sau chỉ mục là 7, 47, 87, 127, 167, 207, 247, 287, 327, 367, 407, 447, 487, 527, 567, 607, 647, 687, 727, 767, 807, 847, 887, 927 và 967. Điều kiện đạt là cùng 25 ID bản ghi theo cùng thứ tự, đồng thời diễn giải đúng kế hoạch mà runtime của bạn chọn. Kế hoạch có thể khác theo dữ liệu, thống kê, cấu hình máy chủ và phiên bản. Chỉ mục không xuất hiện trong kế hoạch vẫn là kết quả có thể ghi nhận, không phải bài tập thất bại.
+
+Với SELECT chỉ đọc này, EXPLAIN ANALYZE an toàn vì không thay đổi hàng. Lệnh vẫn thực thi câu lệnh bên trong, vì vậy đừng dùng kiểu này với câu lệnh thay đổi dữ liệu nếu chưa hiểu và có cách xử lý tác dụng phụ an toàn. So sánh node trong kế hoạch và số hàng ước tính với số hàng quan sát; đừng coi cost là mili giây hoặc dùng một lần đo làm benchmark.
+
+Thoát psql để khối shell dừng đúng container ID và xóa nó. Khối lệnh kiểm tra ID đã biến mất rồi mới kiểm tra tên. Bộ lọc tên của Docker có thể trả về tên một phần, nên hãy so sánh chính xác từng dòng.
+
+~~~sh
+docker ps -a --filter name=bluv-db07-lab --format '{{.Names}}'
+~~~
+
+Phần kiểm tra tên chính xác không được có dòng nào bằng bluv-db07-lab. Nếu khởi chạy thất bại, để nguyên container dùng tên đó và chọn hậu tố khác cho lần thử sau. Script in đường dẫn run directory trước khi Docker khởi chạy. Nếu cleanup thất bại, dùng đường dẫn đó để đọc file container-id và kiểm tra đúng ID cùng tên bằng docker inspect. Chỉ dừng nếu ID khớp file và tên chính xác là /bluv-db07-lab; xác nhận đúng ID đã biến mất rồi mới xóa thư mục tạm. Không dừng container bằng name filter rộng.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Nộp hai kế hoạch và các ID kết quả. Số hàng là 25 trước và sau; danh sách ID theo thứ tự không đổi. Trong lần chạy đã ghi nhận, kế hoạch chuyển từ sequential scan kèm filter và sort sang bitmap index scan, bitmap heap scan và sort. Mô tả predicate nào xuất hiện trong Index Cond, thao tác nào vẫn sort và ước lượng so với số hàng quan sát ra sao. Kế hoạch khác vẫn đạt nếu bạn ghi nhận chính xác và các ID trả về giống nhau. Không khẳng định tốc độ tăng phổ quát từ fixture nhỏ này.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục an toàn</h2>
+
+- **“Đã có chỉ mục thì mọi truy vấn phải dùng.”** Chỉ mục là một đường đi khả dụng, không phải mệnh lệnh. Kiểm tra predicate truy vấn có toán tử tương thích và cột phù hợp, rồi xem các lựa chọn ước lượng của planner.
+- **“Sequential scan chứng tỏ chỉ mục bị hỏng.”** Bảng nhỏ hoặc predicate khớp nhiều dữ liệu có thể quét rẻ hơn. Trước hết xác nhận định nghĩa chỉ mục và truy vấn; ghi lại kế hoạch planner đã chọn.
+- **So sánh truy vấn hoặc fixture khác nhau.** Việc đó làm hỏng so sánh trước/sau. Tạo lại fixture cố định, dùng đúng predicate, projection, thứ tự và so sánh ID trả về.
+- **Coi số hàng/cost ước tính là thời gian đo được.** Đọc số hàng ước tính riêng với số hàng thực tế. Cost dùng đơn vị nội bộ của planner; actual time là thông tin runtime, không phải lời hứa có thể chuyển nguyên vẹn sang môi trường khác.
+- **Dùng EXPLAIN ANALYZE như lớp bọc vô hại cho lệnh ghi.** Nó thực thi câu lệnh. Chỉ dùng SELECT ở bài này; với câu lệnh thay đổi dữ liệu, trước hết hãy tìm hiểu tác dụng phụ và chọn kế hoạch giao dịch/khôi phục an toàn rõ ràng.
+- **Dùng một lần chạy nhanh để khẳng định production sẽ nhanh hơn.** Hãy xem kích thước và tính đại diện của dữ liệu, độ chọn lọc, workload lặp lại, cache, tỷ lệ đọc/ghi và chi phí duy trì chỉ mục. Nếu thiếu bằng chứng, nêu dữ liệu cần đo tiếp thay vì khẳng định tăng tốc.
+- **Quên cleanup.** Thoát psql để khối shell chỉ dừng đúng container ID đã ghi nhận. Xác nhận không còn dòng tên chính xác trước khi dùng lại tên.
+
+<h2 id="recap-reflection">Tóm tắt và suy ngẫm</h2>
+
+Bắt đầu từ mẫu truy vấn thực tế, không bắt đầu từ mong muốn “cần một chỉ mục”. Chỉ mục phù hợp có thể cung cấp một đường đi khác, nhưng planner cân nhắc toàn bộ truy vấn và phân bố dữ liệu. Đọc cây kế hoạch, tách số ước tính khỏi số hàng quan sát, kiểm tra tính đúng của kết quả trước khi so sánh hiệu năng, và tính đến chi phí ghi/lưu trữ.
+
+Chuyển giao: một bảng thường xuyên được cập nhật có truy vấn lọc theo account và status. Trước khi thêm chỉ mục, bạn sẽ thu thập bằng chứng gì? Nêu truy vấn và kết quả của nó, tần suất chạy, kiểm tra kế hoạch trên dữ liệu đại diện, so sánh kết quả không đổi, rồi tính cả chi phí duy trì chỉ mục cho các lần ghi.
+
+<h2 id="working-with-ai-agents">Làm việc với AI agents</h2>
+
+Agent có thể hứa mọi chỉ mục đều làm truy vấn nhanh hơn, đọc cost planner như mili giây, nhầm việc chỉ mục không được dùng là lỗi, hoặc bịa output kế hoạch. Hãy yêu cầu agent chỉ dùng SQL, fixture, phiên bản máy chủ và kế hoạch đã cung cấp. Bắt buộc agent tách node/số hàng quan sát khỏi ước lượng và giả thuyết, giữ nguyên ID kết quả, đồng thời nêu bằng chứng workload còn thiếu.
+
+Prompt/spec mẫu:
+
+> Hãy rà soát query PostgreSQL 18.7, fixture 1.000 hàng và hai bản chụp kế hoạch trước/sau đã cung cấp. Giải thích lựa chọn planner quan sát được và Sort còn lại, so sánh mọi ID trả về, phân biệt cost/số hàng ước tính với số hàng thực tế, và liệt kê bằng chứng workload còn thiếu. Không khẳng định tốc độ phổ quát hoặc production và không ép kế hoạch.
+
+<h2 id="sources">Nguồn</h2>
+
+- [PostgreSQL 18: Indexes, Introduction](https://www.postgresql.org/docs/18/indexes-intro.html), §11.1 — cách truy cập bằng chỉ mục, lựa chọn planner, thống kê và chi phí duy trì khi ghi.
+- [PostgreSQL 18: Index Types](https://www.postgresql.org/docs/18/indexes-types.html), §11.2 — B-tree mặc định cho các predicate bằng nhau/khoảng giá trị thường gặp.
+- [PostgreSQL 18: Multicolumn Indexes](https://www.postgresql.org/docs/18/indexes-multicolumn.html), §11.3 — lưu ý về cột đứng đầu trong chỉ mục B-tree nhiều cột.
+- [PostgreSQL 18: Examining Index Usage](https://www.postgresql.org/docs/18/indexes-examine.html), §11.12 — chạy ANALYZE trước, dùng dữ liệu đại diện và không khái quát quá mức từ fixture nhỏ.
+- [PostgreSQL 18: Using EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html), §14.1 — node kế hoạch, cost/số hàng ước tính, quan sát thực tế và giới hạn đo lường.
+- [PostgreSQL 18: ANALYZE](https://www.postgresql.org/docs/18/sql-analyze.html) — thống kê planner được lấy mẫu và chỉ là xấp xỉ.
+
+Các trang PostgreSQL 18 này được mở lại và kiểm tra ngày 2026-12-16. Kết quả kế hoạch đã ghi nhận chỉ áp dụng cho image PostgreSQL 18.7 đã ghim, fixture tổng hợp chính xác và truy vấn này; không phải bảo đảm cho cơ sở dữ liệu hay workload production khác.

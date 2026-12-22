@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-06-quiz",
+  "lessonId": "06-verification-tests-and-diff-review",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-06-q01",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "knowledge",
+      "prompt": "Điều gì cần hỗ trợ tuyên bố một lệnh xác minh đã qua?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-06-q01-a",
+          "text": "Lệnh chính xác, môi trường, exit/kết quả, đầu ra liên quan và phạm vi đã rà."
+        },
+        {
+          "id": "working-with-ai-agents-06-q01-b",
+          "text": "Kế hoạch nói rằng lệnh sẽ được chạy."
+        },
+        {
+          "id": "working-with-ai-agents-06-q01-c",
+          "text": "Huy hiệu xanh từ checkout khác nhưng không có chi tiết."
+        },
+        {
+          "id": "working-with-ai-agents-06-q01-d",
+          "text": "Tóm tắt điều người viết mong lệnh sẽ làm."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-06-q01-a",
+      "explanations": {
+        "working-with-ai-agents-06-q01-a": "Tuyên bố xác minh cần bằng chứng từ lần chạy áp dụng cho artifact hiện tại.",
+        "working-with-ai-agents-06-q01-b": "Kế hoạch ghi ý định, không phải bằng chứng lệnh đã thực sự chạy.",
+        "working-with-ai-agents-06-q01-c": "Huy hiệu từ checkout khác không xác lập kết quả cho thay đổi hiện tại.",
+        "working-with-ai-agents-06-q01-d": "Kết quả dự kiến không phải đầu ra quan sát được hay mã thoát của lệnh."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-06-q02",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "scenario",
+      "prompt": "Focused test qua, nhưng báo cáo nói cả suite qua và xuất hiện file notes chưa được theo dõi. Cách rà đúng là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-06-q02-a",
+          "text": "Chấp nhận tuyên bố full suite vì một test đã qua."
+        },
+        {
+          "id": "working-with-ai-agents-06-q02-b",
+          "text": "Đánh dấu full-suite chưa xác minh, xem file dư và báo bằng chứng focused chính xác."
+        },
+        {
+          "id": "working-with-ai-agents-06-q02-c",
+          "text": "Xóa mọi file chưa được theo dõi mà không kiểm tra."
+        },
+        {
+          "id": "working-with-ai-agents-06-q02-d",
+          "text": "Bỏ qua diff vì test đã qua."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-06-q02-b",
+      "explanations": {
+        "working-with-ai-agents-06-q02-a": "Một test tập trung chỉ hỗ trợ các assertion của nó, không chứng minh toàn suite.",
+        "working-with-ai-agents-06-q02-b": "Focused run chỉ hỗ trợ phạm vi đã kiểm tra; đường dẫn dư vẫn cần rà.",
+        "working-with-ai-agents-06-q02-c": "Xóa file chưa theo dõi mà không rà có thể làm mất dữ liệu và không xác lập quyền xóa.",
+        "working-with-ai-agents-06-q02-d": "Test đạt không cho biết file nào đã đổi hay đường dẫn đó có trong phạm vi không."
+      }
+    }
+  ]
+}

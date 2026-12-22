@@ -1,0 +1,68 @@
+{
+  "id": "testing-07-weak-or-flaky-tests-and-ci-diagnosis",
+  "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+  "questions": [
+    {
+      "id": "testing-07-q01",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "knowledge",
+      "prompt": "A red CI test is an observation. What should happen before naming a root cause?",
+      "options": [
+        {
+          "id": "testing-07-q01-a",
+          "text": "Change several files at once."
+        },
+        {
+          "id": "testing-07-q01-b",
+          "text": "Preserve the exact run evidence and compare hypotheses against a reproduction."
+        },
+        {
+          "id": "testing-07-q01-c",
+          "text": "Rerun until green and discard the first output."
+        },
+        {
+          "id": "testing-07-q01-d",
+          "text": "Assume the product is defective."
+        }
+      ],
+      "correctOptionId": "testing-07-q01-b",
+      "explanations": {
+        "testing-07-q01-a": "Changing several files at once obscures which change affected the failure and makes the comparison harder to reproduce.",
+        "testing-07-q01-b": "A preserved reproduction helps separate evidence from hypotheses and narrows one cause at a time.",
+        "testing-07-q01-c": "Discarding the first output removes the original failure evidence needed to compare the retry and diagnose a possible flake.",
+        "testing-07-q01-d": "A red test may come from setup, code, or environment; assuming a product defect skips checking those alternatives."
+      }
+    },
+    {
+      "id": "testing-07-q02",
+      "lessonId": "07-weak-or-flaky-tests-and-ci-diagnosis",
+      "type": "scenario",
+      "prompt": "A test passes alone but fails after a prior test; reversing order reverses the failure. What should you inspect first?",
+      "options": [
+        {
+          "id": "testing-07-q02-a",
+          "text": "The test’s shared fixture state before and after each test."
+        },
+        {
+          "id": "testing-07-q02-b",
+          "text": "The color of the CI status icon."
+        },
+        {
+          "id": "testing-07-q02-c",
+          "text": "Whether the assertion can be deleted."
+        },
+        {
+          "id": "testing-07-q02-d",
+          "text": "A random delay in the failing test."
+        }
+      ],
+      "correctOptionId": "testing-07-q02-a",
+      "explanations": {
+        "testing-07-q02-a": "The order correlation points to shared state or cleanup as a hypothesis worth checking first.",
+        "testing-07-q02-b": "The CI icon reports job status, not whether this test leaves P1 shared state behind for the next test.",
+        "testing-07-q02-c": "Deleting the assertion removes evidence of the order-dependent behavior without restoring the test’s required isolation.",
+        "testing-07-q02-d": "A random delay can change timing and hide the symptom; it does not identify or clean the shared fixture state."
+      }
+    }
+  ]
+}

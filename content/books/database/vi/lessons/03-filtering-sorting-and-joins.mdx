@@ -1,0 +1,165 @@
+---
+title: "Lọc, sắp xếp và kết nối bảng"
+summary: "Viết truy vấn có phạm vi rõ ràng, giữ đúng các hàng và sắp xếp kết quả nhất quán."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["02-modeling-keys-and-constraints"]
+tags: ["database", "sql", "filtering", "joins", "postgresql"]
+lastVerified: "2026-12-16"
+sources: ["https://www.postgresql.org/docs/18/queries-table-expressions.html", "https://www.postgresql.org/docs/18/queries-order.html", "https://www.postgresql.org/docs/18/tutorial-join.html"]
+sourceHash: "000f2f826e792492ad8607cef5d2c1acb375744eb474ea6b56b3b1fd4b9580f0"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài học này, bạn có thể viết truy vấn PostgreSQL trả về đúng loại hàng, lọc theo đúng người học và kết hợp dữ liệu bài học với tiến độ mà không làm lộ bản ghi của người khác. Bạn giải thích được khi nào inner join loại hàng không có kết quả khớp, khi nào left join giữ hàng đó, vì sao điều kiện đặt trong ON có thể khác với cùng điều kiện đặt trong WHERE, và cách làm thứ tự kết quả lặp lại ổn định khi giá trị sắp xếp bị trùng.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Hãy lập kế hoạch truy vấn theo ba lớp: **Mỗi hàng kết quả đại diện cho điều gì? Hàng nào đạt điều kiện? Cần gắn thêm dữ kiện liên quan nào?** Bộ lọc trả lời câu hỏi thứ hai; phép nối trả lời câu hỏi thứ ba. Hai thao tác này không tự chọn ý nghĩa của câu hỏi thứ nhất thay cho bạn. Trước khi viết SQL, hãy nêu đơn vị kết quả. Trong bài này, một hàng là một bài học trong lộ trình của người học được chọn.
+
+Predicate là điều kiện quyết định một hàng có đạt hay không. Trong PostgreSQL, WHERE lọc bảng ảo do FROM và các phép nối tạo ra. Truy vấn nối tiến độ với bài học bằng lesson_id vẫn có thể chứa hàng tiến độ của nhiều người. Nếu yêu cầu là “tiến độ của U1”, phạm vi người dùng thuộc về ý nghĩa dữ liệu: phải thêm p.user_id = U1, không chỉ nối đúng bài học. Trong route ứng dụng, hãy lấy giá trị này từ phiên đã xác thực; không để trình duyệt chọn danh tính người khác.
+
+Inner join tạo một hàng cho mỗi cặp thỏa điều kiện nối. Nếu một bài học khớp với hai hàng tiến độ, bài đó có thể xuất hiện hai lần. Nếu không có hàng khớp, inner join bỏ bài đó. Left join trước hết trả các hàng khớp, sau đó thêm một hàng có các cột bên phải là null cho mỗi hàng bên trái không có kết quả khớp. Cách này hữu ích khi danh sách cần giữ cả bài học chưa có tiến độ.
+
+Với left join, vị trí điều kiện rất quan trọng. Điều kiện ON quyết định hàng bên phải nào được xem là khớp. Điều kiện trong WHERE được áp dụng sau khi đã tạo các hàng nối. Với LEFT JOIN, viết WHERE p.user_id = U1 sẽ loại hàng được mở rộng bằng null vì phép so sánh không cho kết quả true; kết quả có thể hoạt động như inner join. Nếu mục tiêu là giữ mọi bài học nhưng chỉ gắn tiến độ của U1, hãy đặt điều kiện người dùng trong ON. Tài liệu biểu thức bảng của PostgreSQL mô tả thứ tự xử lý này và ảnh hưởng tới outer join.
+
+Thứ tự kết quả không được xác định nếu thiếu ORDER BY. Sắp xếp theo một giá trị không duy nhất chưa tạo ra thứ tự đầy đủ: các hàng hòa giá trị đó có thể xuất hiện theo thứ tự khác nhau. Hãy thêm khóa phụ ổn định và duy nhất như lesson_id sau vị trí hiển thị dự kiến. Cách này tạo thứ tự toàn phần cho các hàng hiện có; nó không bảo đảm vị trí hiển thị sẽ không thay đổi về sau.
+
+Khi nối bảng, hãy chọn cột tường minh và ghi rõ tên bảng. SELECT * có thể trả cột trùng tên và khiến khó nhận ra giá trị đến từ bảng nào. NATURAL JOIN âm thầm dùng mọi cột cùng tên, vì vậy thay đổi lược đồ sau này có thể đổi ý nghĩa truy vấn. Với truy vấn phục vụ người học, hãy ghi rõ khóa nối và phạm vi người dùng.
+
+<h2 id="contextual-worked-example">Ví dụ có bối cảnh</h2>
+
+Giả sử danh mục có ba bài học. U1 đã hoàn thành L1 và bắt đầu L2; U2 có tiến độ với L1 và đã hoàn thành L3. Sản phẩm cần hai chế độ xem:
+
+1. “Chỉ hiện bài U1 đã hoàn thành.” Đơn vị kết quả là một bài đạt điều kiện thuộc U1, vì vậy dùng inner join giữa tiến độ và bài học, lọc đúng người dùng và trạng thái hoàn thành, rồi sắp xếp theo vị trí hiển thị cùng mã bài.
+2. “Hiện mọi bài trong lộ trình, kèm trạng thái của U1 nếu có.” Đơn vị kết quả là một bài trong danh mục, vì vậy bắt đầu từ danh mục rồi left join tiến độ riêng của U1. Giữ điều kiện U1 trong ON để hàng L3 không khớp vẫn còn.
+
+Truy vấn chỉ nối bằng lesson_id có thể gắn thêm tiến độ của U2. Truy vấn dùng LEFT JOIN rồi lọc p.user_id trong WHERE có thể làm mất L3. Truy vấn đúng là quy tắc bằng lời được chuyển thành điều kiện khớp và bộ lọc hàng.
+
+Danh mục cố ý cho L2 và L3 cùng vị trí hiển thị. Giá trị hòa giúp thấy vì sao cần biểu thức sắp xếp duy nhất thứ hai. Vị trí chỉ là gợi ý hiển thị, không phải mã định danh.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+Dùng lab PostgreSQL 18.7 dưới đây chỉ với dữ liệu tổng hợp. Trước khi chạy truy vấn, hãy ghi đơn vị kết quả của từng chế độ xem, đánh dấu điều kiện bảo vệ phạm vi người học và dự đoán phép nối giữ những hàng nào. Lược đồ có ba bài và bốn hàng tiến độ, trong đó cùng một bài có tiến độ của hai người.
+
+Khởi động container PostgreSQL tạm thời, không công bố cổng và không có mạng bên ngoài:
+
+```sh
+docker run --detach --rm --network none --name bluv-db03-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db03_lab postgres:18.7
+```
+
+Đợi sẵn sàng rồi mở client bên trong container:
+
+```sh
+docker exec bluv-db03-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db03_lab
+docker exec --interactive --tty bluv-db03-lab psql --username=postgres --dbname=bluv_db03_lab
+```
+
+Xác nhận đích trước khi tạo dữ liệu. Chỉ tiếp tục khi tên cơ sở dữ liệu là bluv_db03_lab và version() bắt đầu bằng PostgreSQL 18.7; nếu không, thoát bằng \q và chỉ dừng container bluv-db03-lab.
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version;
+```
+
+Tạo danh mục nhỏ có chủ ý. L2 và L3 cùng vị trí hiển thị 20 để kiểm tra khóa sắp xếp thứ hai.
+
+```sql
+CREATE TABLE lesson_catalog (
+    lesson_id text PRIMARY KEY,
+    title text NOT NULL,
+    display_position integer NOT NULL
+);
+
+CREATE TABLE lesson_progress (
+    user_id text NOT NULL,
+    lesson_id text NOT NULL REFERENCES lesson_catalog (lesson_id),
+    state text NOT NULL CHECK (state IN ($$complete$$, $$in_progress$$)),
+    PRIMARY KEY (user_id, lesson_id)
+);
+
+INSERT INTO lesson_catalog (lesson_id, title, display_position) VALUES
+    ($$L1$$, $$Relational foundations$$, 10),
+    ($$L2$$, $$Keys and constraints$$, 20),
+    ($$L3$$, $$Filtering and joins$$, 20);
+
+INSERT INTO lesson_progress (user_id, lesson_id, state) VALUES
+    ($$U1$$, $$L1$$, $$complete$$),
+    ($$U1$$, $$L2$$, $$in_progress$$),
+    ($$U2$$, $$L1$$, $$in_progress$$),
+    ($$U2$$, $$L3$$, $$complete$$);
+```
+
+Trước hết chỉ lấy bài U1 đã hoàn thành. Hãy dự đoán kết quả rồi mới chạy. Kết quả phải có L1 và không có hàng của U2:
+
+```sql
+SELECT l.lesson_id, l.title, p.state
+FROM lesson_progress AS p
+JOIN lesson_catalog AS l ON l.lesson_id = p.lesson_id
+WHERE p.user_id = $$U1$$
+  AND p.state = $$complete$$
+ORDER BY l.display_position, l.lesson_id;
+```
+
+Tiếp theo giữ mọi bài trong danh mục và chỉ gắn trạng thái của U1. Kết quả phải có đúng L1/complete, L2/in_progress và L3/NULL theo thứ tự đó:
+
+```sql
+SELECT l.lesson_id, l.title, p.state
+FROM lesson_catalog AS l
+LEFT JOIN lesson_progress AS p
+  ON p.lesson_id = l.lesson_id
+ AND p.user_id = $$U1$$
+ORDER BY l.display_position, l.lesson_id;
+```
+
+Bây giờ chuyển p.user_id = U1 từ ON sang WHERE rồi chạy lại. L3 biến mất vì các cột tiến độ sau phép nối là null. Sau đó bỏ điều kiện người dùng và xem các hàng: L1 xuất hiện hai lần và hàng của U2 có mặt. Khôi phục truy vấn đúng trước khi tiếp tục.
+
+Xem kế hoạch của truy vấn đầu tiên:
+
+```sql
+EXPLAIN (COSTS OFF)
+SELECT l.lesson_id, l.title, p.state
+FROM lesson_progress AS p
+JOIN lesson_catalog AS l ON l.lesson_id = p.lesson_id
+WHERE p.user_id = $$U1$$
+  AND p.state = $$complete$$
+ORDER BY l.display_position, l.lesson_id;
+```
+
+Ghi lại các nút kế hoạch PostgreSQL thực tế trả về. Fixture nhỏ có thể dùng quét tuần tự; đó là quan sát hợp lệ và tự nó không nói gì về tải sản xuất. Không ép dùng chỉ mục hay sửa dữ liệu để đạt một kế hoạch mong muốn.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra</h2>
+
+Sản phẩm gồm hai bảng kết quả và một ghi chú ngắn về kế hoạch. Bài đạt khi chế độ xem bài đã hoàn thành chỉ có U1/L1; chế độ xem mọi bài có đúng ba hàng L1, L2, L3 theo thứ tự, với trạng thái complete, in_progress và null; và không kết quả nào chứa tiến độ của U2. Hãy giải thích vì sao đặt điều kiện left join sai chỗ trong WHERE làm mất L3 và vì sao bỏ phạm vi người dùng tạo hàng trùng hoặc lẫn người. Ghi đúng các nút kế hoạch đã quan sát, không tuyên bố tăng tốc.
+
+Nếu thiếu L3, kiểm tra điều kiện người dùng có nằm trong WHERE không. Nếu có U2 hoặc L1 bị lặp, kiểm tra điều kiện nối có cả phạm vi người dùng theo phiên lẫn mã bài hay chưa. Nếu thứ tự L2/L3 đổi, kiểm tra đầy đủ ORDER BY; display_position riêng lẻ có giá trị hòa. Hoàn tất thì thoát psql bằng \q và chỉ dừng bluv-db03-lab.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Tiến độ của người khác xuất hiện.** Phép nối chỉ dùng mã bài. Đối chiếu từng hàng với người trong fixture và thêm phạm vi người dùng bắt buộc trước khi trả dữ liệu.
+- **Một bài xuất hiện nhiều lần.** Có nhiều hàng bên phải khớp hoặc khóa nối quá rộng. Đếm số hàng khớp theo bài và kiểm tra từng khóa nối với quan hệ đã nêu; đừng dùng DISTINCT để che việc nhân hàng chưa hiểu rõ.
+- **Bài chưa có tiến độ biến mất.** Bạn dùng inner join hoặc điều kiện bảng bên phải trong WHERE đã loại hàng mở rộng bằng null. Hãy bắt đầu từ danh mục và đưa điều kiện khớp vào ON nếu yêu cầu cần giữ bài chưa có tiến độ.
+- **Thứ tự đổi ở các vị trí trùng.** Khóa sắp xếp chưa đầy đủ. Thêm khóa phụ ổn định và duy nhất, rồi xác nhận nó phân biệt mọi hàng.
+- **Xem kế hoạch như cam kết hiệu năng.** Fixture rất nhỏ và kế hoạch chỉ là quan sát, không phải lời hứa. Giữ nguyên truy vấn và dữ liệu, báo các nút đã thấy, không suy rộng sang tải khác.
+
+<h2 id="recap-reflection">Ôn tập và chuyển giao</h2>
+
+Hãy xác định đơn vị hàng trước. Nối theo khóa quan hệ, áp dụng phạm vi người dùng, chọn inner hay left theo yêu cầu và sắp xếp đủ biểu thức để phá hòa. Left join chỉ giữ hàng bên trái nếu bộ lọc phía sau không loại kết quả mở rộng bằng null.
+
+Chuyển giao: hãy liệt kê cả sách có và chưa có lượt mượn. Bảng nào nên nằm bên trái? Điều kiện nào của lượt mượn thuộc ON? Giá trị duy nhất nào sẽ hoàn thiện thứ tự?
+
+<h2 id="working-with-ai-agents">Làm việc với AI agent</h2>
+
+Agent có thể chỉ nối tiến độ bằng mã bài và làm lộ hàng của người khác, đặt điều kiện phía phải trong WHERE khiến bài chưa khớp biến mất, hoặc khẳng định ORDER BY display_position ổn định dù vị trí bị trùng. Hãy rà riêng đơn vị kết quả, khóa nối, phạm vi người dùng, yêu cầu giữ null và khóa sắp xếp đầy đủ. Đối chiếu từng hàng với fixture tổng hợp.
+
+Prompt/spec mẫu:
+
+> Với fixture bài học và tiến độ trong bài này, hãy viết truy vấn lấy bài đã hoàn thành của U1 và truy vấn giữ mọi bài nhưng chỉ gắn tiến độ của U1. Giải thích từng hàng kết quả, khác biệt giữa điều kiện phía phải trong ON và WHERE, cách loại người khác và lý do cần khóa phụ duy nhất. Không dùng DISTINCT để che số hàng nhân lên ngoài dự kiến.
+
+<h2 id="sources">Nguồn</h2>
+
+- [PostgreSQL 18: Table Expressions](https://www.postgresql.org/docs/18/queries-table-expressions.html), §§7.2.1.1–7.2.2 — số hàng khớp, phần mở rộng null của left join và vị trí xử lý khác nhau của ON và WHERE.
+- [PostgreSQL 18: Sorting Rows](https://www.postgresql.org/docs/18/queries-order.html), §7.5 — thứ tự không xác định nếu thiếu ORDER BY; biểu thức sau dùng để phá hòa của biểu thức trước.
+- [PostgreSQL 18 Tutorial: Joins Between Tables](https://www.postgresql.org/docs/18/tutorial-join.html), §2.6 — hàng khớp, cách inner join bỏ hàng không khớp và cách left join giữ chúng.
+
+Các nguồn đã được mở và đối chiếu ngày 2026-12-16. Lab dùng runtime PostgreSQL 18.7 của dự án. Các nguồn này chỉ xác lập hành vi PostgreSQL; bài không khẳng định tính tương thích SQL-standard.

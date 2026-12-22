@@ -1,0 +1,34 @@
+{
+  "resources": [
+    {
+      "title": "ISTQB Certified Tester Foundation Level Syllabus v4.0.1",
+      "url": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+    },
+    { "title": "Vitest: Writing Tests", "url": "https://vitest.dev/guide/learn/writing-tests" },
+    { "title": "Vitest: Setup and Teardown", "url": "https://vitest.dev/guide/learn/setup-teardown" },
+    { "title": "Vitest: Mocking", "url": "https://vitest.dev/guide/mocking.html" },
+    { "title": "Vitest: Timers", "url": "https://vitest.dev/guide/mocking/timers" },
+    { "title": "Vitest: vi API", "url": "https://vitest.dev/api/vi.html" },
+    {
+      "title": "PostgreSQL 18 Tutorial: Transactions",
+      "url": "https://www.postgresql.org/docs/18/tutorial-transactions.html"
+    },
+    { "title": "Playwright: Writing Tests", "url": "https://playwright.dev/docs/writing-tests" },
+    { "title": "Playwright: Locators", "url": "https://playwright.dev/docs/locators" },
+    { "title": "Playwright: Assertions", "url": "https://playwright.dev/docs/test-assertions" },
+    { "title": "Playwright: Keyboard API", "url": "https://playwright.dev/docs/api/class-keyboard" },
+    { "title": "Playwright: Accessibility Testing", "url": "https://playwright.dev/docs/accessibility-testing" },
+    {
+      "title": "W3C: WCAG 2.2, Success Criterion 2.1.1 Keyboard",
+      "url": "https://www.w3.org/TR/2023/REC-WCAG22-20231005/#keyboard"
+    },
+    {
+      "title": "GitHub Docs: Using workflow run logs",
+      "url": "https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs"
+    },
+    {
+      "title": "GitHub Docs: Re-running workflows and jobs",
+      "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs"
+    }
+  ]
+}

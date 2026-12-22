@@ -1,0 +1,354 @@
+---
+title: "Relational foundations"
+summary: "Model related facts with tables, rows, columns, primary keys, foreign keys, and constraints."
+level: "beginner"
+estimatedMinutes: 35
+prerequisites: ["none"]
+tags: ["database", "relational-model", "postgresql"]
+lastVerified: "2026-12-17"
+sources: ["https://doi.org/10.1145/362384.362685", "https://www.postgresql.org/docs/18/tutorial-concepts.html", "https://www.postgresql.org/docs/18/ddl-basics.html", "https://www.postgresql.org/docs/18/ddl-constraints.html", "https://www.postgresql.org/docs/18/tutorial-fk.html", "https://www.postgresql.org/docs/18/sql-createtable.html", "https://www.postgresql.org/docs/18/tutorial-populate.html", "https://www.postgresql.org/docs/18/tutorial-select.html", "https://www.postgresql.org/docs/18/tutorial-join.html", "https://www.postgresql.org/docs/18/queries-order.html", "https://www.postgresql.org/docs/18/app-psql.html", "https://www.postgresql.org/docs/18/tutorial-transactions.html", "https://www.postgresql.org/docs/18/sql-rollback-to.html", "https://www.postgresql.org/docs/18/app-pg-isready.html", "https://www.postgresql.org/docs/18/functions-info.html", "https://www.postgresql.org/support/versioning/", "https://www.postgresql.org/docs/18/release-18-7.html", "https://hub.docker.com/_/postgres", "https://docs.docker.com/reference/cli/docker/container/run/"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this first Database lesson, with no prior database knowledge required, you can:
+
+- Explain what one row and one column represent in a table, and why a column has a data type.
+- Choose a primary key to identify a member, book, or loan event.
+- Trace a foreign key from a loan to an existing member or book, and describe the resulting one-to-many relationships.
+- Recover from a rejected foreign-key statement inside a transaction with a savepoint, and identify SQLSTATE `23503`.
+- Read a join result and distinguish a rule the schema enforces from a rule it does not enforce.
+
+This lesson is the first step in the Database learning path. It gives you the vocabulary for later lessons about modeling and querying application data.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Think of a relational database as a collection of named lists of facts. A table groups facts of one kind. In a library, a row in `members` describes one member; a row in `books` describes one book; a row in `loans` describes one borrowing event. A row is one complete record in that table, not a little spreadsheet cell.
+
+The mathematical idea behind a relation is precise: it is a set of tuples, with each tuple taking one value from each position's domain. A domain is the allowed set of values for a position; an attribute is the name we give that property or position in the database model. In a library relation for members, for example, `member_id` and `display_name` name positions whose values come from suitable domains. Each tuple supplies one value for each position, such as one member ID and one display name.
+
+A SQL table is a familiar way to represent this idea, but its appearance does not guarantee every part of the mathematical definition. SQL can keep two identical rows unless a uniqueness rule prevents them, while a set has no duplicate elements. And a query's output order is not guaranteed unless you request it with `ORDER BY`. Keys and constraints help preserve meaning: a primary key gives each library member, book, or loan a stable identity, and foreign keys ensure a loan refers to existing members and books. Without those rules, repeated facts or dangling references can make it unclear which real-world item a row describes or what a loan connects.
+
+Columns name the properties recorded for every row in a table. For example, `display_name` is a member property and `loaned_on` is a loan property. Each column has a data type, such as `integer`, `text`, or `date`. The type limits which values fit and gives them meaning: a date can be compared as a date, while a name is text. A table has a fixed set of named columns, while its number of rows can grow or shrink.
+
+The IDs answer two different questions. A primary key answers, “Which row is this?” Its value, or combination of values, must be unique and not null. PostgreSQL enforces those properties for a declared primary key. PostgreSQL lets a table exist without a primary key, even though giving a table one is normally useful. The numeric IDs in this lesson are identifiers only; the database does not infer meaning from the numbers.
+
+A foreign key answers, “Which existing row does this fact refer to?” In `loans`, `member_id` points to `members.member_id`, and `book_id` points to `books.book_id`. The database checks that each non-null reference has a matching row. These two columns are also `NOT NULL`, so this library's rule requires every loan event to name one member and one book. Because the foreign-key columns are not unique, one member and one book may each appear in many loan events. This is a one-to-many relationship from members to loans and from books to loans; viewed across time, loans connect many members with many books.
+
+Constraints make selected rules durable. A primary key checks identity, a foreign key checks a reference, `NOT NULL` requires a value, and `CHECK` tests a condition on values in the same row. A check is not a substitute for a foreign key: PostgreSQL does not use a `CHECK` constraint to guarantee a rule over another table. A `CHECK` expression that evaluates to null passes, so pair a check with `NOT NULL` when the checked value is required.
+
+SQL also has two easy-to-miss behaviors. Without a key or another uniqueness rule, identical rows can exist. Without `ORDER BY`, the database does not promise the order in which rows are returned. A join pairs rows whose chosen values match; an inner `JOIN` omits a row when no matching related row exists. These are separate from the question of what business rules your schema should enforce.
+
+<h2 id="setup-disposable-session">Set up a disposable psql session</h2>
+
+This lab uses the Docker Official Image `postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`, the supported PostgreSQL 18 minor release listed by the PostgreSQL Versioning Policy as of 2026-12-17. The PostgreSQL Global Development Group announced 18.7 on 2026-11-12. Docker Desktop or Docker Engine must already be installed and running. The container uses Docker network mode `none` and publishes no port to your computer. The database files use a disposable tmpfs inside the container; `--rm` also removes the image's anonymous data volume when the container exits. Do not add a port mapping, a bind mount, or a named volume.
+
+In a terminal, start the lab container:
+
+```sh
+docker run --detach --rm --name s1-relational-db --network none --tmpfs /tmp/s1-pgdata:rw,noexec,nosuid,size=536870912 --env POSTGRES_PASSWORD=s1_temp_only --env POSTGRES_DB=s1_relational_lab --env PGDATA=/tmp/s1-pgdata postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+```
+
+`s1_temp_only` is a temporary local lab password required to initialize the official image. It is deliberately disposable: never substitute a real, reused, or production password. The lab connects through a local socket inside the container, so it does not ask you to type this password.
+
+Wait until PostgreSQL is ready. Run this command again whenever it reports that the server is not accepting connections; continue only when the output says `accepting connections`:
+
+```sh
+docker exec s1-relational-db pg_isready --timeout=1 --username=postgres --dbname=s1_relational_lab
+```
+
+Confirm that the container's client is PostgreSQL 18.7, then open an interactive `psql` session inside the container:
+
+```sh
+docker exec s1-relational-db psql --version
+docker exec --interactive --tty s1-relational-db psql --username=postgres --dbname=s1_relational_lab
+```
+
+At the `psql` prompt, verify the target before running any lesson SQL:
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version;
+```
+
+Continue only when the database name is `s1_relational_lab` and the server version begins with `PostgreSQL 18.7`. If either value differs, quit with `\q`, remove the lab container with `docker stop s1-relational-db`, and start again with the command above. Never continue against a server you did not intend to use.
+
+After the preflight check, run every lesson SQL block in this order, in the same interactive `psql` session:
+
+1. Create the three temporary tables.
+2. Inspect the tables with `\d` and the schema `SELECT` query below; verify the primary keys, foreign keys, nullability, and check constraint shown by PostgreSQL.
+3. Insert the initial members, book, and loans, then run the first join and check its two rows.
+4. Insert Sam, the second book, and the third loan, then run the join again and check its three rows.
+5. Begin the transaction, create a savepoint, and try the intentionally invalid foreign-key row `504`. Stop when PostgreSQL reports the expected error.
+6. At the `psql` prompt, inspect the error as described below. Then run the next SQL block to roll back to the savepoint, check that loans `501`–`503` remain and loan `504` is absent, and commit.
+7. Try the invalid return date in its separate statement.
+8. Count the loans, rename Sam, and run the final lookup.
+
+The `TEMP` tables last only for the life of the current `psql` session. To reconnect while the container is still running, quit with `\q` and run the `docker exec --interactive --tty ... psql` command again; the temporary tables will be gone, so start the SQL blocks from the beginning. To reset the entire lab or clean up when finished, quit `psql`, then run `docker stop s1-relational-db`. Because the container was started with `--rm`, Docker removes it and its anonymous volume. To start a fresh lab, repeat the `docker run` command, wait for readiness, and reconnect with the same `docker exec` command. Do not rerun the table-creation block in the same active `psql` session.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Imagine a small library needs to answer, “Who borrowed which book, and is the loan still open?” The library has agreed that a missing `returned_on` date means the loan is still open. Store each member, each book, and each loan event once in its own table. The loan row carries the two IDs that connect the event to its member and book; it also carries the dates that describe the event.
+
+First define the three row types. The primary keys identify rows. The two required foreign keys on `loans` refer to the parent tables, and the check allows an open loan but rejects a return date earlier than its loan date. The check compares columns on one loan row; the foreign keys enforce the cross-table references.
+
+Before running `CREATE TEMP TABLE`, predict the structure PostgreSQL will create: which tables and columns will exist, which columns are primary and foreign keys, and which columns can be null? Explain what the primary keys, foreign keys, and check constraint will enforce. After inspecting the tables with `\d` below, compare your prediction with the actual `psql` output and explain any mismatch.
+
+```sql
+CREATE TEMP TABLE members (
+    member_id integer PRIMARY KEY,
+    display_name text NOT NULL
+);
+
+CREATE TEMP TABLE books (
+    book_id integer PRIMARY KEY,
+    title text NOT NULL
+);
+
+CREATE TEMP TABLE loans (
+    loan_id integer PRIMARY KEY,
+    member_id integer NOT NULL REFERENCES members (member_id),
+    book_id integer NOT NULL REFERENCES books (book_id),
+    loaned_on date NOT NULL,
+    returned_on date,
+    CONSTRAINT return_not_before_loan
+        CHECK (returned_on IS NULL OR returned_on >= loaned_on)
+);
+```
+
+Before inserting data, inspect what PostgreSQL actually created. The `\d` commands are `psql` meta-commands, so enter them at the `psql` prompt one at a time. Check that each table has the stated primary key and required columns, and that `loans` shows both foreign keys and the `return_not_before_loan` check constraint.
+
+```text
+\d members
+\d books
+\d loans
+```
+
+Then use a `SELECT` against PostgreSQL's schema catalog to verify the column names, types, and nullability. Before running it, predict how many rows it will return and which column will show `YES` for `is_nullable`; explain why that column can be null while the others cannot. After running it, compare your prediction with the actual `psql` output and explain any mismatch:
+
+```sql
+SELECT table_name, column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = (
+    SELECT nspname FROM pg_namespace WHERE oid = pg_my_temp_schema()
+)
+  AND table_name IN ('members', 'books', 'loans')
+ORDER BY table_name, ordinal_position;
+```
+
+The result should contain nine columns across the three tables. All columns except `loans.returned_on` should say `NO` under `is_nullable`; `returned_on` should say `YES`. Compare the live output with the definitions above instead of relying only on your prediction.
+
+These are temporary tables for one SQL session, so this exercise does not create permanent tables. Insert the parent rows before the loan rows so each reference already has a target. Naming the columns in every `INSERT` makes the meaning explicit and keeps the statement independent of the table's column order.
+
+Before running these inserts, predict the two rows the join query below will return, including each borrower's name and loan status. Explain how the IDs connect each loan to its member and book, and how `returned_on` determines the status. After running the inserts and query, compare your prediction with the actual `psql` output and explain any mismatch.
+
+```sql
+INSERT INTO members (member_id, display_name) VALUES
+    (101, 'Mina'),
+    (102, 'An');
+
+INSERT INTO books (book_id, title) VALUES
+    (201, 'Relational foundations');
+
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on) VALUES
+    (501, 101, 201, DATE '2026-03-01', NULL),
+    (502, 102, 201, DATE '2026-03-02', DATE '2026-03-08');
+```
+
+Now read the result as loan events. The join conditions pair each loan with the member and book whose IDs match; the selected columns show the event, borrower, title, and a readable status. `ORDER BY loan_id` makes this displayed order predictable; it is not an assumption about the physical order of rows in a table.
+
+```sql
+SELECT l.loan_id,
+       m.display_name AS borrower,
+       b.title,
+       CASE WHEN l.returned_on IS NULL THEN 'open' ELSE 'returned' END AS status
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+JOIN books AS b ON b.book_id = l.book_id
+ORDER BY l.loan_id;
+```
+
+On PostgreSQL 18.7, the query shows one open and one returned loan:
+
+```text
+ loan_id | borrower |         title          |  status
+---------+----------+------------------------+----------
+     501 | Mina     | Relational foundations | open
+     502 | An       | Relational foundations | returned
+(2 rows)
+```
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use a fresh rule card for this practice. First make your model note from the rule and data cards below, before reviewing any schema definitions. Then start a new session connected only to the lesson's disposable PostgreSQL database and run the walkthrough's `CREATE TEMP TABLE` setup and initial seed `INSERT` statements without analyzing their definitions. After that, inspect the created schema and compare it with your note before running the three practice `INSERT` statements.
+
+**Rule card:** A loan event records one member, one book, and the date borrowed; its return date may be unknown while it is still out. Every loan must refer to exactly one member and exactly one book already in the library. A member or book may have zero or more loan events over time. This card says nothing about physical copies or whether two loans may be open at once.
+
+**Data cards:** Member code `103` identifies Sam and is unique, stays with that member, and is never reassigned; the display name may change. Catalog code `202` identifies *Transactions* and is unique and never reassigned; its title may change. Loan slip `503` identifies one loan event, is unique, and is never reassigned. That event is dated `2026-03-09` and has not been returned. Treat these as supplied facts; decide which facts describe distinct things or events and which fields can identify those records.
+
+1. Before reviewing the table definitions, make a short model note from the cards. Identify the distinct entity/event kinds and what one record of each kind means. Choose a stable primary key for each kind and justify why it still identifies a record if a display name or title changes. State the loan references and cardinalities in both directions: how many member/book records one loan refers to, and how many loan records one member/book may have. Do not assume a rule about copies or simultaneous open loans.
+2. Keep that note as the first part of your artifact. In the fresh disposable session, run the walkthrough's `CREATE TEMP TABLE` setup and initial seed `INSERT` code blocks as supplied, without studying their definitions. Then inspect the created schema with `\d members`, `\d books`, and `\d loans`; compare its keys and references with your choices. If a name or rule differs, record the mapping rather than changing the fixture. Stop before the three practice inserts if a required reference or constraint is missing.
+3. Add the data-card member, book, and loan using explicit column lists. The supplied values let you compare results; explain how the loan's reference values connect it to the existing records.
+
+```sql
+INSERT INTO members (member_id, display_name) VALUES (103, 'Sam');
+INSERT INTO books (book_id, title) VALUES (202, 'Transactions');
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on)
+VALUES (503, 103, 202, DATE '2026-03-09', NULL);
+```
+
+Run the same query again and compare its three rows with your prediction. This read-only query follows the IDs in both relationships and should now show Sam with the second book:
+
+```sql
+SELECT l.loan_id,
+       m.display_name AS borrower,
+       b.title,
+       CASE WHEN l.returned_on IS NULL THEN 'open' ELSE 'returned' END AS status
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+JOIN books AS b ON b.book_id = l.book_id
+ORDER BY l.loan_id;
+```
+
+An error inside an explicit transaction puts that transaction in a failed state: PostgreSQL will reject later SQL until you roll back. A savepoint marks a place to return to, so you can discard the failed statement's work and continue the transaction. It does not fix or accept the invalid row. Use this only with the disposable lesson tables; a savepoint is not a safety guarantee for production changes.
+
+Start a transaction and save a point before trying loan `504`, whose member `999` does not exist. After the expected foreign-key error appears, enter `\errverbose` by itself at the `psql` prompt. This `psql` meta-command repeats the latest server error with its SQLSTATE; expect `23503`, the foreign-key violation code. It is not SQL and should not be sent to a SQL query editor. Then run the next SQL block to roll back to the savepoint, clear the failed transaction state, and continue. The rollback does not make member `999` valid; the invalid loan must remain absent.
+
+```sql
+BEGIN;
+SAVEPOINT before_invalid_loan;
+
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on)
+VALUES (504, 999, 201, DATE '2026-03-10', NULL);
+```
+
+```sql
+ROLLBACK TO SAVEPOINT before_invalid_loan;
+
+SELECT l.loan_id, m.display_name AS borrower, b.title
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+JOIN books AS b ON b.book_id = l.book_id
+ORDER BY l.loan_id;
+
+SELECT loan_id FROM loans WHERE loan_id = 504;
+COMMIT;
+```
+
+The first query must still show valid loan IDs `501`, `502`, and `503`; the second must return zero rows. Your artifact is the model note, schema comparison, and recorded query/error results. It passes when the note identifies each entity/event, justifies stable keys, and states the required loan references and both cardinalities; valid loan `503` appears with Sam and *Transactions*; the nonexistent-member insert is rejected with SQLSTATE `23503`; and after rollback the query shows loans `501`, `502`, and `503` while loan `504` returns zero rows. Only after this check, test the date rule in a separate statement: the return date is earlier than the loan date, so the `CHECK` constraint should reject it too.
+
+If the valid insert fails, check that the seed rows exist, the codes match the data cards, and the session is not already in a failed transaction; inspect the server error before correcting the disposable fixture. If the invalid insert succeeds, stop and inspect `\d loans` and the referenced member rows; do not assume the rule was enforced or remove a constraint to make the exercise pass. If a statement errors inside the transaction, use `ROLLBACK TO SAVEPOINT` as shown, verify the three valid loans remain and `504` is absent, then finish with `COMMIT`. Recreate the disposable session from the supplied setup before retrying; never use production data.
+
+After the rollback, the important part of the output should look like this. `\errverbose` reports SQLSTATE `23503` and the foreign-key constraint; the first query returns the three valid loans, and the second returns no rows:
+
+```text
+ERROR:  23503: insert or update on table "loans" violates foreign key constraint "loans_member_id_fkey"
+ loan_id | borrower |         title
+---------+----------+------------------------
+     501 | Mina     | Relational foundations
+     502 | An       | Relational foundations
+     503 | Sam      | Transactions
+(3 rows)
+
+ loan_id
+---------
+(0 rows)
+```
+
+`ROLLBACK TO SAVEPOINT` and `COMMIT` should both complete. The statement that failed remains invalid and was not inserted.
+
+```sql
+INSERT INTO loans (loan_id, member_id, book_id, loaned_on, returned_on)
+VALUES (505, 103, 202, DATE '2026-03-10', DATE '2026-03-09');
+```
+
+After both rejected attempts, count the saved loan rows. A failed insert must not leave a partial loan behind. Finally, change Sam's display name and fetch the loan again: the relationship should remain because it uses the stable ID, not the name.
+
+```sql
+SELECT count(*) AS saved_loans_after_rejections FROM loans;
+
+UPDATE members
+SET display_name = 'Sam Lee'
+WHERE member_id = 103;
+
+SELECT l.loan_id, m.display_name AS borrower
+FROM loans AS l
+JOIN members AS m ON m.member_id = l.member_id
+WHERE l.loan_id = 503;
+```
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Your artifact is the model note, schema comparison, and recorded query/error results. Pass when the note identifies each entity/event, justifies a stable primary key for each, and states that each loan refers to exactly one existing member and one existing book while each member or book may have zero or more loans; the schema comparison accounts for those keys and references; the repeated query returns exactly these three ordered loan events; the nonexistent-member insert is rejected with SQLSTATE `23503` and no invalid loan remains after savepoint recovery; the separate invalid-date insert is rejected by its `CHECK` constraint; and the saved count remains three:
+
+```text
+ loan_id | borrower |         title          |  status
+---------+----------+------------------------+----------
+     501 | Mina     | Relational foundations | open
+     502 | An       | Relational foundations | returned
+     503 | Sam      | Transactions           | open
+(3 rows)
+
+ saved_loans_after_rejections
+------------------------------
+                            3
+(1 row)
+
+ loan_id | borrower
+---------+----------
+     503 | Sam Lee
+(1 row)
+```
+
+To check your reasoning, say in your own words: `loans.member_id` must match one existing member, but the same member ID may occur on several loan rows because it is not unique. The corresponding statement is true for books. If either invalid row is accepted, inspect the declared constraint and the exact IDs or dates; do not remove the constraint to make the exercise pass.
+
+<h2 id="pitfalls-diagnosis">Pitfalls and diagnosis</h2>
+
+- **The join shows too few rows.** An inner join omits a loan if either parent row is missing. Check the ID values in `loans`, then check that each referenced parent row exists. Recover by inserting the intended parent first or correcting the foreign-key value.
+- **A name change appears to break a relationship.** A display name is descriptive text, not the identity used by this schema. Compare `member_id` in the two tables and keep the join on that key.
+- **You expected the database to forbid a second loan for the same person or book.** The foreign keys only require matching parent rows; they do not make `member_id` or `book_id` unique in `loans`. Read the schema for an explicit uniqueness rule before claiming that business behavior is enforced.
+- **Rows appear in a different order.** A table has no default presentation order. Add an `ORDER BY` to the query, using a key or other ordering that resolves ties.
+- **The date check does not make `returned_on` mandatory.** It is intentionally nullable for an open loan. `NOT NULL` on `loaned_on` requires a loan date; `NOT NULL` on both foreign keys makes the member and book references required. If a value is optional, document what null means in the domain.
+- **The database reports a constraint error.** Read which constraint failed, then inspect that rule's inputs: referenced IDs for a foreign key, or dates for the check. Correct the row and retry. Error wording can vary; the invariant is the useful part of the diagnostic.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+A table organizes facts of one kind into rows with named, typed columns. A primary key identifies a row; a foreign key connects it to another existing row; `NOT NULL` and `CHECK` add separate rules. A join follows those references to show a useful combined view, and `ORDER BY` specifies the result order.
+
+**Reflection:** If the library must never lend the same physical copy to two people at once, which column or table is missing from this simple model? Name the extra business rule, then say whether the current foreign keys enforce it. The schema does not track copies or simultaneous open loans, so the current model cannot guarantee availability.
+
+**Transfer task:** Model a clinic appointment list with patients, clinicians, and appointments. Draw the three row types, select a primary key for each, mark the foreign keys, and write one rule that these keys enforce and one scheduling rule they do not enforce. A complete answer keeps a person's name out of the relationship key and labels any assumption about overlapping appointments.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An AI agent may merge members, books, and loans into one wide table, choose a mutable display name as a key, or claim that a foreign key prevents duplicate active loans. It may also omit `NOT NULL` and then describe an optional foreign key as required. Review the rule-to-column mapping, the nullability, and the join predicate; use the rejected examples to check that each stated invariant has a matching constraint. Ask the agent to list unsupported business rules instead of silently adding them.
+
+**Sample prompt/spec:**
+
+```text
+Model only this library rule: each loan must name one existing member and one existing book, and a recorded return date cannot be earlier than its loan date. Explain what each row represents, choose keys and foreign keys, state which references are required, and list one rule this schema does not enforce. Do not infer inventory, active-loan uniqueness, or other behavior that was not specified.
+```
+
+<h2 id="sources">Sources</h2>
+
+These official PostgreSQL 18 references support the terms and SQL behavior in this lesson. The relevant sections and links were reopened on 2026-12-17. The versioning policy lists 18.7 as the supported minor for PostgreSQL 18, and the PostgreSQL 18.7 release notes date it to 2026-11-12. The refreshed execution is recorded in `docs/evidence/s3/database-relational-foundations-pg18.7.md`; the PostgreSQL 17.12 and 17.4 transcripts remain historical evidence.
+
+- E. F. Codd, [“A Relational Model of Data for Large Shared Data Banks”](https://doi.org/10.1145/362384.362685), *Communications of the ACM* 13, no. 6 (1970) — the formal model of a relation as a set of tuples over domains, and the role of attributes and domains.
+
+- [PostgreSQL 18 Tutorial: Concepts](https://www.postgresql.org/docs/18/tutorial-concepts.html) — relations as tables, named rows and columns, column types, and unspecified row order.
+- [PostgreSQL 18: Table Basics](https://www.postgresql.org/docs/18/ddl-basics.html) — row/column structure, types, no guaranteed row order, and no automatic unique row identifier.
+- [PostgreSQL 18: Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) — check, not-null, primary-key, and foreign-key behavior, including the limits of `CHECK`.
+- [PostgreSQL 18 Tutorial: Foreign Keys](https://www.postgresql.org/docs/18/tutorial-fk.html) — a beginner example of referential integrity.
+- [PostgreSQL 18: CREATE TABLE](https://www.postgresql.org/docs/18/sql-createtable.html) — temporary tables and supported constraints.
+- [PostgreSQL 18 Tutorial: Populating a Table With Rows](https://www.postgresql.org/docs/18/tutorial-populate.html) — explicit insert column lists.
+- [PostgreSQL 18 Tutorial: Querying a Table](https://www.postgresql.org/docs/18/tutorial-select.html) — selecting named columns and reading query results.
+- [PostgreSQL 18 Tutorial: Joins Between Tables](https://www.postgresql.org/docs/18/tutorial-join.html) — matching rows with a join condition.
+- [PostgreSQL 18: Sorting Rows with ORDER BY](https://www.postgresql.org/docs/18/queries-order.html) — result order is unspecified unless explicitly sorted.
+- [PostgreSQL 18: psql](https://www.postgresql.org/docs/18/app-psql.html) — `\errverbose` displays the most recent server error at maximum verbosity, including SQLSTATE.
+- [PostgreSQL 18 Tutorial: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) — transaction blocks and recovery after an error.
+- [PostgreSQL 18: ROLLBACK TO SAVEPOINT](https://www.postgresql.org/docs/18/sql-rollback-to.html) — discards work after a savepoint and restores transaction control.
+- [PostgreSQL 18: pg_isready](https://www.postgresql.org/docs/18/app-pg-isready.html) — checks whether the server is accepting connections.
+- [PostgreSQL 18: System Information Functions](https://www.postgresql.org/docs/18/functions-info.html) — `current_database()` and `version()` identify the active database and server.
+- [PostgreSQL Versioning Policy](https://www.postgresql.org/support/versioning/) — supported major versions and their current minor releases.
+- [PostgreSQL 18.7 release notes](https://www.postgresql.org/docs/18/release-18-7.html) — release dated 2026-11-12.
+- [Postgres Docker Official Image](https://hub.docker.com/_/postgres) — `postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328`, initialization variables, `PGDATA`, and local socket authentication.
+- [Docker Docs: docker container run](https://docs.docker.com/reference/cli/docker/container/run/) — detached containers, port publishing defaults, and automatic removal with `--rm`.

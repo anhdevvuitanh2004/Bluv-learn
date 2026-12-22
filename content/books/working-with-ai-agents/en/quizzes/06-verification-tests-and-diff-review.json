@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-06-quiz",
+  "lessonId": "06-verification-tests-and-diff-review",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-06-q01",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "knowledge",
+      "prompt": "What should support a claim that a verification command passed?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-06-q01-a",
+          "text": "The exact command, environment, exit/result, relevant output, and inspected scope."
+        },
+        {
+          "id": "working-with-ai-agents-06-q01-b",
+          "text": "A plan saying the command will be run."
+        },
+        {
+          "id": "working-with-ai-agents-06-q01-c",
+          "text": "A green badge from a different checkout with no details."
+        },
+        {
+          "id": "working-with-ai-agents-06-q01-d",
+          "text": "A summary of what the author expects to happen."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-06-q01-a",
+      "explanations": {
+        "working-with-ai-agents-06-q01-a": "A verification claim needs evidence from the run that applies to the current artifact.",
+        "working-with-ai-agents-06-q01-b": "A plan records intent, not evidence that the command actually ran.",
+        "working-with-ai-agents-06-q01-c": "A badge from another checkout does not establish the result for this change.",
+        "working-with-ai-agents-06-q01-d": "An expected outcome is not the command’s observed output or exit status."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-06-q02",
+      "lessonId": "06-verification-tests-and-diff-review",
+      "type": "scenario",
+      "prompt": "A focused test passes, but the report claims the full suite passed and an untracked notes file appears. What is the correct review?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-06-q02-a",
+          "text": "Accept the full-suite claim because one test passed."
+        },
+        {
+          "id": "working-with-ai-agents-06-q02-b",
+          "text": "Mark the full-suite claim unverified, inspect the extra file, and report exact focused evidence."
+        },
+        {
+          "id": "working-with-ai-agents-06-q02-c",
+          "text": "Delete every untracked file without inspection."
+        },
+        {
+          "id": "working-with-ai-agents-06-q02-d",
+          "text": "Ignore the diff because tests passed."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-06-q02-b",
+      "explanations": {
+        "working-with-ai-agents-06-q02-a": "One focused test supports only that test’s assertions, not the full suite.",
+        "working-with-ai-agents-06-q02-b": "A focused run supports only its checked scope; the extra path still needs review.",
+        "working-with-ai-agents-06-q02-c": "Deleting untracked files without review risks losing data and does not establish authorization.",
+        "working-with-ai-agents-06-q02-d": "Passing tests do not show which files changed or whether those paths were in scope."
+      }
+    }
+  ]
+}

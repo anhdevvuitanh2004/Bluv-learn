@@ -1,0 +1,70 @@
+---
+title: "Integration tests"
+summary: "Check that connected components cross a real boundary and leave the expected persisted state."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["03-unit-tests"]
+tags: ["testing", "integration", "postgresql"]
+lastVerified: "2026-12-17"
+sources: ["https://www.postgresql.org/docs/18/tutorial-transactions.html", "https://vitest.dev/guide/learn/setup-teardown"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can name the real boundary in an integration test, distinguish a real repository/database check from a mock-only unit test, and define setup, persisted-state assertions, failure behavior, and cleanup. This is lesson 4 of 7; it builds on unit tests by connecting a use case to persistence.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+An integration test asks whether selected components collaborate correctly at a real boundary. The boundary might be a database driver and schema, an HTTP client and server, or a filesystem adapter. Keep the components that are part of the question real; isolate unrelated services and external systems. A fake repository can help test a use case, but it cannot show that a SQL constraint or migration works in PostgreSQL.
+
+A reliable persistence test has four explicit pieces: **target check, known fixture, operation through the approved boundary, and state/cleanup evidence**. A successful API response alone does not prove that the expected row persisted. Query the state through a meaningful read boundary. If a transaction is meant to be atomic, inspect the result after both success and failure. PostgreSQL documents transactions as all-or-nothing groups; if work is rolled back, the changes in that transaction do not remain.
+
+Isolation is part of correctness. Use a disposable database and synthetic IDs. Verify its database name and approved local endpoint before migrations or writes. Cleanup belongs in a guaranteed teardown path, including when an assertion fails. Never “clean up” by connecting to an unknown database or deleting rows outside the fixture's scope.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Suppose a `completeLesson(userId, lessonId)` use case checks a published lesson and stores progress. An integration scenario should call that use case with synthetic user U1 and lesson L1, then read the progress through the repository's normal query. The expected evidence is one row with U1, L1, and the specified completion state—not merely “HTTP 200.”
+
+For a failure path, arrange a fixture-defined database rejection before the transaction finishes. After the failure, inspect whether the contract leaves zero new progress rows. If the operation intentionally commits earlier work, the expected result must say so; do not assume every multi-step flow should roll back. The test should state which components are real and which external integrations are replaced.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete starting input, no environment required
+
+This is a complete simulated paper lab, not a PostgreSQL integration run. Do not connect to a database or run migrations; no database harness, account, command, or external fixture is required.
+
+**Complete starting input:** the fictional target label is `paper-testing-sandbox`. The table is `lesson_progress(user_id, lesson_id, completed)`. The learner fixture contains synthetic user `U1`; the published-lesson fixture contains `L1`; the starting `lesson_progress` rows are empty. The success contract says `completeLesson(U1, L1)` commits exactly `(U1, L1, true)`. The failure contract says a rejection before commit rolls the transaction back and leaves no progress row. Cleanup means resetting this written scenario to the empty starting table; there is no real database to clean.
+
+1. Fill a before/after inventory for the successful operation and for the rejection-before-commit case.
+2. State which fact a real database read would establish and which fact a mock repository call alone cannot establish.
+3. Mark the database preflight and actual cleanup as “not run: paper lab,” rather than reporting simulated rows as persisted evidence.
+4. Reset the paper inventory to the empty starting table and confirm no external state was changed.
+
+**Checkable output:** success changes the row count `0 → 1` and leaves exactly `(U1, L1, true)`; rejection changes it `0 → 0`; paper cleanup returns the inventory to `0`. The artifact passes only if it labels these as simulated expected results and says a real PostgreSQL integration remains unverified. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **Only the API response is asserted.** Read back the row through the real boundary; response status does not prove stored state.
+- **A fake repository is called an integration test.** State that it is a use-case unit test or replace the fake with the intended real boundary.
+- **The suite passes only after another test.** Compare fixture state before and after, then correct setup/cleanup rather than depending on test order.
+- **The database target is uncertain.** Stop before migration. Verify the exact harness database and endpoint; reset only the disposable target.
+- **Failure leaves unexpected rows.** Inspect transaction boundaries and the contract. Fix the transaction or expected rule, not the assertion merely to obtain green.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+The review artifact should let another person verify which service was real, which database was targeted, what rows changed, what the failure did, and whether cleanup succeeded. Integration evidence complements unit tests; it does not replace browser journey tests.
+
+Transfer: for a notification outbox operation, identify the real database boundary, the row(s) expected after success, the failure state, and the evidence that the disposable fixture was cleaned.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may mock the repository while claiming database integration, target a non-disposable database, or check only a response. Ask it to identify the real boundary, show the preflight target, name the persisted-state query, and provide teardown evidence. Reject any report that omits the target or cleanup.
+
+Sample prompt/spec:
+
+> Review this integration-test plan. Identify which components remain real, prove that the database target is disposable and local before migrations, specify persisted-state checks for success and failure, and state how cleanup is verified.
+
+<h2 id="sources">Sources</h2>
+
+- [PostgreSQL 18 Tutorial: Transactions](https://www.postgresql.org/docs/18/tutorial-transactions.html) — transaction blocks, commit, rollback, and savepoint behavior.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — per-test and per-file lifecycle hooks for controlled setup and cleanup.

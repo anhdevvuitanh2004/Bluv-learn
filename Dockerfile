@@ -14,8 +14,12 @@ FROM base AS dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN HUSKY=0 pnpm install --frozen-lockfile
 
+# Without the named context, COPY resolves to this empty stage and fails closed.
+FROM scratch AS published-content
+
 FROM dependencies AS build
 COPY . .
+COPY --from=published-content /books ./content/books
 RUN pnpm build
 
 FROM dependencies AS migration
@@ -24,6 +28,10 @@ COPY --chown=node:node drizzle.config.ts ./
 COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node src/shared/env.ts ./src/shared/env.ts
 COPY --chown=node:node src/modules/content/infrastructure/schema.ts ./src/modules/content/infrastructure/schema.ts
+COPY --chown=node:node src/modules/identity/infrastructure/schema.ts ./src/modules/identity/infrastructure/schema.ts
+COPY --chown=node:node src/modules/learning/infrastructure/schema.ts ./src/modules/learning/infrastructure/schema.ts
+COPY --chown=node:node src/modules/quiz/infrastructure/schema.ts ./src/modules/quiz/infrastructure/schema.ts
+COPY --chown=node:node src/modules/certificates/infrastructure/schema.ts ./src/modules/certificates/infrastructure/schema.ts
 USER node
 CMD ["pnpm", "db:migrate"]
 
@@ -31,6 +39,8 @@ FROM base AS runner
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/public ./public
 COPY --from=build --chown=node:node /app/.next/standalone ./
+RUN rm -rf /app/content/books
+COPY --from=published-content --chown=node:node /books ./content/books
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 USER node
 EXPOSE 3000

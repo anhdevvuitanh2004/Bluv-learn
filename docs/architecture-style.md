@@ -1,6 +1,6 @@
 # Architecture style
 
-Use a modular monolith with pragmatic Ports & Adapters. The module is the unit of business ownership; its `index.ts` is its only public API. The module layout is:
+Use a modular monolith with pragmatic Ports & Adapters. The module is the unit of business ownership; its `index.ts` is its server-facing public API. A module that needs browser-safe runtime contracts may also expose a narrowly named `client.ts` entrypoint. The module layout is:
 
 ```text
 src/modules/<module>/
@@ -11,7 +11,7 @@ src/modules/<module>/
   infrastructure/          # repositories and external-port adapters
 ```
 
-`src/app/[locale]/` handles transport concerns: parse and validate request input, establish identity and authorization, call a facade, and map its result to a response. It contains no business rules or direct repository calls. Presentation-only components live in `src/components/`; they may consume public module/shared/i18n facades but cannot import module internals, repositories, or schemas. `src/shared/` holds cross-cutting primitives (`AppError`, clock, validated environment, logger, narrow ports); `src/platform/` implements external adapters. `src/i18n/` owns locale routing and message helpers. These facades expose no module internals.
+`src/app/[locale]/` handles transport concerns: parse and validate request input, establish identity and authorization, call a facade, and map its result to a response. It contains no business rules or direct repository calls. Presentation-only components live in `src/components/`; they may import browser-safe module APIs but never module internals, repositories, or schemas. The content module's server-facing `index.ts` is not client-safe, so components use its narrowly named `client.ts` contract. That contract contains browser-safe constants and DTO types, has one runtime dependency on the pure content lesson-limit constant, and may use type-only references to its domain. Keep filesystem, database, environment, network, application, infrastructure, schema, and framework dependencies out. `src/shared/` holds cross-cutting primitives (`AppError`, clock, validated environment, logger, narrow ports); `src/platform/` implements external adapters. `src/i18n/` owns locale routing and message helpers. These facades expose no module internals.
 
 Module `index.ts` files return command/query DTOs, including repository-owned content source and metadata. They do not import React, evaluate MDX, or return React nodes/HTML. The server `LessonBody` presentation component validates the restricted MDX syntax and renders the source it receives from the public content query; repository path containment and published-book checks remain in the content infrastructure, and user/DB-sourced MDX is not accepted.
 
@@ -42,13 +42,13 @@ For multi-record writes, the use case begins and owns the transaction. Repositor
 
 ## Imports and ownership
 
-- App-owned project imports may target module `index.ts` facades, `src/shared/index.ts`, `src/i18n/index.ts`, and presentation-only components under `src/components/`. Approved framework and third-party imports such as React, Next.js, MDX, and next-intl are allowed as well. Components may use approved framework/third-party UI imports and public project facades, but never module internals, repositories, or table schemas.
-- Modules may import another module's public `index.ts` or consume its documented events; never its internals.
+- App-owned project imports may target module `index.ts` facades, `src/shared/index.ts`, `src/i18n/index.ts`, and presentation-only components under `src/components/`. Approved framework and third-party imports such as React, Next.js, MDX, and next-intl are allowed as well. Components may use browser-safe module APIs and approved framework/third-party UI imports, but never module internals, repositories, or schemas. The content module's `index.ts` is server-only; components must use its named `client.ts` contract. That contract may expose browser-safe values and DTO types, with one runtime dependency on the pure lesson-limit constant and type-only references to its domain definitions. It cannot reach schemas, application code, infrastructure, Node APIs, or server composition.
+- Server-side modules may import another module's public `index.ts` or consume its documented events; content presentation code imports only the explicitly client-safe `content/client.ts` contract.
 - Domain functions have no side effects and import no infrastructure, DB, framework, or platform code.
 - Each table has one owner and one querying module. Foreign keys do not transfer query authority.
 - A multi-module screen uses a dedicated read model. It composes public queries or consumes events and owns only its own projection tables.
 
-CI architecture checks must reject a route importing a module's repository, a module importing another module's domain implementation, and a domain importing Drizzle or Next.js. Keep negative fixtures and verify they fail the checker; include an allowed-facade positive fixture. Do not treat a manually passing source scan as proof that rejection works.
+CI architecture checks must reject a route importing a module's repository, a content component importing the server facade, the content client contract importing server/runtime modules, a module importing another module's domain implementation, and a domain importing Drizzle or Next.js. Keep negative fixtures and verify they fail the checker; include an allowed content client-contract positive fixture. A client dependency-graph regression must also reject transitive Node-only imports such as `node:fs/promises`. Do not treat a manually passing source scan as proof that rejection works.
 
 ## Content sync and version retention
 

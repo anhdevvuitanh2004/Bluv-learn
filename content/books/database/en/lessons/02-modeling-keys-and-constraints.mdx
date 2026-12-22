@@ -1,0 +1,201 @@
+---
+title: "Modeling, keys, and constraints"
+summary: "Turn enrollment rules into keys and constraints that the database can enforce."
+level: "beginner"
+estimatedMinutes: 40
+prerequisites: ["01-relational-foundations"]
+tags: ["database", "keys", "constraints", "postgresql"]
+lastVerified: "2026-12-15"
+sources: ["https://www.postgresql.org/docs/18/ddl-constraints.html", "https://www.postgresql.org/docs/18/tutorial-fk.html", "https://www.postgresql.org/docs/18/sql-createtable.html", "https://db-book.com/slides-dir/PDF-dir/ch2.pdf", "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html", "https://www.w3.org/WAI/tutorials/forms/notifications/"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can turn a written data rule into a specific database constraint and explain what counterexample it rejects. You will distinguish a candidate key from a primary key, choose a justified composite key, and tell a uniqueness rule apart from a foreign-key rule. You will also recognize that application validation helps a person correct input, while a database constraint protects every write that reaches stored data.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Start with a question: what makes two rows represent the same real-world fact? A **superkey** is a set of columns whose values identify at most one row. A **candidate key** is a minimal superkey: remove any one of its columns and it no longer identifies the row. A table can have several candidate keys; the primary key is the one selected as the table's main identity. The database theory vocabulary describes identity; a business rule tells you which identity is valid for your case.
+
+For the course catalog, `course_id` identifies a course and `learner_id` identifies a learner. Their names and titles describe those things but can change and are not declared unique by the rules in this exercise. Do not silently turn a display value into an identifier. For an enrollment row, the supplied rule says one learner may have at most one enrollment per course. Under that rule, `(learner_id, course_id)` is the smallest justified key. If the rule later allows one enrollment per term, this pair would reject valid data; the rule would need another identifying part such as a course offering or term. That is a change in the model, not a reason to guess now.
+
+Constraints make selected rules survive every write. A primary key enforces uniqueness and non-null values for one column or a column group. `UNIQUE` enforces a different uniqueness rule, such as an alternate identifier. `NOT NULL` says a value is required. `CHECK` tests a condition using values in the same row, such as an allowed status. A foreign key says a reference must match a key in another table. These rules solve different problems: a unique enrollment key cannot prove that its course exists, and a foreign key does not stop the same learner/course pair from appearing twice.
+
+Think of a foreign key as a maintained reference contract. If `enrollments.course_id` references `courses.course_id`, a non-null enrollment course must already exist in `courses`. If the enrollment's `course_id` is also `NOT NULL`, every enrollment must name a course; without `NOT NULL`, null has separate meaning and does not identify a course. Similarly, a `CHECK` can reject a status outside a listed set, but it is not a substitute for a foreign key to another table. A `CHECK` expression that evaluates to null passes, so pair `CHECK` with `NOT NULL` when the value must be present.
+
+Form validation and database constraints solve different parts of the problem. A form can catch a blank course choice and give the learner a clear correction before submission. Browser checks are bypassable, so the server must validate requests too. The database still needs the key and foreign-key constraints because writes may also come from imports, jobs, scripts, retries, or another service. The form and server make errors understandable; the database makes stored invariants durable.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+Suppose the learning service stores a course catalog, learners, and enrollments. First, list facts separately: a course has a stable catalog ID and title; a learner has a stable learner ID and display name; an enrollment links one learner to one course and has a status. This avoids copying course titles into every enrollment, where a rename could leave older rows inconsistent.
+
+Next, translate each rule into a column or constraint:
+
+| Rule | Schema decision | Counterexample rejected |
+| --- | --- | --- |
+| A course ID identifies one catalog row. | `courses.course_id PRIMARY KEY` | A second row with the same course ID. |
+| A learner ID identifies one learner. | `learners.learner_id PRIMARY KEY` | A second row with the same learner ID. |
+| One learner enrolls in a course at most once. | `PRIMARY KEY (learner_id, course_id)` on `enrollments` | A repeated pair such as `(u01, c01)`. |
+| Every enrollment refers to existing rows. | Two foreign keys from enrollment to its parent tables. | A row that references missing course `c09`. |
+| Every enrollment has a status from a small vocabulary. | `status NOT NULL CHECK (...)` | A missing or unsupported status. |
+
+The uniqueness and reference checks are independent. If a duplicate row points to a valid course, its foreign key passes but the composite key rejects it. If a new row uses a nonexistent course, it can be unique but the foreign key rejects it. Test both cases separately; one passing constraint does not imply the other rule is satisfied.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use the disposable PostgreSQL 18.7 lab below. Before running the schema, write down the primary key for each table and match each business rule to one constraint in the matrix. The lab's rule is at most one enrollment per learner/course pair; a learner may also have no enrollment for a course. Do not add a term or invent a second-enrollment rule. After the valid seed rows are stored, predict which of `23505` (unique violation), `23503` (foreign-key violation), `23514` (check violation), and `23502` (not-null violation) will appear for each deliberate bad row. Then run the statements and compare the actual SQLSTATE values.
+
+Start a disposable container with no published port. Docker Desktop or Docker Engine must already be installed and running:
+
+```sh
+docker run --detach --rm --name bluv-db02-lab --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=bluv_db02_lab postgres:18.7
+```
+
+Wait until the server accepts connections:
+
+```sh
+docker exec bluv-db02-lab pg_isready --timeout=1 --username=postgres --dbname=bluv_db02_lab
+```
+
+Repeat the readiness command if needed. Open the local client:
+
+```sh
+docker exec --interactive --tty bluv-db02-lab psql --username=postgres --dbname=bluv_db02_lab
+```
+
+At the `psql` prompt, verify the target before changing data:
+
+```sql
+SELECT current_database() AS database_name, version() AS server_version;
+```
+
+Continue only when the database is `bluv_db02_lab` and the server version begins with `PostgreSQL 18.7`. If either is wrong, exit with `\q` and stop only this named disposable container. Never continue against an unexpected server.
+
+Create the schema. Before running it, mark each column as identifier, required value, reference, or constrained status in your matrix.
+
+```sql
+CREATE TABLE courses (
+    course_id text PRIMARY KEY,
+    title text NOT NULL
+);
+
+CREATE TABLE learners (
+    learner_id text PRIMARY KEY,
+    display_name text NOT NULL
+);
+
+CREATE TABLE enrollments (
+    learner_id text NOT NULL REFERENCES learners (learner_id),
+    course_id text NOT NULL REFERENCES courses (course_id),
+    status text NOT NULL CHECK (status IN ('active', 'completed', 'withdrawn')),
+    PRIMARY KEY (learner_id, course_id)
+);
+```
+
+Inspect the rules PostgreSQL created rather than relying only on the SQL you typed:
+
+```text
+\d courses
+\d learners
+\d enrollments
+```
+
+Seed the catalog and learners, then add two valid enrollments. The final query should return two rows:
+
+```sql
+INSERT INTO courses (course_id, title) VALUES
+    ('c01', 'Database foundations'),
+    ('c02', 'Testing foundations');
+
+INSERT INTO learners (learner_id, display_name) VALUES
+    ('u01', 'An'),
+    ('u02', 'Bình');
+
+INSERT INTO enrollments (learner_id, course_id, status) VALUES
+    ('u01', 'c01', 'active'),
+    ('u02', 'c02', 'completed');
+
+SELECT learner_id, course_id, status
+FROM enrollments
+ORDER BY learner_id, course_id;
+```
+
+Now predict and test each violation. Because all four statements run inside one transaction, create a savepoint before each intentional error and roll back to it after inspecting the error. `\errverbose` in `psql` shows the SQLSTATE of the most recent error.
+
+```sql
+BEGIN;
+
+SAVEPOINT before_duplicate;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u01', 'c01', 'active');
+\errverbose
+ROLLBACK TO SAVEPOINT before_duplicate;
+
+SAVEPOINT before_unknown_course;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u01', 'c09', 'active');
+\errverbose
+ROLLBACK TO SAVEPOINT before_unknown_course;
+
+SAVEPOINT before_unknown_status;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u01', 'c02', 'paused');
+\errverbose
+ROLLBACK TO SAVEPOINT before_unknown_status;
+
+SAVEPOINT before_missing_status;
+INSERT INTO enrollments (learner_id, course_id, status)
+VALUES ('u02', 'c01', NULL);
+\errverbose
+ROLLBACK TO SAVEPOINT before_missing_status;
+
+COMMIT;
+```
+
+The duplicate must report `23505`, the unknown course `23503`, the unsupported status `23514`, and the missing status `23502`. After commit, verify that failed statements did not change the two valid rows:
+
+```sql
+SELECT count(*) AS valid_enrollments FROM enrollments;
+```
+
+**Your design decision:** on paper, change the rule so the same learner may retake a course once per term, but may not enroll twice in the same term. Write the new candidate key and state which new column needs `NOT NULL`. Do not change the running lab until you can explain why `(learner_id, course_id)` now rejects a valid retake and why `(learner_id, course_id, term_code)` matches the new rule.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Your artifact is a constraint matrix plus a query transcript. It passes when the schema displays the three primary keys, both enrollment foreign keys, the status check, and required columns; the valid query returns exactly two rows; the four negative tests produce SQLSTATE `23505`, `23503`, `23514`, and `23502` in that order; and the final count remains two. If a result differs, inspect `\d enrollments`, compare each constraint with its invariant, and repeat only the failed test after correcting the schema. When finished, exit `psql` with `\q` and run `docker stop bluv-db02-lab`; the container is disposable and has no host port mapping.
+
+Observed verification on 2026-12-15 used the isolated `postgres:18.7` image and reported `PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5)`. The schema inspection showed the expected composite primary key, both foreign keys, the status check, and required columns. The valid query returned `(u01, c01, active)` and `(u02, c02, completed)`; the four deliberate errors returned `23505`, `23503`, `23514`, and `23502`; the final `valid_enrollments` count was `2`. The captured run and teardown are recorded in `docs/evidence/s3/database-modeling-keys-and-constraints-pg18.7.md`.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **A duplicate enrollment appears.** The schema may have separate primary keys on `learner_id` and `course_id` instead of one composite key, or it may lack a pair uniqueness rule. Inspect `\d enrollments` and confirm the key contains both columns. Restore the pair rule, then retry the duplicate counterexample.
+- **A row points to `c09` and still inserts.** The reference may be plain text without a foreign key. Check that `course_id` references `courses(course_id)`; add the constraint only after the parent rows are valid, then repeat the unknown-course test.
+- **A status of `paused` is accepted.** A `CHECK` may be missing or may list more values than the product rule allows. Compare the declared set with the rule card, correct the constraint in the disposable database, and re-run both an allowed and disallowed status.
+- **A missing value slips through a `CHECK`.** A check can pass when its expression is null. If the value is mandatory, add `NOT NULL` as well as the check. Do not treat null as the same thing as an allowed status.
+- **A generated schema uses a name or title as a key.** The business rule did not say display values are immutable or unique. Keep the supplied stable IDs as keys and ask for a missing invariant rather than inventing one.
+- **An error leaves the transaction unusable.** PostgreSQL marks the current transaction as failed after a statement error. Roll back to the savepoint created before that statement; if no savepoint exists, roll back the whole transaction. Then query the rows to verify recovery before continuing.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+Keys identify rows; constraints encode the exact rules the database must preserve. Choose only the key justified by the given business rule. A primary key, `UNIQUE`, `NOT NULL`, `CHECK`, and foreign key are not interchangeable: each rejects a different counterexample. Application validation improves feedback, but persisted invariants belong in the database too.
+
+Reflect: if an enrollment gains a `term_code`, which existing key would become too restrictive? Transfer the method to a user preference table with the rule “one setting name per user”: name the key, one rule a `CHECK` could enforce, and one counterexample that a foreign key would catch.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may invent uniqueness for a display field, use one primary key per foreign-key column, or claim that a `CHECK` validates another table. Review its work by turning each stated requirement into a counterexample row, checking the corresponding PostgreSQL constraint, and verifying the key's minimality against the supplied rule. Ask it to separate database constraints from user-facing request validation and to label any assumption that the rule card did not supply.
+
+Use this prompt with a schema proposal:
+
+> Given only these rules—course IDs and learner IDs identify their respective rows; each learner may enroll in a course once; every enrollment needs an existing learner and course; status must be active, completed, or withdrawn—propose PostgreSQL 18 `CREATE TABLE` statements. For every key or constraint, state the invariant it enforces and one invalid row that it rejects. Do not infer uniqueness for names or titles, do not use a `CHECK` for cross-table rules, and call out any assumption you need rather than inventing it.
+
+<h2 id="sources">Sources</h2>
+
+- [PostgreSQL 18: Constraints](https://www.postgresql.org/docs/18/ddl-constraints.html) — primary keys, unique constraints, `NOT NULL`, checks, and foreign-key semantics.
+- [PostgreSQL 18: Foreign Keys Tutorial](https://www.postgresql.org/docs/18/tutorial-fk.html) — a row with a missing referenced key is rejected.
+- [PostgreSQL 18: CREATE TABLE](https://www.postgresql.org/docs/18/sql-createtable.html) — table and constraint syntax used by the lab.
+- [Database System Concepts, 7th edition: Chapter 2 slides](https://db-book.com/slides-dir/PDF-dir/ch2.pdf) — superkey, candidate key, primary key, and foreign-key terminology (slide 2.8).
+- [OWASP Input Validation Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) — client-side checks provide immediate feedback but must be backed by server-side validation.
+- [W3C WAI Forms: Notifications](https://www.w3.org/WAI/tutorials/forms/notifications/) — clear form errors should identify the affected control and explain how to correct it.
+
+The academic slides support key terminology; they do not establish a universal natural-versus-surrogate key rule. The PostgreSQL documentation supports the PostgreSQL behavior taught here. The lab target is the project's pinned PostgreSQL 18.7 runtime.

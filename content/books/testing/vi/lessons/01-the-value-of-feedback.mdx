@@ -1,0 +1,78 @@
+---
+title: "Giá trị của phản hồi"
+summary: "Chuyển một quy tắc sản phẩm thành kiểm tra lặp lại được và hiểu đúng điều kết quả đạt hoặc trượt cho biết."
+level: "beginner"
+estimatedMinutes: 30
+prerequisites: ["none"]
+tags: ["testing", "feedback", "behavior"]
+lastVerified: "2026-12-17"
+sources: ["https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf", "https://vitest.dev/guide/learn/writing-tests"]
+sourceHash: "30da4b60040bdf1ed01982d016f6d1c99441713baed624461fbad1751f825c3a"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Sau bài này, bạn có thể mô tả một bài kiểm thử như một khẳng định có thể kiểm tra về hành vi, giải thích vòng phản hồi và nêu giới hạn của kết quả đạt. Đây là bài 1/7. Bạn chưa cần kinh nghiệm kiểm thử; chỉ cần hiểu một quy tắc sản phẩm ngắn.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Một bài kiểm thử bắt đầu bằng quy tắc mà ai đó quan tâm, chuẩn bị trạng thái ban đầu đã biết, thực hiện hành động rồi kiểm tra kết quả quan sát được. Ví dụ: “Bài học chỉ hoàn thành sau khi người học chọn Đánh dấu hoàn thành.” Bài kiểm thử không phải chính quy tắc sản phẩm; nó là một quan sát có thể chạy lại, giúp bộc lộ một số cách triển khai vi phạm quy tắc ấy.
+
+Hãy xem kiểm thử như một vòng phản hồi nhỏ: **khẳng định → chuẩn bị → hành động → quan sát → đối chiếu**. Tín hiệu sai lệch chỉ hữu ích nếu quan sát phân biệt được hành vi đúng với lỗi. Nếu bài kiểm tra chỉ kiểm tra một lời gọi hàm nội bộ trong khi giao diện đã đánh dấu hoàn thành ngay khi tải trang, nó có thể vẫn đạt dù quy tắc mà người học nhìn thấy bị phá vỡ.
+
+Phản hồi có giá trị vì có thể lặp lại và xuất hiện gần thay đổi có khả năng gây sai lệch. Người phát triển chạy cùng tình huống sau thay đổi và so sánh trạng thái mong đợi với trạng thái thực tế. Tính lặp lại giúp thu hẹp phạm vi tìm lỗi; nó không chứng minh mọi tình huống đều đúng. Một bài kiểm thử đạt chỉ cho biết thiết lập, hành động và khẳng định cụ thể của lần chạy đó đã đạt. Nó không trực tiếp nói gì về tuyến, thiết bị, ngôn ngữ, dữ liệu hay lỗi chưa được kiểm tra.
+
+Kiểm thử và gỡ lỗi liên quan nhưng khác nhau. Kiểm thử phát hiện chênh lệch; gỡ lỗi tìm nguyên nhân. Một bài kiểm thử đỏ chưa chứng minh mã sản phẩm sai: dữ liệu chuẩn bị, kỳ vọng hoặc môi trường cũng có thể sai. Hãy giữ nguyên quy tắc và xem bằng chứng trước khi sửa bài kiểm thử hoặc phần triển khai.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Bắt đầu từ quy tắc: mở bài học thì trạng thái vẫn chưa hoàn thành; chọn nút đánh dấu thì trạng thái chuyển sang hoàn thành. Danh sách kiểm tra thủ công có thể là:
+
+1. Đặt tiến độ người học về trạng thái trống.
+2. Mở bài học và xem nhãn tiến độ.
+3. Chọn Đánh dấu hoàn thành và xem nhãn lần nữa.
+
+Chuyển từng bước thành khẳng định. Fixture đã biết là bài học chưa hoàn thành. Hành động đầu tiên là tải trang. Quan sát thứ nhất phải là “Chưa hoàn thành”. Hành động tiếp theo là kích hoạt nút có tên phù hợp; quan sát thứ hai phải là “Đã hoàn thành”. Cặp quan sát này có ý nghĩa hơn việc chỉ kiểm tra rằng hàm đánh dấu đã được gọi: nó xác nhận trạng thái mà người học được hứa hẹn.
+
+Giờ xét lỗi được cài sẵn: trang tự đánh dấu hoàn thành khi tải. Khẳng định đầu tiên phải thất bại trước khi người học thao tác. Nếu bài kiểm thử chỉ xem trạng thái cuối sau khi bấm, cả trang đúng lẫn trang lỗi đều có thể hiện “Đã hoàn thành”, nên khẳng định không phân biệt được chúng. Cách sửa không phải hạ thấp yêu cầu; hãy quan sát trạng thái trung gian mà quy tắc nêu ra.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: fixture giả lập đầy đủ, không cần môi trường
+
+Đây là bài thực hành giấy hoàn chỉnh. Chỉ dùng dữ kiện giả lập bên dưới; không cần scaffold, fixture trình duyệt, lệnh chạy hay bước cleanup bên ngoài.
+
+**Đầu vào đầy đủ:** quy tắc sản phẩm là “Mở bài `L-1` không làm bài hoàn thành; chỉ chọn Đánh dấu hoàn thành mới làm được.” Bản ghi người học bắt đầu là `L-1: complete=false`. Hành vi chuẩn: tải trang giữ `complete=false`; chọn Đánh dấu hoàn thành đổi thành `true`. Hành vi lỗi được cài sẵn: tải trang đổi thành `true` trước khi người học thao tác.
+
+1. Viết khẳng định quan sát được cho trạng thái ngay sau khi tải trang và sau khi chọn Đánh dấu hoàn thành.
+2. Điền một dòng cho hành vi chuẩn và một dòng cho lỗi cài sẵn: giá trị đầu, hành động, giá trị mong đợi và quan sát được.
+3. Quyết định dòng nào phải đỏ và nêu quan sát sớm nhất phân biệt được lỗi.
+4. Giải thích vì sao chỉ kiểm tra giá trị cuối sau Đánh dấu hoàn thành không phân biệt được hai hành vi.
+
+**Kết quả có thể kiểm tra:** hành vi chuẩn sau khi tải `false` → sau thao tác `true` (đạt); lỗi cài sẵn sau khi tải `true` trong khi mong đợi `false` (trượt trước thao tác); hành vi được khôi phục lặp lại `false` → `true` (đạt). Bảng chỉ đạt nếu lỗi cài sẵn trượt ở kiểm tra trước thao tác. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Cả hai biến thể đều đạt.** Khẳng định có thể đang quan sát chi tiết nội bộ hoặc chỉ kiểm tra trạng thái cuối. So sánh khẳng định với quy tắc; bổ sung quan sát trước hành động.
+- **Cả hai ca đều trượt.** Kiểm tra giá trị đầu có phải `false` không và khẳng định có nói về trạng thái người học nhìn thấy thay vì một lời gọi nội bộ.
+- **Kết quả thay đổi giữa các lần chạy.** Tìm tiến độ còn sót từ lần trước hoặc bước thiết lập không đặt lại trạng thái. Chỉ đặt lại fixture dùng riêng cho bài thực hành, rồi chạy lại cả hai biến thể.
+- **Gọi kết quả đỏ là lỗi sản phẩm ngay.** Đối chiếu quy tắc, thiết lập, hành động, khẳng định và môi trường trước. Thay đổi từng nguyên nhân một và giữ lại lỗi ban đầu.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Bảng của bạn đạt khi nó cho thấy rõ sự khác nhau giữa đúng và lỗi cài sẵn, đồng thời liên kết mỗi khẳng định với quy tắc mà người học quan sát được. Vòng phản hồi chỉ hữu ích khi thiết lập và quan sát đủ rõ; kết quả xanh chỉ là bằng chứng cho tình huống đã kiểm tra, không phải bảo đảm chung.
+
+Chuyển giao: chọn một quy tắc của trang cài đặt, chẳng hạn “đổi ngôn ngữ hiển thị sẽ cập nhật ngôn ngữ trang”, rồi viết một kiểm tra quan sát được và một lỗi cần khiến nó thất bại.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể chép nhánh nội bộ của mã vào khẳng định, bỏ qua biến thể lỗi hoặc mô tả một lần chạy xanh như bằng chứng cho toàn tính năng. Hãy rà riêng quy tắc, trạng thái ban đầu, hành động, quan sát và lỗi được cài sẵn. Xác nhận trạng thái nhìn thấy được của người học được kiểm tra cả trước lẫn sau thao tác.
+
+Mẫu yêu cầu:
+
+> Từ quy tắc hoàn thành này, hãy đề xuất một khẳng định quan sát được từ bên ngoài, nêu fixture và hành động, rồi mô tả lỗi cài sẵn phải khiến kiểm thử thất bại. Hãy nói rõ một lần chạy đạt không chứng minh được điều gì.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [ISTQB Certified Tester Foundation Level Syllabus v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) — nền tảng kiểm thử, phản hồi và phân biệt kiểm thử với gỡ lỗi.
+- [Vitest: Writing Tests](https://vitest.dev/guide/learn/writing-tests) — khai báo bài kiểm thử, khẳng định và kết quả runner. Phiên bản dự án: Vitest 5.1.2.

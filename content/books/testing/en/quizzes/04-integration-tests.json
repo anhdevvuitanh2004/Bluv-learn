@@ -1,0 +1,68 @@
+{
+  "id": "testing-04-integration-tests",
+  "lessonId": "04-integration-tests",
+  "questions": [
+    {
+      "id": "testing-04-q01",
+      "lessonId": "04-integration-tests",
+      "type": "knowledge",
+      "prompt": "What evidence makes a database persistence test an integration test rather than only a mock-based unit test?",
+      "options": [
+        {
+          "id": "testing-04-q01-a",
+          "text": "It checks that a method was called on a fake repository."
+        },
+        {
+          "id": "testing-04-q01-b",
+          "text": "It reports HTTP 200."
+        },
+        {
+          "id": "testing-04-q01-c",
+          "text": "It runs many assertions in one test."
+        },
+        {
+          "id": "testing-04-q01-d",
+          "text": "It uses the real intended database boundary and inspects persisted state."
+        }
+      ],
+      "correctOptionId": "testing-04-q01-d",
+      "explanations": {
+        "testing-04-q01-a": "A fake repository proves only that the use case called its collaborator; exercise the real database boundary and read the row to establish persistence.",
+        "testing-04-q01-b": "HTTP 200 confirms a response, not a committed row; query the isolated database after the request and compare the stored fields.",
+        "testing-04-q01-c": "The number of assertions says nothing about which boundary ran; include a real database write and persisted-state read.",
+        "testing-04-q01-d": "Reading the expected row through the real boundary tests collaboration and persistence."
+      }
+    },
+    {
+      "id": "testing-04-q02",
+      "lessonId": "04-integration-tests",
+      "type": "scenario",
+      "prompt": "A progress transaction fails before commit and its contract requires no new row. What should the integration check inspect?",
+      "options": [
+        {
+          "id": "testing-04-q02-a",
+          "text": "Only that the error message is nonempty."
+        },
+        {
+          "id": "testing-04-q02-b",
+          "text": "That the API returned a response."
+        },
+        {
+          "id": "testing-04-q02-c",
+          "text": "A mock saw the rollback method name."
+        },
+        {
+          "id": "testing-04-q02-d",
+          "text": "The disposable database has no new progress row after the failure."
+        }
+      ],
+      "correctOptionId": "testing-04-q02-d",
+      "explanations": {
+        "testing-04-q02-a": "A nonempty error can accompany either rollback or partial persistence; read the isolated database and assert that the new row is absent.",
+        "testing-04-q02-b": "Receiving any response does not establish the transaction result; inspect persisted rows after the failure path.",
+        "testing-04-q02-c": "A mock records an attempted rollback call but cannot prove what PostgreSQL kept; query the real test database for the expected empty result.",
+        "testing-04-q02-d": "Persisted state is the evidence for the transaction outcome stated by the contract."
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+---
+title: "Weak or flaky tests and CI diagnosis"
+summary: "Separate behavior defects, weak assertions, shared-state leaks, and environment failures using preserved evidence."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["01-the-value-of-feedback", "02-requirements-to-cases-and-boundaries", "03-unit-tests", "04-integration-tests", "05-fixtures-test-doubles-and-determinism", "06-e2e-journeys-localization-and-accessibility"]
+tags: ["testing", "flaky-tests", "ci", "diagnosis"]
+lastVerified: "2026-12-17"
+sources: ["https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs", "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs", "https://playwright.dev/docs/test-assertions", "https://vitest.dev/guide/learn/setup-teardown"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+You can distinguish a behavior failure from a weak assertion, order-dependent fixture leak, or environment/setup failure; preserve the original evidence; and make one bounded correction before rerunning focused and suite checks. This is lesson 7 of 7 and the capstone for the Testing path.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+A failure is an observation, not yet a diagnosis. Preserve the test name, exact command, output, commit or source revision, environment summary, and the test order or retry context. Then form hypotheses that explain the observed difference. Change one cause at a time and compare the new evidence with the original.
+
+Four useful categories are: **behavior defect** (the implementation violates a stated rule); **weak assertion** (the test passes despite the wrong behavior); **shared-state/order dependency** (one test changes what a later test sees); and **environment/setup failure** (the test did not reach its intended behavior because a service, dependency, or configuration differed). These are hypotheses to test, not labels to assign from a red indicator alone.
+
+An isolated pass and a suite failure are useful contrast. The difference suggests order, shared state, resource contention, or suite environment, but does not prove which one. Reproduce the failing order if possible. Inspect fixture state before and after. A rerun can provide evidence, but “it passed on retry” is not a root cause and should not erase the original failure. CI logs and artifacts help preserve the run context; a rerun should be recorded as another attempt tied to the same revision, not substituted for the first result.
+
+<h2 id="contextual-worked-example">Contextual worked example</h2>
+
+A test `lesson completion starts empty` passes alone. In the full suite it fails after `completion can be saved`, because the earlier test leaves shared record P1 marked complete. The exact evidence is: isolated run starts with `complete=false`; suite run starts with `complete=true`; reversing order changes which test fails.
+
+The order difference supports a shared-fixture hypothesis. Inspect setup/teardown and find that P1 is created once for the file but never reset. Make one bounded correction: create a new record before each test or reset that owned fixture in guaranteed teardown. Keep the behavior assertion unchanged. Then rerun the two tests in both orders and the suite. If only the suite still fails, preserve that new output and test another hypothesis; do not add a sleep or weaken the expected state.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+### Paper lab: complete synthetic CI record, no environment required
+
+This is a complete synthetic CI record for diagnosis, not a downloadable bundle or a real runner result. No repository, command, browser fixture, or external artifact is required.
+
+**Complete starting input:** synthetic runner summary: Linux x86_64, Node.js 24.24.0, Vitest 5.1.2, no external service. Shared record `P1` starts `complete=false`; there is no setup reset between tests. Test `lesson starts incomplete` expects `false`; test `save completion` changes P1 to `true` and expects `true`. Isolated `lesson starts incomplete` observes `false` and passes. Suite order `save completion` → `lesson starts incomplete` observes `true` on the second test and fails with `expected false, received true`. Reversed order `lesson starts incomplete` → `save completion` passes both. The assertion is unchanged in all runs.
+
+1. Copy these observations into a record and separate facts from hypotheses.
+2. Explain why the order difference supports a shared-fixture leak but does not implicate the runner version.
+3. Make one paper correction: create a fresh `P1` with `complete=false` before each test, without changing either assertion.
+4. Recompute both test orders and state which real CI evidence would still need to be collected.
+
+**Checkable output:** after the paper correction, `lesson starts incomplete` observes `false` in either order and `save completion` observes `true`; both orders pass. The diagnosis passes when it preserves the original red signature, names the missing fixture reset as the single corrected cause, and marks the synthetic result as not a real CI rerun. No runtime cleanup applies because this paper lab creates no files or data.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and recovery</h2>
+
+- **The test is rerun repeatedly until it passes.** Preserve the first output and compare attempts; reruns without a hypothesis do not explain the failure.
+- **The assertion is weakened.** Restore the behavior claim, inspect setup and observed state, and change only the demonstrated cause.
+- **A failure is blamed on CI without a comparison.** Record versions, service readiness, configuration, and test order; reproduce the missing difference locally if safe.
+- **A focused pass is treated as a suite pass.** Run the related suite after correcting the focused case and retain both outputs.
+- **Logs or artifacts are missing.** Capture the available workflow run context and label missing evidence; do not invent an environment or root cause.
+
+<h2 id="checkable-result">Checkable result and recap</h2>
+
+A good diagnosis separates what was observed from what is believed, preserves the original failure, changes one cause, and reports focused and suite evidence plus remaining uncertainty. Green tests are useful signals; they do not make an incomplete or weak assertion meaningful.
+
+Transfer: write a diagnosis plan for a test that fails only on one operating system. List the evidence needed to distinguish a path/line-ending difference from product behavior before changing code.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+An agent may run broad retries without saving the first output, change several hypotheses together, add sleeps, or report a root cause unsupported by the evidence. Check every claim against the exact log, reproduction, diff, and rerun; require it to state unresolved cases and the actual command result.
+
+Sample prompt/spec:
+
+> Diagnose this exact CI bundle. Separate observed facts from hypotheses, propose one reversible correction within the named paths, and list focused plus suite evidence needed to confirm it. Preserve the original failure and do not weaken the behavior assertion.
+
+<h2 id="sources">Sources</h2>
+
+- [GitHub Docs: Using workflow run logs](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs) and [Re-running workflows and jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) — inspecting logs and distinguishing a rerun from the initial attempt.
+- [Playwright: Assertions](https://playwright.dev/docs/test-assertions) — retrying web assertions with explicit timeout behavior.
+- [Vitest: Setup and Teardown](https://vitest.dev/guide/learn/setup-teardown) — cleanup hooks to prevent fixture leakage.

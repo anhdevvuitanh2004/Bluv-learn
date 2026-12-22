@@ -21,3 +21,7 @@
 # Preserve Lighthouse-generated reports as emitted by the official CLI.
 /docs/evidence/lighthouse/*.report.html
 /docs/evidence/lighthouse/*.report.json
+
+# Preserve generated S1 Lighthouse JSON and HTML artifacts byte-for-byte.
+/docs/evidence/s1/lighthouse/**/*.json
+/docs/evidence/s1/lighthouse/**/*.html

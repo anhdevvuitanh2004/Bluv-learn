@@ -1,0 +1,72 @@
+---
+title: "Hành trình E2E, đa ngôn ngữ và khả năng truy cập"
+summary: "Xác minh một hành trình trình duyệt đại diện qua nhiều ngôn ngữ và bằng thao tác bàn phím."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["02-requirements-to-cases-and-boundaries", "03-unit-tests", "04-integration-tests", "05-fixtures-test-doubles-and-determinism"]
+tags: ["testing", "playwright", "localization", "accessibility"]
+lastVerified: "2026-12-17"
+sources: ["https://playwright.dev/docs/writing-tests", "https://playwright.dev/docs/locators", "https://playwright.dev/docs/test-assertions", "https://playwright.dev/docs/api/class-keyboard", "https://playwright.dev/docs/accessibility-testing", "https://www.w3.org/TR/2023/REC-WCAG22-20231005/#keyboard"]
+sourceHash: "871ad5ce458728c09bc2b150f67e0497f8071270ed8279c695e65cfe0f440548"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể xác định một hành trình end-to-end (E2E) đại diện, dùng locator theo vai trò/tên truy cập được và assertion có retry, kiểm tra tính liên tục của ngôn ngữ, đồng thời đánh giá thao tác bàn phím mà không coi quét tự động là bằng chứng đầy đủ về khả năng truy cập. Đây là bài 6/7; nó kết hợp kỹ năng thiết kế test và fixture trước đó trong trình duyệt.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Test E2E đi theo một hành vi người dùng nhìn thấy qua nhiều lớp đã tích hợp. Vì đường đi rộng, hãy chọn một hành trình có ý nghĩa với fixture được kiểm soát thay vì cố đưa mọi chi tiết vào trình duyệt. Test đến được một trang không chứng minh mọi đường dữ liệu, lỗi hay ngôn ngữ đều đúng.
+
+Ưu tiên locator theo góc nhìn truy cập được của người dùng: vai trò và tên của nút, liên kết, tiêu đề, trường nhập. Cách chọn này mô tả đúng điều khiển được sử dụng khi câu hỏi là người học có thể kích hoạt “Đánh dấu hoàn thành” không. Tránh chọn class bố cục dễ thay đổi khi mục tiêu test không liên quan giao diện nội bộ. Web-first assertion của Playwright thử lại cho đến khi trạng thái quan sát khớp hoặc hết thời gian; cách này ổn định hơn việc chụp trạng thái một lần ngay sau hành động bất đồng bộ.
+
+Đa ngôn ngữ cần được kiểm tra cụ thể: locale trên route, ngôn ngữ tài liệu, nội dung hiển thị đã dịch và thông báo fallback nếu có. Khả năng truy cập cũng cần kiểm tra thao tác thực. WCAG 2.2, tiêu chí 2.1.1, yêu cầu mọi chức năng có thể thao tác bằng giao diện bàn phím mà không cần định thời điểm cụ thể cho từng lần bấm phím, trừ trường hợp chức năng cơ bản đòi hỏi đầu vào phụ thuộc vào đường di chuyển chứ không chỉ điểm bắt đầu và kết thúc. Công cụ quét có thể tìm một số vấn đề theo luật nhưng không thay thế việc chạy luồng thật và kiểm tra thứ tự focus, tên điều khiển hay cách thoát khỏi thành phần tương tác.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Dùng fixture một bài học tạm thời với tiến độ ban đầu trống. Ở tiếng Anh, nhấn Tab từ liên kết trang tổng quan đến bài học, Enter để mở, rồi chuyển focus đến nút hoàn thành có tên rõ ràng và kích hoạt. Xác nhận trạng thái hoàn thành. Sau đó đổi ngôn ngữ sang tiếng Việt nhưng giữ nguyên đường dẫn bài và tiến độ. Kiểm tra route bắt đầu bằng `/vi/`, `document.documentElement.lang` là `vi`, nhãn hoàn thành được dịch và sau điều hướng focus nằm ở vị trí có ý nghĩa.
+
+Hành trình này phát hiện vấn đề mà unit test có thể không thấy, chẳng hạn điều khiển không có tên truy cập hoặc đổi locale làm mất bài hiện tại. Nhưng nó không chứng minh mọi trang đều dùng được bằng bàn phím; nó chỉ bao phủ đường đi đã chọn và cần được bổ sung bằng review khác.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+### Bài thực hành giấy: fixture giả lập đầy đủ, không cần môi trường
+
+Đây là hành trình trên giấy hoàn chỉnh, không phải lần chạy trình duyệt. Không cần fixture browser, tài khoản, lệnh chạy hay dữ liệu bên ngoài; các route dưới đây là giá trị giả lập của bài tập, không phải liên kết tới trang ứng dụng.
+
+**Đầu vào đầy đủ:** định danh nội dung được chọn là `book=sample-book`, `lesson=sample-lesson`; tiến độ bắt đầu `complete=false`. Fixture tiếng Anh có route locale `/en/`, `document.lang=en`, heading bài `Sample lesson`, nút `Mark complete`, trạng thái `Not complete` và liên kết locale `Tiếng Việt`. Chuỗi bàn phím mong đợi: Tab đến liên kết bài, Enter, Tab đến Mark complete, Space rồi Tab đến Tiếng Việt. Sau khi kích hoạt, trạng thái là `Complete`. Fixture tiếng Việt dùng `/vi/`, `document.lang=vi`, heading `Bài học mẫu`, nút `Đánh dấu hoàn thành`, trạng thái `Đã hoàn thành`, đồng thời giữ định danh nội dung và tiến độ hoàn thành. Sau điều hướng locale, focus mong đợi tới heading chính; một lần quét tự động giả lập báo không có phát hiện ở cả hai locale.
+
+1. Điền dữ kiện fixture thành phiếu hành trình hai cột Anh/Việt.
+2. Lần theo chuỗi bàn phím và ghi trạng thái mong đợi sau mỗi thao tác.
+3. Đối chiếu locale trong route, ngôn ngữ tài liệu, heading, tên điều khiển, định danh nội dung, trạng thái hoàn thành và đích focus sau khi đổi ngôn ngữ.
+4. Giải thích vì sao quét không phát hiện lỗi không xóa được lỗi bàn phím được quan sát thủ công.
+
+**Kết quả có thể kiểm tra:** cả hai dòng locale giữ `sample-book/sample-lesson` và `complete=true`; route khớp với ngôn ngữ tài liệu; có thể tìm và kích hoạt nút bằng bàn phím; focus tới heading chính sau điều hướng; kết quả quét ghi không phát hiện lỗi nhưng không được gọi là kiểm toán tuân thủ. Bài đạt khi phiếu có đủ các giá trị mong đợi và tách bằng chứng bàn phím thủ công. Không cần cleanup khi chạy vì bài giấy không tạo tệp hay dữ liệu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Test chỉ dùng click.** Chạy lại bằng bàn phím và ghi cách focus di chuyển.
+- **Locator văn bản khớp nhầm bản dịch hoặc nút trùng.** Dùng locator vai trò/tên, giới hạn trong đúng khu vực rồi kiểm tra tên truy cập.
+- **Kiểm tra hiển thị tức thời bị race.** Dùng assertion có retry của runner cho trạng thái mong đợi; tránh sleep tùy tiện.
+- **Gọi quét tự động là bằng chứng đầy đủ.** Ghi riêng hành vi bàn phím và review thủ công; công cụ chỉ kiểm tra các luật nó hỗ trợ trong trạng thái được render.
+- **Đổi ngôn ngữ làm mất trang hiện tại.** So route và trạng thái trước/sau, tách xử lý route khỏi lưu tiến độ rồi chỉ reset fixture test.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Phiếu cần giúp tester khác chạy lại hành trình và quan sát route, focus, ngôn ngữ cùng trạng thái tiến độ. E2E kiểm tra một hành trình đã chọn; cần thiết kế rõ kiểm tra bàn phím và locale.
+
+Chuyển giao: chọn hành trình đăng nhập hoặc hồ sơ, rồi ghi một assertion route, một thao tác bàn phím, một kiểm tra tên truy cập và một kiểm tra trạng thái cho mỗi ngôn ngữ.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể chỉ dựa vào chuỗi chữ, bỏ thao tác bàn phím, coi báo cáo axe là bằng chứng toàn diện hoặc nhầm nhãn dịch với route đúng. Hãy kiểm tra chuỗi focus, locator vai trò/tên, thuộc tính route/ngôn ngữ, trạng thái lưu và giới hạn của kiểm tra tự động.
+
+Mẫu yêu cầu:
+
+> Rà hành trình E2E này về tính liên tục locale và thao tác bàn phím. Liệt kê quan sát cụ thể về route, ngôn ngữ tài liệu, focus, tên truy cập và trạng thái; tách kết quả quét tự động khỏi kiểm tra thủ công; nêu phần chưa được test.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [Playwright: Writing Tests](https://playwright.dev/docs/writing-tests), [Locators](https://playwright.dev/docs/locators) và [Assertions](https://playwright.dev/docs/test-assertions) — cấu trúc test, locator theo cách người dùng nhìn thấy và assertion có retry. Phiên bản dự án: Playwright 1.65.2.
+- [Playwright: Keyboard API](https://playwright.dev/docs/api/class-keyboard) và [Accessibility Testing](https://playwright.dev/docs/accessibility-testing) — điều khiển bàn phím và kiểm tra tự động.
+- [W3C WCAG 2.2, tiêu chí 2.1.1 Keyboard](https://www.w3.org/TR/2023/REC-WCAG22-20231005/#keyboard) — yêu cầu vận hành bằng bàn phím.

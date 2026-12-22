@@ -1,4 +1,5 @@
 import { headers } from 'next/headers';
+import { ThemeBootstrap } from '../components/theme-bootstrap';
 import { RouteFocus } from '../components/route-focus';
 import './globals.css';
 
@@ -18,7 +19,10 @@ export default async function RootLayout({
   const nonce = requestHeaders.get('x-nonce') ?? undefined;
   if (!nonce) throw new Error('Security nonce is missing.');
   return (
-    <html lang={locale} data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <ThemeBootstrap locale={locale} nonce={nonce} />
+      </head>
       <body>
         <RouteFocus />
         {children}

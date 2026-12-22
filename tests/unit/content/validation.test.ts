@@ -18,6 +18,109 @@ type ValidationAssessment = {
   }>;
 };
 
+const requiredDatabaseSections = [
+  ['outcomes', 'Learning outcomes', 'Mục tiêu học tập'],
+  ['concepts-mental-model', 'Concepts and mental model', 'Khái niệm và mô hình tư duy'],
+  ['contextual-worked-example', 'Contextual worked example', 'Ví dụ có ngữ cảnh'],
+  ['guided-practice', 'Guided practice', 'Thực hành có hướng dẫn'],
+  ['checkable-result', 'Checkable result', 'Kết quả có thể kiểm tra'],
+  ['pitfalls-diagnosis', 'Pitfalls and diagnosis', 'Lỗi thường gặp và chẩn đoán'],
+  ['recap-reflection', 'Recap and reflection', 'Ôn tập và suy ngẫm'],
+  ['working-with-ai-agents', 'Working with AI agents', 'Làm việc với AI agent'],
+  ['sources', 'Sources', 'Nguồn'],
+] as const;
+
+type DatabaseSectionFixtureOptions = {
+  omitId?: string;
+  duplicateId?: string;
+  order?: readonly string[];
+  invalidSection?: { id: string; content: 'empty' | 'code-only' | 'markup-only' };
+  fabricatedSources?: boolean;
+  fabricateOnlyNonRenderedIds?: 'inline-code' | 'pre' | 'code' | 'comment';
+};
+
+function databaseLessonBody(locale: 'en' | 'vi', options: DatabaseSectionFixtureOptions = {}): string {
+  const headings = new Map<string, string>(
+    requiredDatabaseSections.map(([id, english, vietnamese]) => [id, locale === 'en' ? english : vietnamese]),
+  );
+  const ids = [...(options.order ?? requiredDatabaseSections.map(([id]) => id))].filter((id) => id !== options.omitId);
+  if (options.duplicateId) {
+    const index = ids.indexOf(options.duplicateId);
+    if (index !== -1) ids.splice(index + 1, 0, options.duplicateId);
+  }
+  const prose = Array.from(
+    { length: 6 },
+    () =>
+      'This explanation helps learners reason through each decision before they continue to the next practical step.',
+  ).join(' ');
+  if (options.fabricateOnlyNonRenderedIds) {
+    const fakeHeadings = requiredDatabaseSections.map(([id]) => `<h2 id="${id}">Fabricated section</h2>`).join('\n');
+    const fabricated = {
+      'inline-code': `\`${fakeHeadings}\``,
+      pre: `<pre>\n${fakeHeadings}\n</pre>`,
+      code: `<code>\n${fakeHeadings}\n</code>`,
+      comment: `<!--\n${fakeHeadings}\n-->`,
+    }[options.fabricateOnlyNonRenderedIds];
+    return `<p>${prose}</p>\n\n${fabricated}`;
+  }
+  const sections = ids.map((id) => {
+    const title = headings.get(id) ?? id;
+    let body = `<p>${prose}</p>`;
+    if (id === 'sources') {
+      body = options.fabricatedSources
+        ? '- [Placeholder reference](https://example.com/fake-source)'
+        : '- [PostgreSQL 17 documentation](https://www.postgresql.org/docs/17/ddl-basics.html) — table structure and column types.';
+    }
+    if (options.invalidSection?.id === id) {
+      body = {
+        empty: '',
+        'code-only': '```sql\nSELECT 1;\n```',
+        'markup-only': [
+          ...Array.from({ length: 12 }, () => '## A heading with several descriptive-looking words'),
+          ...Array.from({ length: 12 }, () => 'https://docs.example.test/reference/a-long-descriptive-source-name'),
+          ...Array.from(
+            { length: 12 },
+            () => '<div data-label="these attributes contain many descriptive looking words"></div>',
+          ),
+        ].join('\n'),
+      }[options.invalidSection.content];
+    }
+    return `<h2 id="${id}">${title}</h2>\n\n${body}`;
+  });
+  const outcomesIndex = sections.findIndex((section) => section.includes('id="outcomes"'));
+  if (outcomesIndex !== -1 && !options.omitId) {
+    sections.splice(
+      outcomesIndex + (options.duplicateId === 'outcomes' ? 2 : 1),
+      0,
+      `<h2 id="setup-disposable-session">${locale === 'en' ? 'Set up a disposable session' : 'Thiết lập phiên dùng một lần'}</h2>\n\n<p>${prose}</p>`,
+    );
+  }
+  return sections.join('\n\n');
+}
+
+async function validateDatabaseSectionFixture(options: DatabaseSectionFixtureOptions = {}) {
+  const directory = await copyValidationFixture();
+  try {
+    const manifestPath = join(directory, 'book.json');
+    const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as { slug: string; lessons: string[] };
+    await writeFile(manifestPath, JSON.stringify({ ...manifest, slug: 'database' }));
+    for (const locale of ['en', 'vi'] as const) {
+      for (const lessonId of manifest.lessons) {
+        const path = join(directory, `${locale}/lessons/${lessonId}.mdx`);
+        const source = await readFile(path, 'utf8');
+        const frontmatter = source.match(/^---[\s\S]*?---\n/)?.[0];
+        if (!frontmatter) throw new Error('The validation fixture must retain valid frontmatter.');
+        const lessonOptions = lessonId === '01-introduction' ? options : {};
+        await writeFile(path, `${frontmatter}\n${databaseLessonBody(locale, lessonOptions)}\n`);
+      }
+    }
+    await refreshVietnameseSourceHashes(directory);
+    return await runTempValidation(directory);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}
+
 async function copyValidationFixture() {
   const directory = await mkdtemp(join(await realpath(tmpdir()), 'bluv-s0-content-validation-'));
   await cp(resolve('tests/fixtures/content/validation-book'), directory, { recursive: true });
@@ -84,7 +187,45 @@ async function mutateBothLessonQuizzes(
   return runTempValidation(directory);
 }
 
+async function mutateBothFinalTests(directory: string, mutation: (assessment: ValidationAssessment) => void) {
+  for (const locale of ['en', 'vi'] as const) {
+    const path = join(directory, `${locale}/final-test.json`);
+    const assessment = JSON.parse(await readFile(path, 'utf8')) as ValidationAssessment;
+    mutation(assessment);
+    await writeFile(path, JSON.stringify(assessment));
+  }
+  return runTempValidation(directory);
+}
+
 describe('content validation', () => {
+  it('rejects a lesson id reused across two book manifests, including drafts', async () => {
+    const trustedRoot = await mkdtemp(join(await realpath(tmpdir()), 'bluv-s0-global-lesson-id-root-'));
+    const booksRoot = join(trustedRoot, 'books');
+    const firstBook = join(booksRoot, 'first-book');
+    const secondBook = join(booksRoot, 'second-book');
+    try {
+      await mkdir(booksRoot, { recursive: true });
+      await cp(resolve('tests/fixtures/content/validation-book'), firstBook, { recursive: true });
+      await cp(resolve('tests/fixtures/content/validation-book'), secondBook, { recursive: true });
+      for (const [directory, id, slug] of [
+        [firstBook, 'first-book', 'first-book'],
+        [secondBook, 'second-book', 'second-book'],
+      ] as const) {
+        const manifestPath = join(directory, 'book.json');
+        const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
+        await writeFile(manifestPath, JSON.stringify({ ...manifest, id, slug }));
+      }
+
+      const result = await runContentValidation(booksRoot, { trustedRoot });
+
+      expect(result.errors.join('\n')).toContain(
+        'books/second-book/book.json: lesson id 01-introduction is already used in books/first-book/book.json.',
+      );
+    } finally {
+      await rm(trustedRoot, { recursive: true, force: true });
+    }
+  });
+
   it('accepts the complete validation-only bilingual fixture and counts stale hashes as warnings', async () => {
     const directory = await copyValidationFixture();
     try {
@@ -94,6 +235,123 @@ describe('content validation', () => {
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
+  });
+
+  it('accepts the bilingual Database stable section IDs in canonical order', async () => {
+    const result = await validateDatabaseSectionFixture();
+
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('rejects a missing required Database section', async () => {
+    const result = await validateDatabaseSectionFixture({ omitId: 'checkable-result' });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toContain('en/lessons/01-introduction.mdx: missing required section id "checkable-result".');
+    expect(errors).toContain('vi/lessons/01-introduction.mdx: missing required section id "checkable-result".');
+  });
+
+  it('rejects all nine required Database IDs fabricated inside inline code spans', async () => {
+    const result = await validateDatabaseSectionFixture({ fabricateOnlyNonRenderedIds: 'inline-code' });
+    const errors = result.errors.join('\n');
+
+    for (const [id] of requiredDatabaseSections) {
+      expect(errors).toContain(`en/lessons/01-introduction.mdx: missing required section id "${id}".`);
+      expect(errors).toContain(`vi/lessons/01-introduction.mdx: missing required section id "${id}".`);
+    }
+  });
+
+  it.each(['pre', 'code', 'comment'] as const)(
+    'rejects required Database IDs fabricated inside raw HTML %s content',
+    async (fabricatedContent) => {
+      const result = await validateDatabaseSectionFixture({ fabricateOnlyNonRenderedIds: fabricatedContent });
+      const errors = result.errors.join('\n');
+
+      for (const [id] of requiredDatabaseSections) {
+        expect(errors).toContain(`en/lessons/01-introduction.mdx: missing required section id "${id}".`);
+        expect(errors).toContain(`vi/lessons/01-introduction.mdx: missing required section id "${id}".`);
+      }
+    },
+  );
+
+  it('rejects duplicate required Database section IDs', async () => {
+    const result = await validateDatabaseSectionFixture({ duplicateId: 'outcomes' });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toContain('en/lessons/01-introduction.mdx: duplicate required section id "outcomes".');
+    expect(errors).toContain('vi/lessons/01-introduction.mdx: duplicate required section id "outcomes".');
+  });
+
+  it('rejects required Database sections that are out of canonical order', async () => {
+    const order = requiredDatabaseSections.map(([id]) => id);
+    [order[1], order[2]] = [order[2], order[1]];
+    const result = await validateDatabaseSectionFixture({ order });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toContain('en/lessons/01-introduction.mdx: required section ids must appear in canonical S1 order.');
+    expect(errors).toContain('vi/lessons/01-introduction.mdx: required section ids must appear in canonical S1 order.');
+  });
+
+  it.each(
+    [
+      'outcomes',
+      'concepts-mental-model',
+      'contextual-worked-example',
+      'guided-practice',
+      'checkable-result',
+      'pitfalls-diagnosis',
+      'recap-reflection',
+      'working-with-ai-agents',
+    ].flatMap((id) => (['empty', 'code-only'] as const).map((content) => [id, content] as const)),
+  )('rejects %s with %s content in both Database lesson locales', async (id, content) => {
+    const result = await validateDatabaseSectionFixture({ invalidSection: { id, content } });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toMatch(
+      new RegExp(
+        `en/lessons/01-introduction\\.mdx: section "${id}" requires at least \\d+ words of substantive prose \\(found 0\\)\\.`,
+      ),
+    );
+    expect(errors).toMatch(
+      new RegExp(
+        `vi/lessons/01-introduction\\.mdx: section "${id}" requires at least \\d+ words of substantive prose \\(found 0\\)\\.`,
+      ),
+    );
+  });
+
+  it('does not count headings, URLs, or raw HTML attributes as teaching prose', async () => {
+    const result = await validateDatabaseSectionFixture({
+      invalidSection: { id: 'outcomes', content: 'markup-only' },
+    });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toContain('en/lessons/01-introduction.mdx: section "outcomes" requires at least');
+    expect(errors).toContain('vi/lessons/01-introduction.mdx: section "outcomes" requires at least');
+  });
+
+  it.each(['empty', 'code-only'] as const)('rejects a %s Database sources section', async (content) => {
+    const result = await validateDatabaseSectionFixture({ invalidSection: { id: 'sources', content } });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toContain(
+      'en/lessons/01-introduction.mdx: section "sources" requires at least one valid citation or link.',
+    );
+    expect(errors).toContain(
+      'vi/lessons/01-introduction.mdx: section "sources" requires at least one valid citation or link.',
+    );
+  });
+
+  it('rejects a fabricated placeholder source link', async () => {
+    const result = await validateDatabaseSectionFixture({ fabricatedSources: true });
+    const errors = result.errors.join('\n');
+
+    expect(errors).toContain(
+      'en/lessons/01-introduction.mdx: section "sources" contains an invalid or placeholder citation.',
+    );
+    expect(errors).toContain(
+      'vi/lessons/01-introduction.mdx: section "sources" contains an invalid or placeholder citation.',
+    );
   });
 
   it('requires exactly 20 final-test questions', async () => {
@@ -184,6 +442,66 @@ describe('content validation', () => {
       expect(correctIdMismatch.errors.join('\n')).toContain(
         'final-test: question 1 has different locale-stable ids or correct option.',
       );
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('requires unique question ids within each locale lesson quiz', async () => {
+    const directory = await copyValidationFixture();
+    try {
+      const result = await mutateBothLessonQuizzes(directory, (quiz) => {
+        quiz.questions[1].id = quiz.questions[0].id;
+      });
+      const errors = result.errors.join('\n');
+      expect(errors).toContain(
+        'en/quizzes/01-introduction.json: questions.1.id: Question ids must be unique within an assessment.',
+      );
+      expect(errors).toContain(
+        'vi/quizzes/01-introduction.json: questions.1.id: Question ids must be unique within an assessment.',
+      );
+      expect(errors).not.toContain('different locale-stable ids or correct option');
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('requires unique question ids within each locale final test', async () => {
+    const directory = await copyValidationFixture();
+    try {
+      const result = await mutateBothFinalTests(directory, (assessment) => {
+        assessment.questions[1].id = assessment.questions[0].id;
+      });
+      const errors = result.errors.join('\n');
+      expect(errors).toContain('en/final-test.json: questions.1.id: Question ids must be unique within an assessment.');
+      expect(errors).toContain('vi/final-test.json: questions.1.id: Question ids must be unique within an assessment.');
+      expect(errors).not.toContain('different locale-stable ids or correct option');
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it('requires question ids to remain unique across assessments in each locale', async () => {
+    const directory = await copyValidationFixture();
+    try {
+      for (const locale of ['en', 'vi'] as const) {
+        const quizPath = join(directory, `${locale}/quizzes/01-introduction.json`);
+        const finalTestPath = join(directory, `${locale}/final-test.json`);
+        const quiz = JSON.parse(await readFile(quizPath, 'utf8')) as ValidationAssessment;
+        const finalTest = JSON.parse(await readFile(finalTestPath, 'utf8')) as ValidationAssessment;
+        quiz.questions[0].id = finalTest.questions[0].id;
+        await writeFile(quizPath, JSON.stringify(quiz));
+      }
+
+      const result = await runTempValidation(directory);
+      const errors = result.errors.join('\n');
+      expect(errors).toContain(
+        'en/final-test.json: question id final-q-01 is already used in en/quizzes/01-introduction.json.',
+      );
+      expect(errors).toContain(
+        'vi/final-test.json: question id final-q-01 is already used in vi/quizzes/01-introduction.json.',
+      );
+      expect(errors).not.toContain('different locale-stable ids or correct option');
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

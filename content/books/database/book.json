@@ -1,0 +1,20 @@
+{
+  "id": "database",
+  "slug": "database",
+  "order": 1,
+  "level": "beginner",
+  "prerequisites": [],
+  "status": "draft",
+  "lessons": [
+    "01-relational-foundations",
+    "02-modeling-keys-and-constraints",
+    "03-filtering-sorting-and-joins",
+    "04-aggregation",
+    "05-normalization",
+    "06-transactions-and-concurrency",
+    "07-indexes-and-query-plans",
+    "08-safe-inputs-and-access-boundaries",
+    "09-migrations-and-compatibility",
+    "10-backup-and-recovery-capstone"
+  ]
+}

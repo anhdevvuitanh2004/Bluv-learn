@@ -1,0 +1,250 @@
+---
+title: "Backup, restore, and recovery evidence"
+summary: "Distinguish a backup file from a demonstrated recovery, restore a trusted PostgreSQL archive into a separate empty database, and verify both rows and relationships."
+level: "beginner"
+estimatedMinutes: 60
+prerequisites: ["06-transactions-and-concurrency", "07-indexes-and-query-plans", "08-safe-inputs-and-access-boundaries", "09-migrations-and-compatibility"]
+tags: ["database", "backup", "restore", "recovery", "postgresql"]
+lastVerified: "2026-12-17"
+sources: ["https://www.postgresql.org/docs/18/backup.html", "https://www.postgresql.org/docs/18/app-pgdump.html", "https://www.postgresql.org/docs/18/app-pgrestore.html", "https://www.postgresql.org/docs/18/app-pg-dumpall.html", "https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf#page=31"]
+---
+
+<h2 id="outcomes">Learning outcomes</h2>
+
+By the end of this lesson, you can distinguish a backup artifact from evidence that data can be recovered. You can name what a logical `pg_dump` archive contains and omits, restore a trusted custom-format archive into a separate empty PostgreSQL database, compare a record manifest and its foreign-key relationship, and state what your check does not prove. You can also explain why a production recovery plan needs a recovery point and time objective that matches the business, rather than a promise inferred from a successful command.
+
+<h2 id="concepts-mental-model">Concepts and mental model</h2>
+
+Think of recovery as a chain with separate links: define what must come back, create an artifact with a known method, place it somewhere that survives the failure being considered, restore it to a safe target, and inspect the recovered state. A successful backup command only tells you that the command produced an artifact. It does not prove that the artifact is complete, readable, recent enough, safe to restore, or useful for the service's recovery objective.
+
+PostgreSQL describes three different backup approaches: **SQL dump**, **file-system-level backup**, and **continuous archiving**. They have different prerequisites and recovery behavior. This lesson uses one bounded method: a custom-format logical dump of one database with `pg_dump`, then `pg_restore` into a different empty database. It is suitable for learning the archive/restore path. It is not a lesson in physical backup, write-ahead-log archiving, point-in-time recovery (PITR), or a complete cluster backup.
+
+The method boundary matters. `pg_dump` exports one database and takes a consistent snapshot even when that database is in use. It does not include cluster-wide objects such as roles or tablespaces; PostgreSQL documents `pg_dumpall` for exporting the whole cluster and those global objects. A database dump also does not recreate host configuration, application secrets, network access, unavailable extensions, or external systems. The restore target must satisfy the dependencies the application actually needs.
+
+For PostgreSQL 18, `pg_dump --format=custom` creates an archive intended for `pg_restore`. Custom and directory formats are compressed by default and support selective restore; directory format is the one that supports parallel dumps. `pg_restore --exit-on-error` makes the command stop when a restore statement fails. In this exercise, `--no-owner --no-acl` deliberately makes the connected restore user own the objects and skips source grants. That is an explicit lab choice, not proof that production ownership and permissions are correct.
+
+**Trust the archive before restoring it.** PostgreSQL warns that restoring a dump executes code chosen by source superusers. A checksum can help identify whether two copies of an artifact have the same bytes, but it cannot establish that the source is trustworthy or that the backup meets a recovery need. Do not restore an unknown archive into a valuable system. Inspect a dump from an untrusted source and use an isolated target.
+
+Recovery objectives are decisions made from business impact. NIST SP 800-34 Rev. 1 describes a **Recovery Point Objective (RPO)** as the point in time to which data must be recoverable after a disruption, and a **Recovery Time Objective (RTO)** as the maximum time a resource can remain unavailable before impact becomes unacceptable. These objectives help choose a method and frequency; they do not guarantee that a particular tool or restore will meet them. NIST is general contingency-planning guidance, not PostgreSQL tool documentation.
+
+Use this evidence ladder:
+
+1. **Artifact exists:** record its source, method, timestamp, size, and checksum.
+2. **Archive can be inspected:** read its table of contents with `pg_restore --list`.
+3. **Restore completes:** use a fresh target and stop on the first restore error.
+4. **Expected state matches:** compare important row values, counts, and relationships with an independent manifest.
+5. **Recovery objective is tested:** measure a full runbook, dependencies, access, and timing in a representative environment.
+
+The lab reaches steps 1–4 for a tiny synthetic database. It does not prove step 5, production recoverability, backup retention, protection from site loss, or PITR.
+
+<h2 id="contextual-worked-example">Worked example: recover a course enrollment</h2>
+
+Suppose an application database contains courses, learners, and enrollments. A row count alone is not enough: an enrollment can exist while pointing to the wrong course or learner, or a restore can omit a table. Define this small manifest before the exercise:
+
+| Table or relationship | Expected state |
+| --- | --- |
+| Courses | C1 = Intro to SQL; C2 = Backup basics |
+| Learners | U1 = Mina |
+| Enrollment | E1 links U1 to C1, whose title is Intro to SQL |
+
+The dependency is part of the expected state: `enrollment.learner_id` references `learner.id`, and `enrollment.course_id` references `course.id`. A useful recovery check confirms both the child row and the joined relationship. The exercise creates a source database, writes a custom archive, copies that archive through a private host temporary directory, creates a new database from `template0`, restores into it, and compares the source and restored manifest output. The original source remains present until the isolated container stops.
+
+<h2 id="guided-practice">Guided practice</h2>
+
+Use only the synthetic data below. The command starts PostgreSQL 18.7 in a disposable container with `--network none`, publishes no port, and connects over its private Unix socket. It writes an archive to a temporary path, copies it out to identify the artifact, and copies those same bytes back for restore into a separate empty database. Do not point these commands at a shared or production database. Restore only an archive whose source is trusted.
+
+Run the complete block in a shell with Docker available:
+
+~~~sh
+(
+  set -eu
+  container_name=bluv-db10-lab
+  run_dir=$(mktemp -d /tmp/bluv-db10.XXXXXXXX)
+  cid_file="$run_dir/container-id"
+  archive_file="$run_dir/course.dump"
+  printf 'Run directory %s\n' "$run_dir"
+  container_id=
+  cleanup() {
+    cleanup_id=$container_id
+    if [ -f "$cid_file" ]; then
+      cleanup_id=$(cat "$cid_file")
+    fi
+    if [ -n "$cleanup_id" ] && docker inspect "$cleanup_id" >/dev/null 2>&1; then
+      docker stop "$cleanup_id" >/dev/null
+    fi
+    if [ -n "$cleanup_id" ]; then
+      if ! remaining_id=$(docker ps -a --no-trunc --filter "id=$cleanup_id" --format '{{.ID}}'); then
+        printf 'Could not verify container %s cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+      if [ -n "$remaining_id" ]; then
+        printf 'Container %s remains after cleanup\n' "$cleanup_id" >&2
+        return 1
+      fi
+    fi
+    rm -f "$archive_file" "$cid_file"
+    rmdir "$run_dir"
+  }
+  trap cleanup EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+
+  if docker inspect "$container_name" >/dev/null 2>&1; then
+    printf 'Container name %s is already in use; leaving it untouched\n' "$container_name" >&2
+    exit 1
+  fi
+
+  container_id=$(docker run --detach --rm --network none --cidfile "$cid_file" --name "$container_name" --env POSTGRES_PASSWORD=local_only --env POSTGRES_DB=postgres postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328)
+  printf 'Started container %s\n' "$container_id"
+  attempt=0
+  until docker exec "$container_id" pg_isready --timeout=1 --username=postgres --dbname=postgres; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 15 ]; then
+      docker logs "$container_id"
+      exit 1
+    fi
+    sleep 1
+  done
+
+  container_network=$(docker inspect --format '{{.HostConfig.NetworkMode}}' "$container_id")
+  container_port_bindings=$(docker inspect --format '{{json .HostConfig.PortBindings}}' "$container_id")
+  printf 'Container network=%s port_bindings=%s\n' "$container_network" "$container_port_bindings"
+  if [ "$container_network" != none ]; then
+    printf 'The lab container is not isolated from host networking as expected\n' >&2
+    exit 1
+  fi
+  if [ "$container_port_bindings" != null ] && [ "$container_port_bindings" != "{}" ]; then
+    printf 'The lab container unexpectedly publishes host ports\n' >&2
+    exit 1
+  fi
+
+  docker exec -i "$container_id" psql --no-psqlrc --set=ON_ERROR_STOP=1 --username=postgres --dbname=postgres <<'SQL'
+SHOW server_version;
+SELECT inet_server_addr() IS NULL AS using_private_socket;
+CREATE DATABASE bluv_course_source TEMPLATE template0;
+SQL
+
+  docker exec -i "$container_id" psql --no-psqlrc --set=ON_ERROR_STOP=1 --username=postgres --dbname=bluv_course_source <<'SQL'
+CREATE TABLE course (
+  id text PRIMARY KEY,
+  title text NOT NULL
+);
+CREATE TABLE learner (
+  id text PRIMARY KEY,
+  display_name text NOT NULL
+);
+CREATE TABLE enrollment (
+  id text PRIMARY KEY,
+  learner_id text NOT NULL REFERENCES learner(id),
+  course_id text NOT NULL REFERENCES course(id),
+  UNIQUE (learner_id, course_id)
+);
+INSERT INTO course (id, title) VALUES
+  ('C1', 'Intro to SQL'),
+  ('C2', 'Backup basics');
+INSERT INTO learner (id, display_name) VALUES ('U1', 'Mina');
+INSERT INTO enrollment (id, learner_id, course_id) VALUES ('E1', 'U1', 'C1');
+SQL
+
+  printf '\nClient versions:\n'
+  docker exec "$container_id" pg_dump --version
+  docker exec "$container_id" pg_restore --version
+
+  docker exec "$container_id" pg_dump --username=postgres --format=custom --file=/tmp/bluv-course.dump --dbname=bluv_course_source
+  docker exec "$container_id" pg_restore --list /tmp/bluv-course.dump | grep -E 'TABLE public (course|learner|enrollment)'
+  docker exec "$container_id" sha256sum /tmp/bluv-course.dump
+  docker cp "$container_id:/tmp/bluv-course.dump" "$archive_file"
+  docker cp "$archive_file" "$container_id:/tmp/bluv-course-restore.dump"
+  printf '\nArchive copy checksum:\n'
+  docker exec "$container_id" sha256sum /tmp/bluv-course-restore.dump
+
+  docker exec "$container_id" createdb --username=postgres --template=template0 bluv_course_restore
+  docker exec "$container_id" pg_restore --exit-on-error --no-owner --no-acl --username=postgres --dbname=bluv_course_restore /tmp/bluv-course-restore.dump
+
+  record_state() {
+    docker exec "$container_id" psql --no-psqlrc --tuples-only --no-align --set=ON_ERROR_STOP=1 --username=postgres --dbname="$1" --command="
+SELECT 'courses=' || string_agg(id || ':' || title, '|' ORDER BY id) FROM course;
+SELECT 'learners=' || string_agg(id || ':' || display_name, '|' ORDER BY id) FROM learner;
+SELECT 'enrollments=' || string_agg(e.id || ':' || e.learner_id || ':' || e.course_id || ':' || c.title, '|' ORDER BY e.id)
+FROM enrollment e JOIN learner l ON l.id = e.learner_id JOIN course c ON c.id = e.course_id;
+"
+  }
+  source_state=$(record_state bluv_course_source)
+  restored_state=$(record_state bluv_course_restore)
+  printf '\nSource manifest:\n%s\nRestored manifest:\n%s\n' "$source_state" "$restored_state"
+  if [ "$source_state" != "$restored_state" ]; then
+    printf 'Source and restored manifests do not match\n' >&2
+    exit 1
+  fi
+  printf 'source_restore_match=true\n'
+
+  docker stop "$container_id" >/dev/null
+  if docker inspect "$container_id" >/dev/null 2>&1; then
+    printf 'Container %s still exists after stop\n' "$container_id" >&2
+    exit 1
+  fi
+  container_id=
+  remaining=$(docker ps -a --filter "name=$container_name" --format '{{.Names}}')
+  if printf '%s\n' "$remaining" | grep -Fxq "$container_name"; then
+    printf 'Container %s remains after cleanup\n' "$container_name" >&2
+    exit 1
+  fi
+)
+~~~
+
+The script prints its temporary run directory before Docker starts and installs an exit trap before container creation. Docker writes the exact container ID to a `--cidfile`; cleanup stops only that ID, confirms no container with that ID remains, then removes only the two known temporary files and the now-empty run directory. The `--rm` flag removes the disposable container after it stops. If interrupted, use the printed directory to read `container-id`, inspect that exact ID and confirm its name is `bluv-db10-lab`, stop only that exact ID if it is still running, confirm the ID is gone, then remove the temporary files and directory. If a verification fails, leave the directory in place and investigate before cleanup.
+
+<h2 id="checkable-result">Checkable result</h2>
+
+Record the command output and answer these questions:
+
+1. Did `SHOW server_version` report PostgreSQL 18.7, and did `using_private_socket` report true?
+2. Did the archive table of contents include `course`, `learner`, and `enrollment`?
+3. Did the original and copied archive SHA-256 values match? This checks the copy's byte identity, not its completeness or trust.
+4. Did `pg_restore --exit-on-error` finish without an error?
+5. Did the source and restored manifest outputs match exactly, including E1 → U1 → C1 → Intro to SQL?
+6. Did the exit path leave no `bluv-db10-lab` container, no listener or published port, and no temporary directory?
+
+Expected manifest:
+
+~~~text
+courses=C1:Intro to SQL|C2:Backup basics
+learners=U1:Mina
+enrollments=E1:U1:C1:Intro to SQL
+source_restore_match=true
+~~~
+
+**Pass condition:** the trusted custom archive can be listed and restored into the separate empty target; record values and the enrollment relationship match the independent manifest; and the exact temporary container and files are removed. If the archive exists but restore or comparison fails, recovery has not passed.
+
+This evidence supports only a logical dump/restore of the supplied tiny database on the tested PostgreSQL 18.7 image. It says nothing about roles, tablespaces, host configuration, extension availability, credentials, external systems, a full cluster, production restore timing, retention, site loss, or point-in-time recovery.
+
+<h2 id="pitfalls-diagnosis">Common mistakes, diagnosis, and safe recovery</h2>
+
+- **Symptom:** the backup command exits successfully but no usable artifact is present. **Likely cause:** the output path, permissions, available disk space, or stderr warning was ignored. **Diagnose:** check the exit status, exact archive path, byte size, checksum, and dump warnings. **Recover:** keep the source intact, correct the isolated path or capacity issue, create a new artifact, and repeat the inspection and restore.
+- **Symptom:** all expected tables restore but roles or grants are missing. **Likely cause:** one `pg_dump` database archive was treated as a full cluster backup, or this lab deliberately used `--no-owner --no-acl`. **Diagnose:** compare the recovery goal with the archive method and restore options. **Recover:** define a separate reviewed process for cluster-global objects and ownership/privileges; do not apply guessed roles to a valuable system.
+- **Symptom:** row counts match but an enrollment belongs to the wrong learner or course. **Likely cause:** only counts were checked. **Diagnose:** compare keys and join the child row through both foreign keys to the expected parent rows. **Recover:** stop recovery acceptance, preserve source and artifact, and investigate the mapping or archive before switching a service to the target.
+- **Symptom:** a restore fails because a referenced role, extension, or privilege is unavailable. **Likely cause:** the target lacks an object or dependency not present in the single-database archive, or owner/ACL settings do not match the intended restore. **Diagnose:** read the first restore error, archive table of contents, and target dependency inventory. **Recover:** build a fresh isolated target with required reviewed dependencies, choose explicit owner/ACL behavior, and repeat; never compensate with broad production grants.
+- **Symptom:** an unknown archive is about to be restored into a trusted database. **Likely cause:** the file was treated as passive data. **Diagnose:** verify who controlled the source superuser and inspect the archive before execution. **Recover:** stop before restore and use a disposable isolated target for analysis; PostgreSQL warns that restore can execute source-superuser-chosen code.
+- **Symptom:** a successful tiny restore is described as proof of point-in-time recovery or a production RTO. **Likely cause:** evidence from a logical dump was generalized beyond the method and environment tested. **Diagnose:** compare the claim with the actual artifact, server, dependencies, timing, and recovery steps. **Recover:** narrow the claim or run a separately approved recovery exercise with a verified method and representative environment.
+
+<h2 id="recap-reflection">Recap and reflection</h2>
+
+A backup file is a candidate artifact; a successful restore plus checks on important values and relationships is stronger recovery evidence. The method defines what is included and omitted. `pg_dump`/`pg_restore` can move one database, while cluster globals and point-in-time recovery need other procedures. Trust the archive, use a separate target, compare against a manifest, and state the exact limit of the evidence.
+
+Transfer: choose a database you care about and write a recovery record before choosing a command. Name the failure you are preparing for, required data and relationships, RPO/RTO decisions, artifact destination, trusted restore source, target dependencies, and checks that would prove the recovered system is ready. Mark every item that still needs an owner or operations decision.
+
+<h2 id="working-with-ai-agents">Working with AI agents</h2>
+
+**Likely agent mistakes:** treating a zero exit status as a tested backup; proposing `pg_dump` as a whole-cluster or PITR method; restoring over the only source; comparing row counts but not key relationships; ignoring roles, extensions, or `--no-owner --no-acl`; or restoring a dump from an untrusted source.
+
+**Review:** ask for exact method and PostgreSQL versions, what the artifact includes and omits, the separate target, the trusted-source decision, a manifest with relationships, restore logs and checks, and cleanup evidence. Separate verified results from planned objectives. Require a scope limit for every claim about recoverability, RPO, RTO, retention, or site loss.
+
+**Sample prompt/spec:** “Review this synthetic PostgreSQL recovery record. Separate actual evidence from assumptions; identify whether it is a single-database logical dump, cluster backup, or PITR; compare the restored manifest including foreign-key relationships; flag missing roles/dependencies and untrusted-source risks; and state only the recovery claims the recorded test supports. Do not issue commands against production.”
+
+<h2 id="sources">Sources</h2>
+
+- PostgreSQL 18, [Backup and Restore](https://www.postgresql.org/docs/18/backup.html): distinguishes SQL dump, file-system-level backup, and continuous archiving approaches.
+- PostgreSQL 18, [pg_dump Reference](https://www.postgresql.org/docs/18/app-pgdump.html): documents a consistent single-database export and custom archive format; explains that `pg_dump` does not include cluster-global roles or tablespaces.
+- PostgreSQL 18, [pg_restore Reference](https://www.postgresql.org/docs/18/app-pgrestore.html): documents archive restore, error handling, target behavior, ownership/ACL switches, and the warning about executing source-superuser-chosen code.
+- PostgreSQL 18, [pg_dumpall Reference](https://www.postgresql.org/docs/18/app-pg-dumpall.html): documents cluster-wide database and global-object export.
+- NIST, [SP 800-34 Rev. 1](https://nvlpubs.nist.gov/nistpubs/legacy/sp/nistspecialpublication800-34r1.pdf#page=31), §3.2, p.17: provides general contingency-planning definitions for RTO and RPO; it is not PostgreSQL tool guidance.

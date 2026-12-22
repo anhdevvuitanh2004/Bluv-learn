@@ -1,0 +1,30 @@
+{
+  "resources": [
+    { "title": "OpenAI Model Spec", "url": "https://model-spec.openai.com/" },
+    {
+      "title": "OWASP GenAI Security Project: LLM01:2026 Prompt Injection",
+      "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+    },
+    {
+      "title": "OWASP GenAI Security Project: LLM02:2026 Sensitive Information Disclosure",
+      "url": "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/"
+    },
+    {
+      "title": "NIST SP 800-53 Rev. 5.1: AC-6 Least Privilege",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/risk-management/800-53%20Downloads/800-53r5/SP_800-53_v5_1-derived-OSCAL.pdf"
+    },
+    {
+      "title": "NIST SP 800-218: Secure Software Development Framework",
+      "url": "https://csrc.nist.gov/pubs/sp/800/218/final"
+    },
+    { "title": "Git: git-diff documentation", "url": "https://git-scm.com/docs/git-diff" },
+    {
+      "title": "GitHub Docs: Using workflow run logs",
+      "url": "https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs"
+    },
+    {
+      "title": "GitHub Docs: Re-running workflows and jobs",
+      "url": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs"
+    }
+  ]
+}

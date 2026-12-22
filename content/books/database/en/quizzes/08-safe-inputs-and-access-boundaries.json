@@ -1,0 +1,144 @@
+{
+  "id": "database-08-safe-inputs-and-access-boundaries",
+  "lessonId": "08-safe-inputs-and-access-boundaries",
+  "questions": [
+    {
+      "id": "db08-q01",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "What does parameterization do for a quote-containing search value?",
+      "options": [
+        { "id": "db08-q01-a", "text": "It deletes punctuation before the database sees the value." },
+        { "id": "db08-q01-b", "text": "It keeps the value separate from the fixed SQL command structure." },
+        { "id": "db08-q01-c", "text": "It proves the caller is authorized to read every matching row." },
+        { "id": "db08-q01-d", "text": "It turns the value into a table or column name." }
+      ],
+      "correctOptionId": "db08-q01-b",
+      "explanations": {
+        "db08-q01-a": "Binding preserves legitimate punctuation as data; deleting it is not the safety boundary.",
+        "db08-q01-b": "The database receives the value in a parameter position, so its quote characters do not alter the SQL syntax.",
+        "db08-q01-c": "Parameterization addresses how values enter a query, not which rows the caller may access.",
+        "db08-q01-d": "Parameters represent values, not SQL identifiers or command keywords."
+      }
+    },
+    {
+      "id": "db08-q02",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "Which statement best distinguishes validation from authorization?",
+      "options": [
+        { "id": "db08-q02-a", "text": "A valid progress ID proves that its caller owns the record." },
+        {
+          "id": "db08-q02-b",
+          "text": "Validation controls accepted input shape; authorization decides whether this principal may access the selected object."
+        },
+        {
+          "id": "db08-q02-c",
+          "text": "Authorization is performed once when the user signs in and never needs to be checked again."
+        },
+        { "id": "db08-q02-d", "text": "Validation and authorization are two names for SQL parameterization." }
+      ],
+      "correctOptionId": "db08-q02-b",
+      "explanations": {
+        "db08-q02-a": "An identifier's format says nothing about the caller's permission to access its row.",
+        "db08-q02-b": "Validation defines an input contract; authorization evaluates the current principal's access to the requested resource.",
+        "db08-q02-c": "Access must be checked for each protected request and object, not assumed from successful authentication.",
+        "db08-q02-d": "Binding, validation, and authorization are distinct controls with different purposes."
+      }
+    },
+    {
+      "id": "db08-q03",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "A search value is the string ' OR '1'='1. What should the fixed query do when the value is passed through a parameter?",
+      "options": [
+        {
+          "id": "db08-q03-a",
+          "text": "Treat the string as one search value and return only rows that match that value."
+        },
+        { "id": "db08-q03-b", "text": "Append the OR condition because the value contains SQL keywords." },
+        {
+          "id": "db08-q03-c",
+          "text": "Reject every value containing an apostrophe, regardless of the product contract."
+        },
+        { "id": "db08-q03-d", "text": "Skip authorization because the query is parameterized." }
+      ],
+      "correctOptionId": "db08-q03-a",
+      "explanations": {
+        "db08-q03-a": "A bound string remains data, so it cannot add a new predicate to the fixed statement.",
+        "db08-q03-b": "That outcome indicates unsafe SQL construction, not parameterized value handling.",
+        "db08-q03-c": "Apostrophes may be valid data; binding, not a punctuation blocklist, keeps them out of SQL syntax.",
+        "db08-q03-d": "A safely parameterized query still needs an authorization rule for private rows."
+      }
+    },
+    {
+      "id": "db08-q04",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "U1 requests progress record P2, owned by U2, and submits userId=U2 in the body. Which lookup is safe?",
+      "options": [
+        { "id": "db08-q04-a", "text": "Look up P2 by ID, then hide it in the page if the UI notices the mismatch." },
+        { "id": "db08-q04-b", "text": "Bind the body userId U2 and the record ID P2 as parameters." },
+        {
+          "id": "db08-q04-c",
+          "text": "Use the validated session principal U1 and P2 in the database ownership predicate."
+        },
+        { "id": "db08-q04-d", "text": "Return P2 because the request passed its input validation." }
+      ],
+      "correctOptionId": "db08-q04-c",
+      "explanations": {
+        "db08-q04-a": "Fetching the unauthorized row before checking ownership crosses the protected query boundary and risks later disclosure.",
+        "db08-q04-b": "Binding prevents syntax injection but does not make a browser-selected owner trustworthy.",
+        "db08-q04-c": "The server-derived principal and requested record ID are both bound, so U1 does not match U2's P2.",
+        "db08-q04-d": "Valid input shape does not grant permission to read another user's record."
+      }
+    },
+    {
+      "id": "db08-q05",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "scenario",
+      "prompt": "A page offers sorting by newest, oldest, or title. How should the application select the ORDER BY expression?",
+      "options": [
+        { "id": "db08-q05-a", "text": "Bind any column-name string as a normal SQL value." },
+        {
+          "id": "db08-q05-b",
+          "text": "Concatenate the submitted identifier after checking that it contains letters only."
+        },
+        {
+          "id": "db08-q05-c",
+          "text": "Map a validated public choice to one of a few fixed application-owned expressions."
+        },
+        { "id": "db08-q05-d", "text": "Let the database infer the user's intended column from the parameter value." }
+      ],
+      "correctOptionId": "db08-q05-c",
+      "explanations": {
+        "db08-q05-a": "Parameters stand for values, not SQL identifiers such as column names.",
+        "db08-q05-b": "A letters-only check does not prove that an arbitrary identifier is an approved structure.",
+        "db08-q05-c": "An allow-list keeps query structure fixed while letting the user choose among supported behaviors.",
+        "db08-q05-d": "SQL does not interpret a bound value as a column identifier."
+      }
+    },
+    {
+      "id": "db08-q06",
+      "lessonId": "08-safe-inputs-and-access-boundaries",
+      "type": "knowledge",
+      "prompt": "Where should a private progress query enforce row ownership?",
+      "options": [
+        { "id": "db08-q06-a", "text": "Only in the button that opens the progress page." },
+        {
+          "id": "db08-q06-b",
+          "text": "In the database predicate using the current server-validated principal, on each protected request."
+        },
+        { "id": "db08-q06-c", "text": "Only in a client-side check after every row has been downloaded." },
+        { "id": "db08-q06-d", "text": "Nowhere, if the progress ID is hard to guess." }
+      ],
+      "correctOptionId": "db08-q06-b",
+      "explanations": {
+        "db08-q06-a": "A hidden or disabled control is not an authorization check for a request.",
+        "db08-q06-b": "The query scopes the data before it is returned, using the trusted principal for every request.",
+        "db08-q06-c": "Client-side filtering exposes the rows before the check and cannot enforce server-side access.",
+        "db08-q06-d": "Unpredictable identifiers do not replace an explicit access decision."
+      }
+    }
+  ]
+}

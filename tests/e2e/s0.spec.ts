@@ -3,6 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const fixtureBaseURL = 'http://127.0.0.1:3101';
 const emptyBaseURL = 'http://127.0.0.1:3100';
+const overviewPath = '/books/e2e-sample-book';
 const lessonPath = '/books/e2e-sample-book/lessons/01-introduction';
 const answerSentinels = [
   'S0_LESSON_QUIZ_CORRECT_SENTINEL',
@@ -25,12 +26,30 @@ test('favicon is served as a static icon without requiring a document nonce', as
 async function openFixtureLesson(page: Page, locale: 'en' | 'vi') {
   await page.goto(`${fixtureBaseURL}/${locale}`);
   const bookLink = page.getByRole('link', { name: 'Temporary reader fixture' });
-  await expect(bookLink).toHaveAttribute('href', `/${locale}${lessonPath}`);
-  await expect(bookLink.locator('xpath=ancestor::article')).toHaveCSS('border-top-color', 'rgb(119, 133, 138)');
+  await expect(bookLink).toHaveAttribute('href', `/${locale}${overviewPath}`);
+  await expect(bookLink.locator('xpath=ancestor::article')).toHaveCSS('border-top-color', 'rgb(119, 135, 130)');
   if (locale === 'vi') await expect(page.getByText('Sách này hiện chỉ có bằng tiếng Anh.')).toBeVisible();
   await bookLink.click();
+  await expect(page).toHaveURL(`${fixtureBaseURL}/${locale}${overviewPath}`);
+  const startLesson = page.getByRole('link', {
+    name:
+      locale === 'en' ? 'Start lesson: Read a short handbook lesson' : 'Bắt đầu bài học: Read a short handbook lesson',
+    exact: true,
+  });
+  await expect(startLesson).toBeVisible();
+  await startLesson.click();
   await expect(page).toHaveURL(`${fixtureBaseURL}/${locale}${lessonPath}`);
   await expect(page).toHaveTitle('Read a short handbook lesson');
+  await expect(
+    page.getByRole('button', {
+      name: locale === 'en' ? 'Mark lesson complete' : 'Đánh dấu bài học đã hoàn thành',
+    }),
+  ).toBeEnabled();
+  await page.locator('article').evaluate(async (article) => {
+    await Promise.all(
+      article.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)),
+    );
+  });
 }
 
 async function tabTo(page: Page, target: Locator, maxTabs = 8) {
@@ -65,6 +84,11 @@ test('root redirects to the English empty bookshelf and locale chrome is accessi
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Bookshelf' })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Tiếng Việt' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Account profile' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeFocused();
   await expect(page.getByRole('button', { name: 'Use dark theme' })).toHaveCSS('outline-width', '3px');
@@ -91,7 +115,7 @@ test('focused skip link is visible and does not cover page content at narrow mob
       const boxes = await page.evaluate(() => {
         const skip = document.querySelector('.skip-link')?.getBoundingClientRect();
         const main = document.querySelector('main')?.getBoundingClientRect();
-        const content = document.querySelector('.lesson-reader, .bookshelf-section')?.getBoundingClientRect();
+        const content = document.querySelector('article, .bookshelf-section')?.getBoundingClientRect();
         if (!skip || !main || !content) return null;
         return {
           skip: { top: skip.top, bottom: skip.bottom, left: skip.left, right: skip.right },
@@ -122,10 +146,21 @@ test('keyboard users can move from the shelf to a lesson and switch its locale',
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Tiếng Việt' })).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Account profile' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Sign in' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeFocused();
   await page.keyboard.press('Tab');
   const bookLink = page.getByRole('link', { name: 'Temporary reader fixture' });
   await expect(bookLink).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`${fixtureBaseURL}/en${overviewPath}`);
+  await expect(page.locator('main h1')).toBeFocused();
+  await expect(page.locator('main h1')).toHaveAttribute('tabindex', '-1');
+  await expect(page.locator('main h1')).toHaveCSS('outline-width', '3px');
+  const startLesson = page.getByRole('link', { name: 'Start lesson: Read a short handbook lesson', exact: true });
+  await tabTo(page, startLesson, 16);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${fixtureBaseURL}/en${lessonPath}`);
   await expect(page.locator('main h1')).toBeFocused();
@@ -134,7 +169,7 @@ test('keyboard users can move from the shelf to a lesson and switch its locale',
   await expect(page.locator('article')).toHaveAttribute('lang', 'en');
 
   const vietnameseLink = page.getByRole('link', { name: 'Tiếng Việt' });
-  await tabTo(page, vietnameseLink);
+  await tabTo(page, vietnameseLink, 32);
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(`${fixtureBaseURL}/vi${lessonPath}`);
   await expect(page.locator('main h1')).toBeFocused();
@@ -142,7 +177,7 @@ test('keyboard users can move from the shelf to a lesson and switch its locale',
   await expect(page.locator('main h1')).toHaveCSS('outline-width', '3px');
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('article')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.fallback-notice')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
+  await expect(page.getByText('Bài học này hiện chỉ có bằng tiếng Anh.', { exact: true })).toBeVisible();
 });
 
 test('Vietnamese bookshelf uses localized copy and language switching', async ({ page }) => {
@@ -172,27 +207,174 @@ test('Vietnamese not-found page inherits localized base metadata', async ({ page
     'content',
     'Sổ tay thực hành dành cho lập trình viên fullstack làm việc cùng AI agent.',
   );
+  await expect(page.getByRole('link', { name: 'Tủ sách' })).toHaveAttribute('href', '/vi');
 });
 
 test('light and dark theme tokens style the empty shelf and fallback notice', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 238)');
-  await expect(page.locator('body')).toHaveCSS('color', 'rgb(32, 40, 51)');
-  await expect(page.locator('.empty-state')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await expect(page.locator('.empty-state')).toHaveCSS('border-top-color', 'rgb(119, 133, 138)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 237)');
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(32, 44, 42)');
+  await expect(page.locator('.empty-state')).toHaveCSS('background-image', /linear-gradient/);
+  await expect(page.locator('.empty-state')).toHaveCSS('border-top-color', 'rgb(119, 135, 130)');
 
   await openFixtureLesson(page, 'vi');
-  const lightNotice = page.locator('.fallback-notice');
+  const lightNotice = page.getByText('Bài học này hiện chỉ có bằng tiếng Anh.', { exact: true });
   await expect(lightNotice).toHaveCSS('color', 'rgb(90, 58, 0)');
   await expect(lightNotice).toHaveCSS('background-color', 'rgb(255, 244, 214)');
   await expect(lightNotice).toHaveCSS('border-left-color', 'rgb(167, 74, 9)');
 
   await page.getByRole('button', { name: 'Dùng giao diện tối' }).press('Space');
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 24, 32)');
-  await expect(page.locator('body')).toHaveCSS('color', 'rgb(241, 245, 246)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 27, 26)');
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(238, 245, 241)');
   await expect(lightNotice).toHaveCSS('color', 'rgb(255, 233, 181)');
   await expect(lightNotice).toHaveCSS('background-color', 'rgb(52, 42, 25)');
   await expect(lightNotice).toHaveCSS('border-left-color', 'rgb(255, 199, 94)');
+});
+
+test('system theme applies before a choice and keeps following system changes while no choice exists', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/en');
+
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 27, 26)');
+  await expect(page.getByRole('button', { name: 'Use light theme' })).toBeVisible();
+  expect(await page.evaluate(() => window.localStorage.length)).toBe(0);
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 237)');
+  await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+});
+
+test('explicit theme choice and localized action label stay synchronized across reload and locale navigation', async ({
+  page,
+}) => {
+  await openFixtureLesson(page, 'en');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.getByRole('button', { name: 'Use light theme' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Use light theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 237)');
+  await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
+  expect(await page.evaluate(() => Object.fromEntries(Object.entries(window.localStorage)))).toEqual({
+    'bluv-learn:theme:v1': 'light',
+  });
+
+  await page.getByRole('link', { name: 'Tiếng Việt' }).click();
+  await expect(page).toHaveURL(new RegExp(`/vi${lessonPath.replaceAll('/', '\\/')}$`));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 237)');
+  await expect(page.getByRole('button', { name: 'Dùng giao diện tối' })).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 237)');
+  await expect(page.getByRole('button', { name: 'Dùng giao diện tối' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL(new RegExp(`/en${lessonPath.replaceAll('/', '\\/')}$`));
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 244, 237)');
+  await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Use dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 27, 26)');
+  await expect(page.getByRole('button', { name: 'Use light theme' })).toBeVisible();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 27, 26)');
+  await expect(page.getByRole('button', { name: 'Use light theme' })).toBeVisible();
+});
+
+for (const savedThemeCase of [
+  { savedTheme: 'light', systemTheme: 'dark', background: 'rgb(246, 244, 237)', action: 'Use dark theme' },
+  { savedTheme: 'dark', systemTheme: 'light', background: 'rgb(17, 27, 26)', action: 'Use light theme' },
+] as const) {
+  test(`saved ${savedThemeCase.savedTheme} theme is rendered before application scripts and React hydration run`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: savedThemeCase.systemTheme });
+    await page.addInitScript(
+      (theme) => window.localStorage.setItem('bluv-learn:theme:v1', theme),
+      savedThemeCase.savedTheme,
+    );
+    const hydrationWarnings: string[] = [];
+    page.on('console', (message) => {
+      if (/hydration|hydrat/i.test(message.text())) hydrationWarnings.push(message.text());
+    });
+    const bootstrapResponse = page.waitForResponse((response) => response.url().endsWith('/theme-bootstrap.js'));
+
+    let releaseScripts!: () => void;
+    let blockedScriptRequests = 0;
+    const scriptsMayRun = new Promise<void>((resolve) => {
+      releaseScripts = resolve;
+    });
+    await page.route('**/_next/static/**', async (route) => {
+      if (route.request().resourceType() === 'script') {
+        blockedScriptRequests += 1;
+        await scriptsMayRun;
+      }
+      await route.continue();
+    });
+
+    try {
+      const response = await page.goto('/en', { waitUntil: 'commit' });
+      expect(response?.status()).toBe(200);
+      await page.locator('main').waitFor({ state: 'attached' });
+      await expect.poll(() => blockedScriptRequests).toBeGreaterThan(0);
+      expect((await bootstrapResponse).status()).toBe(200);
+      const nonce = response?.headers()['content-security-policy'].match(/script-src[^;]*'nonce-([^']+)'/)?.[1];
+      const scriptNonce = await page
+        .locator('#theme-bootstrap')
+        .evaluate((script) => (script as HTMLScriptElement).nonce);
+      expect(scriptNonce).toBeTruthy();
+      expect(scriptNonce).toBe(nonce);
+
+      const initialAppearance = await page.evaluate(() => ({
+        background: getComputedStyle(document.body).backgroundColor,
+        theme: document.documentElement.dataset.theme,
+        storedTheme: window.localStorage.getItem('bluv-learn:theme:v1'),
+      }));
+      expect(initialAppearance.theme, JSON.stringify(initialAppearance)).toBe(savedThemeCase.savedTheme);
+      expect(initialAppearance.storedTheme).toBe(savedThemeCase.savedTheme);
+      expect(initialAppearance.background).toBe(savedThemeCase.background);
+      await expect(page.getByRole('button', { name: savedThemeCase.action })).toBeVisible();
+      await page.getByRole('button', { name: savedThemeCase.action }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', savedThemeCase.savedTheme);
+    } finally {
+      releaseScripts();
+    }
+
+    await page.waitForLoadState('load');
+    await expect(page.getByRole('button', { name: savedThemeCase.action })).toBeVisible();
+    expect(hydrationWarnings).toEqual([]);
+  });
+}
+
+test('theme preference reads and toggles safely when localStorage is unavailable', async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('Storage is unavailable.', 'SecurityError');
+      },
+    });
+  });
+
+  await page.goto('/en');
+  await expect(page.getByRole('button', { name: 'Use dark theme' })).toBeVisible();
+  await page.getByRole('button', { name: 'Use dark theme' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(17, 27, 26)');
+  await expect(page.getByRole('button', { name: 'Use light theme' })).toBeVisible();
+  expect(pageErrors).toEqual([]);
 });
 
 test('bookshelf and lesson fit mobile and desktop widths without horizontal overflow', async ({ page }) => {
@@ -263,16 +445,16 @@ test('bookshelf links resolve to the MDX lesson and Vietnamese fallback stays vi
   await expect(page).toHaveTitle('Read a short handbook lesson');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'A private UI-only fixture for the S0 isolated lesson reader.',
+    'A temporary fixture used only by isolated S0 browser checks.',
   );
   await expect(page.getByRole('heading', { name: 'Read a short handbook lesson' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Read the lesson', level: 2 })).toBeVisible();
-  await expect(page.getByRole('listitem')).toHaveCount(4);
-  await expect(page.locator('.lesson-copy ul')).toHaveCSS('list-style-type', 'disc');
-  await expect(page.locator('.lesson-copy ul')).toHaveCSS('padding-inline-start', '24px');
-  await expect(page.locator('.lesson-copy ol li').first()).toHaveText('first numbered item');
-  await expect(page.locator('.lesson-copy ol')).toHaveCSS('list-style-type', 'decimal');
-  await expect(page.locator('.lesson-copy ol')).toHaveCSS('padding-inline-start', '24px');
+  await expect(page.locator('[data-reader-content] li')).toHaveCount(4);
+  await expect(page.locator('[data-reader-content] ul')).toHaveCSS('list-style-type', 'disc');
+  await expect(page.locator('[data-reader-content] ul')).toHaveCSS('padding-inline-start', '24px');
+  await expect(page.locator('[data-reader-content] ol li').first()).toHaveText('first numbered item');
+  await expect(page.locator('[data-reader-content] ol')).toHaveCSS('list-style-type', 'decimal');
+  await expect(page.locator('[data-reader-content] ol')).toHaveCSS('padding-inline-start', '24px');
   await expect(page.getByText('bold phrase', { exact: true })).toBeVisible();
   await expect(page.locator('em')).toHaveText('emphasis');
   await expect(page.locator('pre code')).toContainText('const ready = true;');
@@ -288,9 +470,9 @@ test('bookshelf links resolve to the MDX lesson and Vietnamese fallback stays vi
   await expect(page).toHaveTitle('Read a short handbook lesson');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'A private UI-only fixture for the S0 isolated lesson reader.',
+    'A temporary fixture used only by isolated S0 browser checks.',
   );
-  await expect(page.locator('.fallback-notice')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
+  await expect(page.getByText('Bài học này hiện chỉ có bằng tiếng Anh.', { exact: true })).toBeVisible();
   await expect(page.locator('article')).toHaveAttribute('lang', 'en');
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
   expect(canonical).toContain(`/en${lessonPath}`);
@@ -373,7 +555,7 @@ test('client locale navigation keeps the requested html language and synchronize
   await expect(page).toHaveURL(new RegExp(`/vi${lessonPath.replaceAll('/', '\\/')}$`));
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.locator('article')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('.fallback-notice')).toHaveText('Bài học này hiện chỉ có bằng tiếng Anh.');
+  await expect(page.getByText('Bài học này hiện chỉ có bằng tiếng Anh.', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Dùng giao diện sáng' })).toBeVisible();
 });
@@ -399,9 +581,10 @@ for (const route of axeRoutes) {
       else await page.goto(`${route.base}${route.path}`);
       if ('theme' in route && route.theme === 'dark') {
         await page.getByRole('button', { name: 'Dùng giao diện tối' }).press('Space');
-        await expect(page.locator('.fallback-notice')).toHaveCSS('color', 'rgb(255, 233, 181)');
-        await expect(page.locator('.fallback-notice')).toHaveCSS('background-color', 'rgb(52, 42, 25)');
-        await expect(page.locator('.fallback-notice')).toHaveCSS('border-left-color', 'rgb(255, 199, 94)');
+        const fallbackNotice = page.getByText('Bài học này hiện chỉ có bằng tiếng Anh.', { exact: true });
+        await expect(fallbackNotice).toHaveCSS('color', 'rgb(255, 233, 181)');
+        await expect(fallbackNotice).toHaveCSS('background-color', 'rgb(52, 42, 25)');
+        await expect(fallbackNotice).toHaveCSS('border-left-color', 'rgb(255, 199, 94)');
       }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

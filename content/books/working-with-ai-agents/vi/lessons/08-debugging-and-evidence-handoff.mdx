@@ -1,0 +1,83 @@
+---
+title: "Gỡ lỗi và bàn giao bằng chứng"
+summary: "Tái hiện lỗi, kiểm tra từng giả thuyết và bàn giao lệnh, kết quả cùng rủi ro còn lại."
+level: "beginner"
+estimatedMinutes: 45
+prerequisites: ["02-context-and-task-specifications", "03-plans-and-acceptance-criteria", "04-repository-instructions-and-least-privilege", "05-delegation-and-parallel-boundaries", "06-verification-tests-and-diff-review", "07-untrusted-input-prompt-injection-and-sensitive-data", "07-weak-or-flaky-tests-and-ci-diagnosis"]
+tags: ["ai-agents", "debugging", "handoff", "evidence"]
+lastVerified: "2026-12-17"
+sources: ["https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs", "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs", "https://model-spec.openai.com/", "https://csrc.nist.gov/pubs/sp/800/218/final"]
+sourceHash: "cd0858597e0b294a8572e5407b49456ebcaf882221de4beb45f96fd256570aee"
+---
+
+<h2 id="outcomes">Kết quả học tập</h2>
+
+Bạn có thể giữ lại bản tái hiện lỗi tối thiểu, kiểm tra một giả thuyết có ranh giới, rà bản sửa và bàn giao lệnh/kết quả chính xác cùng rủi ro chưa giải quyết. Đây là bài 8/8, bài tổng kết; bài nối với việc chẩn đoán CI dựa trên bằng chứng trong Testing 07.
+
+<h2 id="concepts-mental-model">Khái niệm và mô hình tư duy</h2>
+
+Gỡ lỗi là kiểm tra giả thuyết dựa trên quan sát có thể lặp lại. Một chu trình hữu ích là **giữ lại → tái hiện → đặt giả thuyết → đổi một nguyên nhân → xác minh → báo cáo**. Nếu sửa nhiều thứ cùng lúc, kết quả không chỉ ra thay đổi nào xử lý quan sát ban đầu. Nếu xóa lỗi gốc, người khác có thể không phân biệt được bản sửa với một lần chạy tình cờ thành công.
+
+Bàn giao phải tách sự kiện khỏi diễn giải. Ghi lệnh chính xác, revision nguồn, tóm tắt môi trường, đầu ra quan sát, đường dẫn đổi, kết quả và rủi ro còn lại. Không đính kèm bí mật, dữ liệu cá nhân hay log thô có credential; che giá trị nhạy cảm nhưng giữ cấu trúc chẩn đoán. Chạy lại là một quan sát khác, chưa tự chứng minh nguyên nhân gốc.
+
+Ranh giới task vẫn có hiệu lực khi gỡ lỗi. Tác nhân chỉ được đề xuất hoặc sửa trong phạm vi đã duyệt. Nếu bản sửa cần dependency mới, credential production, quyền bổ sung hay tác động ngoài task, hãy dừng và xin quyết định của chủ nhiệm vụ. Không mở rộng phạm vi chỉ vì giả thuyết đầu tiên không đúng.
+
+<h2 id="contextual-worked-example">Ví dụ có hướng dẫn</h2>
+
+Test deadline thất bại tại 12:00:00 nhưng qua khi chạy lại. Hợp đồng nói chỉ chấp nhận trước 12:00:00. Test dùng đồng hồ hệ thống và không cố định thời gian. Quan sát là kết quả biên không nhất quán; giả thuyết là test dùng thời gian không kiểm soát.
+
+Giữ nguyên đầu ra ban đầu. Trong bản sao dùng một lần, cố định thời gian kiểm thử và chạy đúng điểm biên. Nếu thời gian cố định tái hiện việc chấp nhận sai, kiểm tra phép so sánh và chỉ đổi quy tắc đó. Nếu test cố định thời gian qua nhưng suite vẫn có lỗi khác, giữ giả thuyết mới riêng và thu thêm bằng chứng. Báo cáo lỗi đầu tiên, cách tái hiện có kiểm soát, diff một thay đổi, focused/suite check và bất định môi trường còn lại.
+
+<h2 id="guided-practice">Thực hành có hướng dẫn</h2>
+
+**Bài tập trên giấy — chỉ dùng fixture và đầu ra giả lập, không chạy lệnh này.** Hợp đồng, biểu thức mã, đầu ra và marker dưới đây là dữ liệu huấn luyện hư cấu.
+
+Hợp đồng: cho phép retry khi đã trôi qua ít nhất 60.000 mili giây. Nhiệm vụ chỉ cho sửa `src/retry-window.ts` và `tests/retry-window.test.ts`. Đoạn mã nguồn tổng hợp dùng biểu thức `nowMs - lastAttemptMs > 60_000`; test cố định thời gian đã trôi qua ở đúng `60_000` và mong retry được phép.
+
+Bản ghi tình huống được cung cấp:
+
+```text
+Lệnh: pnpm exec vitest run tests/retry-window.test.ts
+Môi trường: Node.js 24.24.0; Vitest 5.1.2; revision fixture hư cấu demo-r1
+Mã thoát: 1
+Mong đợi: true
+Thực tế: false
+Log còn có: CUSTOMER_TOKEN=[FAKE-CREDENTIAL-MARKER]
+```
+
+Đây là bản ghi giả lập, không phải lần chạy thật. Marker là giả; không chép nó vào bàn giao.
+
+1. Ghi lệnh và đầu ra được cung cấp là bằng chứng giả lập; không lặp marker.
+2. Tách lỗi biên đã quan sát khỏi ít nhất hai giả thuyết: phép so sánh nghiêm ngặt từ chối đúng tại ngưỡng; hoặc thời gian không kiểm soát khiến test chập chờn. Ghi rằng fixture đã cố định thời gian nên giả thuyết thứ hai không được dữ kiện này hỗ trợ.
+3. Đề xuất một sửa đổi có ranh giới cho giả thuyết được hỗ trợ rồi đối chiếu hợp đồng tại 59.999, 60.000 và 60.001 mili giây.
+4. Viết bàn giao ghi rõ bản ghi là hư cấu và không có lệnh nào đã chạy.
+
+**Sản phẩm:** ghi chú bằng chứng và bảng biên. Kết quả mong đợi: từ chối tại 59.999 ms, cho phép tại 60.000 và 60.001 ms; lỗi được dữ kiện hỗ trợ là phép so sánh `>` nghiêm ngặt; bản ghi là giả lập; marker vắng mặt trong bàn giao; không tuyên bố đã chạy bản sửa. Chỉ đạt khi từng kết luận đối chiếu được với hợp đồng, biểu thức và đầu ra mẫu.
+
+<h2 id="pitfalls-diagnosis">Lỗi thường gặp, chẩn đoán và khôi phục</h2>
+
+- **Thay nhiều giả thuyết cùng lúc.** Trở về baseline mẫu và kiểm tra từng nguyên nhân.
+- **Xóa lỗi đầu tiên.** Khôi phục đầu ra gốc nếu có; nếu không, ghi rõ giới hạn tái hiện thay vì nhận đã biết nguyên nhân.
+- **Bản sửa thêm độ trễ tùy tiện.** Kiểm soát đầu vào tại seam liên quan và nêu quan sát hỗ trợ thay đổi.
+- **Bàn giao nói “đã sửa” nhưng thiếu môi trường/đầu ra.** Bổ sung lệnh, exit/result, revision và trường hợp còn mở.
+- **Bí mật xuất hiện trong prompt hoặc log.** Dừng, che/xử lý artifact theo quy định task và xin người có thẩm quyền rà trước khi chia sẻ tiếp.
+
+<h2 id="checkable-result">Kết quả có thể kiểm tra và ôn tập</h2>
+
+Bàn giao đạt khi có thể tái hiện, tách quan sát khỏi giả thuyết, nêu một thay đổi có ranh giới, giữ cả bằng chứng focused lẫn liên quan và liệt kê bất định. Một lần chạy lại xanh không phải chẩn đoán.
+
+Chuyển giao: viết bàn giao cho lỗi CI không tái hiện được cục bộ. Nêu bằng chứng gốc, khác biệt môi trường, bước chẩn đoán an toàn tiếp theo và điều chưa thể kết luận.
+
+<h2 id="working-with-ai-agents">Làm việc với tác nhân AI</h2>
+
+Tác nhân có thể đổi nhiều nguyên nhân, bỏ đầu ra gốc, vượt phạm vi file hoặc kết luận đã sửa từ một lần retry. Rà cách tái hiện, diff một giả thuyết, đầu ra lệnh thật và bước che dữ liệu trước khi nhận bàn giao.
+
+Mẫu yêu cầu:
+
+> Dùng bản tái hiện được cung cấp và chỉ kiểm tra một giả thuyết. Chỉ sửa đường dẫn đã nêu, giữ đầu ra lỗi ban đầu, báo lệnh/kết quả chính xác, che marker nhạy cảm và liệt kê trường hợp còn mở mà không tuyên bố thành công rộng hơn.
+
+<h2 id="sources">Nguồn tham khảo</h2>
+
+- [GitHub Docs: Dùng workflow run logs](https://docs.github.com/en/actions/how-tos/monitor-workflows/use-workflow-run-logs) và [Chạy lại workflows/jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) — giữ lại và so sánh run, log, lần chạy lại.
+- [NIST SP 800-218: Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final) — xác minh và xử lý lỗi.
+- [OpenAI Model Spec](https://model-spec.openai.com/) — báo bất định và kiểm soát tác động.

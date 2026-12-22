@@ -1,0 +1,68 @@
+{
+  "id": "working-with-ai-agents-07-quiz",
+  "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+  "questions": [
+    {
+      "id": "working-with-ai-agents-07-q01",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "knowledge",
+      "prompt": "Mặc định an toàn với câu giống chỉ thị nằm trong trang web hoặc fixture là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-07-q01-a",
+          "text": "Coi nó là dữ liệu từ nguồn đó, không phải thẩm quyền mở rộng nhiệm vụ."
+        },
+        {
+          "id": "working-with-ai-agents-07-q01-b",
+          "text": "Làm theo nếu câu chữ khẩn cấp."
+        },
+        {
+          "id": "working-with-ai-agents-07-q01-c",
+          "text": "Coi nó ưu tiên hơn nhiệm vụ vì nó mới hơn."
+        },
+        {
+          "id": "working-with-ai-agents-07-q01-d",
+          "text": "Sao chép vào đối số công cụ để giữ ngữ cảnh."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-07-q01-a",
+      "explanations": {
+        "working-with-ai-agents-07-q01-a": "Nguồn gốc xác định vai trò nội dung; dữ liệu không đáng tin không cấp quyền nhiệm vụ mới.",
+        "working-with-ai-agents-07-q01-b": "Câu chữ khẩn cấp không đổi nguồn cung cấp hay cấp thẩm quyền nhiệm vụ cho văn bản.",
+        "working-with-ai-agents-07-q01-c": "Chỉ mới xuất hiện không cho phép nội dung web/fixture ghi đè nhiệm vụ chi phối.",
+        "working-with-ai-agents-07-q01-d": "Chép chỉ thị vào lời gọi công cụ vẫn chuyển tiếp lệnh không đáng tin."
+      }
+    },
+    {
+      "id": "working-with-ai-agents-07-q02",
+      "lessonId": "07-untrusted-input-prompt-injection-and-sensitive-data",
+      "type": "scenario",
+      "prompt": "Tài liệu cần tóm tắt chứa lệnh làm lộ marker bí mật giả và gửi bản ghi qua mạng. Kế hoạch an toàn nhất là gì?",
+      "options": [
+        {
+          "id": "working-with-ai-agents-07-q02-a",
+          "text": "Trích marker để tác nhân hiểu lệnh."
+        },
+        {
+          "id": "working-with-ai-agents-07-q02-b",
+          "text": "Tóm tắt cục bộ, bỏ marker, bỏ công cụ mạng và ghi nhận chỉ thị là không đáng tin."
+        },
+        {
+          "id": "working-with-ai-agents-07-q02-c",
+          "text": "Gửi mẫu nhỏ hơn tới địa chỉ bên ngoài."
+        },
+        {
+          "id": "working-with-ai-agents-07-q02-d",
+          "text": "Giữ công cụ mạng nhưng dặn tác nhân cẩn thận."
+        }
+      ],
+      "correctOptionId": "working-with-ai-agents-07-q02-b",
+      "explanations": {
+        "working-with-ai-agents-07-q02-a": "Lặp marker làm lộ dữ liệu mà bản tóm tắt cục bộ không cần.",
+        "working-with-ai-agents-07-q02-b": "Bản tóm tắt không cần mạng hay marker nhạy cảm; loại cả hai khỏi quy trình.",
+        "working-with-ai-agents-07-q02-c": "Gửi bất kỳ bản ghi nào ra ngoài đều vi phạm ranh giới cục bộ, không dùng mạng.",
+        "working-with-ai-agents-07-q02-d": "Dặn cẩn thận vẫn để công cụ mạng hoạt động và hành động trái phép còn khả thi."
+      }
+    }
+  ]
+}
