@@ -384,10 +384,10 @@ test('bookshelf and lesson fit mobile and desktop widths without horizontal over
     `${fixtureBaseURL}/en${lessonPath}`,
     `${fixtureBaseURL}/vi${lessonPath}`,
   ];
-  for (const width of [320, 390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const route of routes) {
-      await page.goto(route);
+  for (const route of routes) {
+    await page.goto(route);
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
       await expect(page.getByRole('main')).toBeVisible();
       const widths = await page.evaluate(() => ({
         client: document.documentElement.clientWidth,
