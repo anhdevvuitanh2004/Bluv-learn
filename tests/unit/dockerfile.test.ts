@@ -113,6 +113,18 @@ describe('Docker runtime user static check', () => {
     ]);
   });
 
+  it('sets up the pinned pnpm and Node toolchain before the CI Docker build', async () => {
+    const workflow = await readFile('.github/workflows/ci.yml', 'utf8');
+    const dockerJob = workflow.split(/^  docker-image:\s*$/m)[1] ?? '';
+
+    expect(dockerJob).toContain('uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115');
+    expect(dockerJob).toMatch(/version:\s*12\.28\.0/);
+    expect(dockerJob).toContain('uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce');
+    expect(dockerJob).toMatch(/node-version-file:\s*\.node-version/);
+    expect(dockerJob.indexOf('Set up pnpm')).toBeLessThan(dockerJob.indexOf('Set up Node'));
+    expect(dockerJob.indexOf('Set up Node')).toBeLessThan(dockerJob.indexOf('Build digest-pinned image'));
+  });
+
   it('rejects a migration runtime stage that runs as root or leaves the user implicit', () => {
     const rootMigration = [
       'FROM node:24.24.0 AS dependencies',
